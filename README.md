@@ -125,6 +125,8 @@ Everything else is shared: work on `full`, and whatever you change reaches both.
 ## Built with
 
 [yt-dlp](https://github.com/yt-dlp/yt-dlp) for every download, [youtubedl-android](https://github.com/yausername/youtubedl-android) to bring it to Android with Python and FFmpeg, and [Flutter](https://flutter.dev), [media_kit](https://github.com/media-kit/media-kit), [audio_service](https://github.com/ryanheise/audio_service), [Riverpod](https://riverpod.dev) and [go_router](https://pub.dev/packages/go_router) for the app.
+
+I built Mixtape with [Claude Code](https://www.anthropic.com/claude-code), Anthropic's AI coding tool. I decided what the app does and how it looks, and tested every version on my phone; Claude Code wrote most of the code. The design notes and plans it worked from are in [`docs/superpowers`](docs/superpowers).
 ## License
 
 Mixtape is free software, released under the [GNU General Public License v3.0](LICENSE). Please download only what you have the right to keep, and respect the terms of the sites you use.
