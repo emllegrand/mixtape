@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" role="img" aria-label="Mixtape: your favorite videos, as a mixtape">
+  <style>
+    .bar { transform-box: fill-box; transform-origin: center; animation: beat 1.4s ease-in-out infinite; }
+    .b2 { animation-delay: -0.25s; }
+    .b3 { animation-delay: -0.5s; }
+    .b4 { animation-delay: -0.75s; }
+    .b5 { animation-delay: -1s; }
+    @keyframes beat { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.55); } }
+    @media (prefers-reduced-motion: reduce) { .bar { animation: none; } }
+    .name { font: 800 116px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; letter-spacing: -3px; fill: #f4f1ea; }
+    .tag { font: 400 34px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; fill: #a9a59c; }
+    .small { font: 600 19px 'Segoe UI', 'Helvetica Neue', Arial, sans-serif; letter-spacing: 4px; fill: #ffb020; }
+  </style>
+  <defs>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#ffb020" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#ffb020" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="card"><rect width="1280" height="400" rx="28"/></clipPath>
+  </defs>
+  <rect width="1280" height="400" rx="28" fill="#15171c"/>
+  <circle cx="270" cy="200" r="230" fill="url(#glow)" clip-path="url(#card)"/>
+  <g fill="#ffb020" transform="translate(40 -30) scale(0.9)">
+    <rect class="bar" x="124" y="146" width="32" height="220" rx="16"/>
+    <rect class="bar b2" x="182" y="168" width="32" height="176" rx="16"/>
+    <rect class="bar b3" x="240" y="190" width="32" height="132" rx="16"/>
+    <rect class="bar b4" x="298" y="212" width="32" height="88" rx="16"/>
+    <rect class="bar b5" x="356" y="234" width="32" height="44" rx="16"/>
+  </g>
+  <text class="small" x="476" y="128">ANDROID · FREE AND OPEN SOURCE</text>
+  <text class="name" x="470" y="236">Mixtape</text>
+  <text class="tag" x="476" y="294">Your favorite videos, as a mixtape.</text>
+</svg>
