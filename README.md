@@ -31,18 +31,14 @@ Downloader apps usually stop at the file: you end up with an MP4 somewhere in yo
 
 <table>
   <tr>
-    <td width="33%" valign="top">
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Picking a playlist after sharing">
-      <h3>1. Share</h3>
-      In Instagram, TikTok, YouTube or any other app, tap Share, choose Mixtape, then a playlist.
+    <td width="40%" valign="top">
+      <img src="docs/readme/demo.webp" alt="A reel shared from Instagram to a playlist, downloaded, then still playing with the phone locked">
     </td>
-    <td width="33%" valign="top">
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="A playlist">
+    <td valign="middle">
+      <h3>1. Share</h3>
+      In Instagram, TikTok, YouTube or any other app, tap Share and pick a playlist: Mixtape puts them right in the share menu.
       <h3>2. It downloads</h3>
       In the background, even with the app closed. If a video can't be fetched, a notification tells you why.
-    </td>
-    <td width="33%" valign="top">
-      <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="The audio player">
       <h3>3. Lock the phone</h3>
       Press play and put the phone away. The playlist keeps going, one video after the other.
     </td>
