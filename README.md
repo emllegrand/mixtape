@@ -40,7 +40,7 @@ Downloader apps usually stop at the file: you end up with an MP4 somewhere in yo
       <h3>1. Share</h3>
       In Instagram, TikTok, YouTube or any other app, tap Share and pick a playlist: Mixtape puts them right in the share menu.
       <h3>2. It downloads</h3>
-      In the background, even with the app closed. If a video can't be fetched, a notification tells you why.
+      In the background, even with the app closed. The video, or just its sound, lands straight in the playlist you picked.
       <h3>3. Lock the phone</h3>
       Press play and put the phone away. The playlist keeps going, one video after the other.
     </td>

@@ -138,6 +138,122 @@ h1 span { display: block; }
 .steps .bar b { display: block; width: 0; height: 100%; background: var(--ink); }
 .steps.synced li:not(.on) { opacity: 0.36; }
 
+/* ── The hidden side and the car ──────────────────────────────────────── */
+
+.lead { margin-top: 18px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.3; font-weight: 600; max-width: 26ch; }
+.lead + p { margin-top: 14px; font-size: 18px; max-width: 46ch; }
+.two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+
+/* A phone, sized by --w */
+.ph {
+  width: var(--w, 240px); aspect-ratio: 1080 / 2226; position: relative; overflow: hidden; flex: none;
+  border: calc(var(--w, 240px) * 0.028) solid #0b0c0f; border-radius: calc(var(--w, 240px) * 0.13);
+  background: #17100e; font-size: calc(var(--w, 240px) / 20); color: var(--cream);
+}
+.ph > img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The hidden side, drawn: covers blurred and titles as bars, since it is private */
+.hid { position: absolute; inset: 0; padding: 1.5em 0.9em 0; display: grid; gap: 0.8em; align-content: start; }
+.hid-top { display: flex; align-items: center; gap: 0.7em; }
+.hid-logo { width: 2.3em; height: 2.3em; border-radius: 0.6em; background: #0f1014; display: grid; place-items: center; flex: none; }
+.hid-logo svg { width: 1.5em; color: var(--amber); }
+.hid-top b { display: block; font-size: 1.3em; font-weight: 800; line-height: 1.1; }
+.hid-top i { display: block; font-style: normal; font-size: 0.75em; color: var(--dim); }
+.hid-top .lock { margin-left: auto; width: 1.5em; color: var(--amber); }
+.hid-card { position: relative; aspect-ratio: 1.55; border-radius: 1.3em; overflow: hidden; background: #000; }
+.hid img { width: 100%; height: 100%; object-fit: cover; filter: blur(0.5em) saturate(0.7) brightness(0.62); transform: scale(1.35); }
+.badge { position: absolute; left: 1em; top: 1em; font-size: 0.62em; font-weight: 800; letter-spacing: 0.12em; color: var(--ink); background: var(--amber); padding: 0.25em 0.6em; border-radius: 0.5em; }
+.sk { display: block; height: 0.6em; border-radius: 0.3em; background: rgba(244, 241, 234, 0.34); }
+.hid-card .sk { position: absolute; left: 1em; bottom: 2.1em; width: 42%; height: 0.9em; }
+.hid-card .sk + .sk { bottom: 1em; width: 30%; height: 0.55em; background: rgba(244, 241, 234, 0.2); }
+.playb { position: absolute; right: 0.9em; bottom: 0.9em; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--amber); display: grid; place-items: center; }
+.playb::after { content: ""; border-left: 0.75em solid var(--ink); border-block: 0.48em solid transparent; margin-left: 0.2em; }
+.hid-panel { background: #221a18; border-radius: 1.2em; padding: 0.8em 0.7em 0.9em; }
+.hid-h { display: flex; align-items: center; gap: 0.5em; font-size: 0.85em; font-weight: 700; }
+.hid-h::before { content: ""; width: 0.22em; height: 1em; border-radius: 0.2em; background: var(--amber); }
+.hid-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55em; margin-top: 0.7em; }
+.hid-row > span { display: grid; gap: 0.45em; }
+.hid-row .c { display: block; aspect-ratio: 1; border-radius: 0.9em; overflow: hidden; }
+.hid-row .sk { width: 70%; }
+
+/* A car's screen, sized by --cw */
+.car {
+  width: var(--cw, 520px); max-width: 100%; aspect-ratio: 2 / 1; display: grid; grid-template-columns: 9% minmax(0, 1fr); overflow: hidden;
+  border: calc(var(--cw, 520px) * 0.016) solid #0b0c0f; border-radius: calc(var(--cw, 520px) * 0.045);
+  background: #17100e; color: var(--cream); container-type: inline-size;
+}
+.car > span { font-size: 2.38cqw; }
+.car-rail { background: #0f0b0a; display: grid; align-content: center; justify-items: center; gap: 1.2em; }
+.car-rail i { width: 2.2em; height: 2.2em; border-radius: 50%; background: #2a211f; display: grid; place-items: center; }
+.car-rail i.on { background: #0f1014; box-shadow: 0 0 0 0.14em var(--amber); }
+.car-rail svg { width: 1.3em; color: var(--amber); }
+.car-main { display: grid; grid-template-rows: auto 1fr auto; padding: 1em 1.1em 0.8em; gap: 0.7em; }
+.car-head { display: flex; align-items: baseline; gap: 0.8em; }
+.car-head b { font-size: 1.5em; font-weight: 800; }
+.car-head i { font-style: normal; color: var(--dim); }
+.car-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; align-content: center; }
+.car-grid > span { display: grid; gap: 0.15em; }
+.car-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.9em; margin-bottom: 0.35em; }
+.car-grid b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car-grid i { font-style: normal; font-size: 0.85em; color: var(--dim); white-space: nowrap; }
+.car-now { display: flex; align-items: center; gap: 0.8em; background: #2a211f; border-radius: 0.9em; padding: 0.5em 0.9em 0.5em 0.5em; }
+.car-now img { width: 2.6em; height: 2.6em; border-radius: 0.5em; object-fit: cover; }
+.car-now b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car-now i { display: block; font-style: normal; font-size: 0.85em; color: var(--dim); }
+.car-now .t { flex: 1; }
+.ctl { display: flex; align-items: center; gap: 1.1em; }
+.ctl .p { width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--amber); display: grid; place-items: center; }
+.ctl .p::after { content: ""; border-left: 0.8em solid var(--ink); border-block: 0.5em solid transparent; margin-left: 0.2em; }
+.ctl .n { width: 1.2em; height: 1.2em; border-right: 0.22em solid var(--cream); position: relative; }
+.ctl .n::after { content: ""; position: absolute; left: 0.1em; top: 0.1em; border-left: 0.8em solid var(--cream); border-block: 0.5em solid transparent; }
+
+/* One phone, two sides, and a line to drag between them */
+.reveal { position: relative; height: clamp(600px, 54vw, 740px); overflow: hidden; --x: 56%; user-select: none; -webkit-user-select: none; }
+.layer { position: absolute; inset: 0; display: grid; align-items: center; }
+.layer.under { background: var(--ink); color: var(--cream); }
+.layer.over { background: var(--amber); color: var(--ink); clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.layer > .wrap { width: 100%; }
+.layer .txt { max-width: 33%; }
+.reveal h2 { text-wrap: balance; }
+.layer.under .txt { margin-left: auto; text-align: right; }
+.layer.under .lead, .layer.under .lead + p { margin-left: auto; }
+.layer.under .lead + p { color: var(--soft); }
+.layer .ph { --w: 290px; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+/* On a phone the two texts are hidden: this says it instead, under the section. */
+.reveal-note { display: none; }
+.grip { position: absolute; top: 0; bottom: 0; left: var(--x); width: 72px; margin-left: -36px; cursor: ew-resize; touch-action: pan-y; outline: none; }
+.grip::before { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: 4px; margin-left: -2px; background: var(--cream); }
+.grip::after {
+  content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 58px; height: 58px; border-radius: 50%; background: var(--cream); color: var(--ink);
+  display: grid; place-items: center; font-weight: 900; font-size: 21px; letter-spacing: 2px;
+}
+.grip:focus-visible::after { outline: 3px solid var(--amber); outline-offset: 3px; }
+
+.carband { background: var(--paper); color: var(--ink); padding-block: clamp(56px, 8vw, 120px); }
+.plug { display: flex; align-items: center; }
+.plug .ph { --w: 126px; }
+.plug .car { --cw: 440px; }
+.cable-h { flex: 1; height: 90px; min-width: 50px; }
+.cable-v { display: none; }
+
+@media (max-width: 860px) {
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .reveal { height: 566px; }
+  .layer { align-items: start; }
+  .layer .txt { max-width: 37%; padding-top: 26px; }
+  .reveal h2 { font-size: 38px; }
+  .reveal .lead, .reveal .lead + p { display: none; }
+  .layer .ph { --w: 200px; top: auto; bottom: 20px; transform: translateX(-50%); }
+  .reveal-note { display: block; background: var(--ink); color: var(--soft); padding-block: 20px 34px; font-size: 17px; }
+  /* The phone above, the car below, and the cable coming down from one to the other. */
+  .plug { flex-direction: column; align-items: stretch; }
+  .plug .ph { --w: 118px; margin-left: calc(25% - 59px); z-index: 1; }
+  .cable-h { display: none; }
+  .cable-v { display: block; width: 100%; height: 84px; margin-block: -8px; }
+  .plug .car { position: relative; z-index: 1; }
+}
+
 /* ── What it does ─────────────────────────────────────────────────────── */
 
 .what { padding-block: clamp(56px, 8vw, 120px); }

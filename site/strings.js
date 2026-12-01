@@ -33,18 +33,32 @@ module.exports = {
     demoAlt: 'A reel shared from Instagram to a playlist, downloaded, then still playing with the phone locked',
     steps: [
       ['Share', "In Instagram, TikTok, YouTube or any app with a Share button, tap Share and pick a playlist. Mixtape puts your playlists right in Android's share menu."],
-      ['It downloads', "On your phone, in the background, even with the app closed. If a video can't be fetched, a notification tells you why."],
+      ['It downloads', 'On your phone, in the background, even with the app closed. The video, or just its sound, lands straight in the playlist you picked.'],
       ['Lock the phone', 'Press play and put the phone away. The playlist keeps going, one video after the other.'],
     ],
+
+    hidden: {
+      mineTitle: 'Your mixtapes',
+      mineLead: 'What anyone sees when they pick up your phone.',
+      title: 'The hidden side',
+      lead: 'Locked behind your fingerprint, and gone from the home screen, the share menu, the gallery and the notifications.',
+      more: 'To open it, long-press the logo.',
+      grip: 'Drag to reveal the hidden side',
+    },
+    car: {
+      title: 'And in the car',
+      lead: "Plug the phone in: your playlists are on the car's screen, through Android Auto.",
+      more: 'Play one from the start, shuffle it, or resume the last one you were listening to.',
+      alt: "Mixtape's playlists on a car's screen",
+    },
 
     whatTitle: 'What it does',
     shots: ['Home: your mixtapes', 'A playlist', 'The video player', 'Audio only'],
     features: [
       ['1000+ sites', 'Mixtape runs yt-dlp on your phone, the engine behind most video downloaders, and keeps it up to date by itself.'],
       ['Just the sound', 'Keep only the audio of a video. Audio tracks get their own screen, with a round cover and a progress ring.'],
-      ['Screen off, and in the car', 'Playback continues with the phone locked, with the controls on the lock screen. Your playlists show up in Android Auto.'],
+      ['Screen off', 'Playback continues with the phone locked, with the controls on the lock screen.'],
       ['Your covers', "Pick one of its videos as a playlist's cover, or any image from your phone."],
-      ['The hidden side', 'A second set of playlists, locked behind your fingerprint. What you put there disappears from the home screen, the share menu, the gallery and the notifications.'],
       ['What you already have', 'Add videos and sounds that are already on your phone. Move them into Mixtape, or leave them where they are: Mixtape never moves or deletes a linked file.'],
       ['Send a mixtape', 'Send a playlist to a friend as a plain message with the links. If they have Mixtape, it rebuilds the same playlist on their phone.'],
       ['Members-only videos', "Connect an Instagram, TikTok or Vimeo account for videos only members can see. You sign in on the site's own page: Mixtape never sees your password."],
@@ -84,7 +98,7 @@ module.exports = {
     fine: 'Gratuit et libre. Android 14 ou plus récent. Sans compte, sans pub.',
     heroAlt: "Trois téléphones avec Mixtape : une playlist, l'accueil et le lecteur audio",
 
-    whyTitle: ['Pourquoi', "je l'ai faite"],
+    whyTitle: ['Pourquoi', 'Mixtape ?'],
     why: [
       "J'avais des vidéos enregistrées partout : quelques playlists sur Instagram, d'autres sur TikTok, d'autres encore sur YouTube.",
       "Chaque fois que je voulais en écouter une, il fallait ouvrir la bonne app, retrouver le menu où elle rangeait mes enregistrements et faire défiler jusqu'à la vidéo. Et la plupart, je les écoute plus que je ne les regarde, mais le son coupait dès que l'écran s'éteignait.",
@@ -97,18 +111,32 @@ module.exports = {
     demoAlt: "Un reel partagé depuis Instagram vers une playlist, téléchargé, puis qui continue de jouer téléphone verrouillé",
     steps: [
       ['Partagez', "Dans Instagram, TikTok, YouTube ou toute app qui a un bouton Partager, touchez Partager et choisissez une playlist. Mixtape place vos playlists directement dans le menu de partage d'Android."],
-      ['Ça télécharge', "Sur votre téléphone, en arrière-plan, même app fermée. Si une vidéo ne peut pas être récupérée, une notification vous dit pourquoi."],
+      ['Ça télécharge', "Sur votre téléphone, en arrière-plan, même app fermée. La vidéo, ou seulement le son, arrive directement dans la playlist que vous avez choisie."],
       ['Verrouillez le téléphone', "Lancez la lecture et rangez le téléphone. La playlist continue, une vidéo après l'autre."],
     ],
+
+    hidden: {
+      mineTitle: 'Vos mixtapes',
+      mineLead: 'Ce que voit quiconque prend votre téléphone.',
+      title: 'La face B',
+      lead: "Verrouillée par votre empreinte, et absente de l'accueil, du menu de partage, de la galerie et des notifications.",
+      more: 'Pour l\x27ouvrir, appuyez longuement sur le logo.',
+      grip: 'Faites glisser pour révéler la face B',
+    },
+    car: {
+      title: 'Et en voiture',
+      lead: "Branchez le téléphone : vos playlists sont sur l'écran de la voiture, grâce à Android Auto.",
+      more: 'Lancez-en une du début ou en aléatoire, ou reprenez la dernière écoutée.',
+      alt: "Les playlists de Mixtape sur l'écran d'une voiture",
+    },
 
     whatTitle: "Ce qu'elle fait",
     shots: ['Accueil : vos mixtapes', 'Une playlist', 'Le lecteur vidéo', 'Son seul'],
     features: [
       ['Plus de 1000 sites', "Mixtape fait tourner yt-dlp sur votre téléphone, le moteur de la plupart des téléchargeurs de vidéos, et le met à jour toute seule."],
       ['Juste le son', "Gardez seulement le son d'une vidéo. Les sons ont leur propre écran, avec une pochette ronde et un anneau de progression."],
-      ['Écran éteint, et en voiture', "La lecture continue téléphone verrouillé, avec les commandes sur l'écran de verrouillage. Vos playlists apparaissent dans Android Auto."],
+      ['Écran éteint', "La lecture continue téléphone verrouillé, avec les commandes sur l'écran de verrouillage."],
       ['Vos pochettes', "Choisissez une vidéo de la playlist comme couverture, ou n'importe quelle image de votre téléphone."],
-      ['La face B', "Un second jeu de playlists, verrouillé par votre empreinte. Ce que vous y rangez disparaît de l'accueil, du menu de partage, de la galerie et des notifications."],
       ['Ce que vous avez déjà', "Ajoutez des vidéos et des sons déjà présents sur votre téléphone. Déplacez-les dans Mixtape ou laissez-les à leur place : Mixtape ne déplace et ne supprime jamais un fichier lié."],
       ['Envoyez une mixtape', "Envoyez une playlist à quelqu'un sous la forme d'un simple message avec les liens. S'il a Mixtape, la même playlist se reconstruit sur son téléphone."],
       ['Vidéos réservées aux membres', "Connectez un compte Instagram, TikTok ou Vimeo pour les vidéos réservées aux membres. Vous vous identifiez sur la page du site : Mixtape ne voit jamais votre mot de passe."],

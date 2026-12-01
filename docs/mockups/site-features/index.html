@@ -1,0 +1,430 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Site: hidden side and car</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* Six ways to give the hidden side and Android Auto more room on the landing page.
+   Same poster look as site/style.css: amber, ink, paper, Archivo at two widths.
+   The grey bars between proposals are notes, not part of the designs. */
+:root {
+  --amber: #ffb020; --amber-deep: #f39d00; --ink: #15171c; --paper: #f4efe4; --cream: #f4f1ea;
+  --soft: #cfcabd; --dim: #a09c92; --rule: #353944; --note: #dfe3ea;
+  --gutter: max(5vw, 16px);
+  color-scheme: only light;
+}
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--note); color: var(--ink); font: 400 17px/1.55 Archivo, "Helvetica Neue", Arial, sans-serif; overflow-x: clip; -webkit-font-smoothing: antialiased; }
+img { display: block; max-width: 100%; }
+h1, h2, h3, p, dl, dd { margin: 0; }
+.wrap { max-width: calc(1240px + 2 * var(--gutter)); margin-inline: auto; padding-left: max(var(--gutter), env(safe-area-inset-left, 0px)); padding-right: max(var(--gutter), env(safe-area-inset-right, 0px)); }
+.d { font-family: Archivo, "Arial Narrow", Impact, sans-serif; font-stretch: 62%; font-weight: 900; text-transform: uppercase; line-height: 0.9; }
+
+/* Notes around the designs */
+.intro { padding-block: 28px 8px; }
+.intro h1 { font-size: clamp(34px, 5vw, 60px); }
+.intro p { margin-top: 10px; max-width: 70ch; }
+.intro nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.intro nav a { padding: 8px 14px; border-radius: 99px; background: var(--ink); color: var(--cream); font-weight: 700; font-size: 15px; text-decoration: none; }
+.label { display: flex; gap: 18px; align-items: flex-start; padding-block: 34px 16px; }
+.label b { font-size: 64px; }
+.label h2 { font-size: 34px; margin-top: 4px; }
+.label p { margin-top: 6px; max-width: 78ch; font-size: 16px; }
+
+/* Shared pieces of the designs */
+.band { padding-block: clamp(48px, 7vw, 104px); position: relative; overflow: hidden; }
+.ink { background: var(--ink); color: var(--cream); }
+.paper { background: var(--paper); color: var(--ink); }
+.amber { background: var(--amber); color: var(--ink); }
+.big { font-size: clamp(42px, 6.4vw, 96px); }
+.lead { margin-top: 18px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.3; font-weight: 600; max-width: 26ch; }
+.lead + p { margin-top: 14px; font-size: 18px; max-width: 46ch; }
+.ink .lead + p { color: var(--soft); }
+.two { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
+.center { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+
+/* A phone, sized by --w */
+.ph {
+  width: var(--w, 240px); aspect-ratio: 1080 / 2226; position: relative; overflow: hidden;
+  border: calc(var(--w, 240px) * 0.028) solid #0b0c0f; border-radius: calc(var(--w, 240px) * 0.13);
+  background: #17100e; font-size: calc(var(--w, 240px) / 20); color: var(--cream);
+}
+.ph > img { width: 100%; height: 100%; object-fit: cover; }
+
+/* The hidden side, drawn: covers blurred and titles as bars, since it is private */
+.hid { position: absolute; inset: 0; padding: 1.5em 0.9em 0; display: grid; gap: 0.8em; align-content: start; }
+.hid-top { display: flex; align-items: center; gap: 0.7em; }
+.hid-logo { width: 2.3em; height: 2.3em; border-radius: 0.6em; background: #0f1014; display: grid; place-items: center; flex: none; }
+.hid-logo svg { width: 1.5em; color: var(--amber); }
+.hid-top b { display: block; font-size: 1.3em; font-weight: 800; line-height: 1.1; }
+.hid-top i { display: block; font-style: normal; font-size: 0.75em; color: var(--dim); }
+.hid-top .lock { margin-left: auto; width: 1.5em; color: var(--amber); }
+.hid-card { position: relative; aspect-ratio: 1.55; border-radius: 1.3em; overflow: hidden; background: #000; }
+.hid img { width: 100%; height: 100%; object-fit: cover; filter: blur(0.5em) saturate(0.7) brightness(0.62); transform: scale(1.35); }
+.badge { position: absolute; left: 1em; top: 1em; font-size: 0.62em; font-weight: 800; letter-spacing: 0.12em; color: var(--ink); background: var(--amber); padding: 0.25em 0.6em; border-radius: 0.5em; }
+.sk { display: block; height: 0.6em; border-radius: 0.3em; background: rgba(244, 241, 234, 0.34); }
+.hid-card .sk { position: absolute; left: 1em; bottom: 2.1em; width: 42%; height: 0.9em; }
+.hid-card .sk + .sk { bottom: 1em; width: 30%; height: 0.55em; background: rgba(244, 241, 234, 0.2); }
+.playb { position: absolute; right: 0.9em; bottom: 0.9em; width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--amber); display: grid; place-items: center; }
+.playb::after { content: ""; border-left: 0.75em solid var(--ink); border-block: 0.48em solid transparent; margin-left: 0.2em; }
+.hid-panel { background: #221a18; border-radius: 1.2em; padding: 0.8em 0.7em 0.9em; }
+.hid-h { display: flex; align-items: center; gap: 0.5em; font-size: 0.85em; font-weight: 700; }
+.hid-h::before { content: ""; width: 0.22em; height: 1em; border-radius: 0.2em; background: var(--amber); }
+.hid-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55em; margin-top: 0.7em; }
+.hid-row div { display: grid; gap: 0.45em; }
+.hid-row span.c { display: block; aspect-ratio: 1; border-radius: 0.9em; overflow: hidden; }
+.hid-row .sk { width: 70%; }
+
+/* The phone that flips, like the home screen does in the app */
+.flip { width: var(--w, 240px); aspect-ratio: 1080 / 2226; perspective: 1500px; position: relative; flex: none; }
+.turn { position: absolute; inset: 0; transform-style: preserve-3d; animation: flip 8s cubic-bezier(0.6, 0, 0.2, 1) infinite; }
+.turn .ph { position: absolute; inset: 0; width: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.turn .back { transform: rotateY(180deg); }
+/* index.html?back shows every flipped state at rest, to check them. */
+.show-back .turn { animation: none; transform: rotateY(180deg); }
+@keyframes flip { 0%, 36% { transform: rotateY(0); } 46%, 90% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+.press { position: absolute; left: 8.9%; top: 5.4%; width: 17%; aspect-ratio: 1; border-radius: 50%; border: 0.2em solid var(--amber); opacity: 0; animation: press 8s infinite; }
+@keyframes press {
+  0%, 10% { opacity: 0; transform: translate(-50%, -50%) scale(0.4); }
+  16% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+  32% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+  36%, 100% { opacity: 0; transform: translate(-50%, -50%) scale(1.6); }
+}
+
+/* A car's screen, sized by --cw */
+.car {
+  width: var(--cw, 520px); max-width: 100%; aspect-ratio: 2 / 1; display: grid; grid-template-columns: 9% minmax(0, 1fr); overflow: hidden;
+  border: calc(var(--cw, 520px) * 0.016) solid #0b0c0f; border-radius: calc(var(--cw, 520px) * 0.045);
+  background: #17100e; color: var(--cream); container-type: inline-size;
+}
+.car > div { font-size: 2.38cqw; }
+.car-rail { background: #0f0b0a; display: grid; align-content: center; justify-items: center; gap: 1.2em; }
+.car-rail span { width: 2.2em; height: 2.2em; border-radius: 50%; background: #2a211f; display: grid; place-items: center; }
+.car-rail span.on { background: #0f1014; box-shadow: 0 0 0 0.14em var(--amber); }
+.car-rail svg { width: 1.3em; color: var(--amber); }
+.car-main { display: grid; grid-template-rows: auto 1fr auto; padding: 1em 1.1em 0.8em; gap: 0.7em; }
+.car-head { display: flex; align-items: baseline; gap: 0.8em; }
+.car-head b { font-size: 1.5em; font-weight: 800; }
+.car-head i { font-style: normal; color: var(--dim); }
+.car-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.9em; align-content: center; }
+.car-grid div { display: grid; gap: 0.15em; }
+.car-grid img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 0.9em; margin-bottom: 0.35em; }
+.car-grid b { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car-grid i { font-style: normal; font-size: 0.85em; color: var(--dim); white-space: nowrap; }
+.car-now { display: flex; align-items: center; gap: 0.8em; background: #2a211f; border-radius: 0.9em; padding: 0.5em 0.9em 0.5em 0.5em; }
+.car-now img { width: 2.6em; height: 2.6em; border-radius: 0.5em; object-fit: cover; }
+.car-now b { display: block; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.car-now i { display: block; font-style: normal; font-size: 0.85em; color: var(--dim); }
+.car-now .t { flex: 1; }
+.ctl { display: flex; align-items: center; gap: 1.1em; }
+.ctl .p { width: 2.6em; height: 2.6em; border-radius: 50%; background: var(--amber); display: grid; place-items: center; }
+.ctl .p::after { content: ""; border-left: 0.8em solid var(--ink); border-block: 0.5em solid transparent; margin-left: 0.2em; }
+.ctl .n { width: 1.2em; height: 1.2em; border-right: 0.22em solid var(--cream); position: relative; }
+.ctl .n::after { content: ""; position: absolute; left: 0.1em; top: 0.1em; border-left: 0.8em solid var(--cream); border-block: 0.5em solid transparent; }
+
+/* 2: a card you flip by holding the logo */
+.holdwrap { perspective: 2600px; }
+.holdcard { position: relative; min-height: clamp(520px, 46vw, 620px); transform-style: preserve-3d; transition: transform 0.9s cubic-bezier(0.6, 0, 0.2, 1); }
+.holdcard.open { transform: rotateY(180deg); }
+.face { position: absolute; inset: 0; border-radius: 34px; padding: clamp(28px, 5vw, 72px); backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px; align-items: center; overflow: hidden; }
+.face.b { transform: rotateY(180deg); }
+.holdbtn { position: relative; width: clamp(150px, 17vw, 210px); aspect-ratio: 1; border: 0; padding: 0; border-radius: 50%; background: none; cursor: pointer; justify-self: center; touch-action: none; -webkit-tap-highlight-color: transparent; user-select: none; }
+.holdbtn .sq { position: absolute; inset: 19%; border-radius: 26%; background: var(--ink); display: grid; place-items: center; transition: transform 0.2s; }
+.holdbtn .sq svg { width: 58%; color: var(--amber); }
+.holdbtn:active .sq { transform: scale(0.94); }
+.holdbtn .ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.holdbtn .ring circle { fill: none; stroke-width: 5; }
+.holdbtn .ring .track { stroke: rgba(21, 23, 28, 0.18); }
+.holdbtn .ring .fill { stroke: var(--ink); stroke-linecap: round; stroke-dasharray: 289; stroke-dashoffset: 289; }
+.holdbtn.holding .ring .fill { stroke-dashoffset: 0; transition: stroke-dashoffset 0.7s linear; }
+.holdcol { display: grid; justify-items: center; gap: 14px; font-weight: 700; }
+.close { margin-top: 26px; display: inline-flex; align-items: center; gap: 10px; padding: 12px 22px; border-radius: 99px; border: 2px solid var(--amber); background: none; color: var(--amber); font: inherit; font-weight: 700; cursor: pointer; }
+.close svg { width: 18px; }
+.face.b .flipstill { justify-self: center; align-self: end; margin-bottom: calc(-1 * clamp(28px, 5vw, 72px) - 40px); }
+
+/* 2: the dashboard */
+.scene { padding-bottom: 0; }
+.dash { position: relative; height: clamp(300px, 34vw, 470px); margin-top: clamp(20px, 3vw, 44px); }
+.dash > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.dash .car { position: absolute; left: 50%; bottom: 13%; transform: translateX(-34%); }
+
+/* 3: drag to reveal */
+.reveal { position: relative; height: clamp(560px, 52vw, 700px); overflow: hidden; --x: 56%; }
+.layer { position: absolute; inset: 0; display: grid; align-items: center; }
+.layer.top { clip-path: inset(0 calc(100% - var(--x)) 0 0); }
+.layer > .wrap { width: 100%; }
+.layer .txt { max-width: 30%; }
+.layer.base .txt { margin-left: auto; text-align: right; }
+.layer.base .lead { margin-left: auto; }
+.layer .ph { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+.handle { position: absolute; top: 0; bottom: 0; left: var(--x); width: 4px; margin-left: -2px; background: var(--cream); pointer-events: none; }
+.handle::after { content: "‹ ›"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 54px; height: 54px; border-radius: 50%; background: var(--cream); color: var(--ink); display: grid; place-items: center; font-weight: 900; font-size: 20px; letter-spacing: 2px; }
+.reveal input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; }
+
+/* 3: the cable */
+.plug { display: flex; align-items: center; }
+.plug > svg { flex: 1; height: 90px; min-width: 60px; }
+
+/* 4: inside the list */
+.rows { border-bottom: 1px solid var(--rule); }
+.rows > div { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: baseline; gap: 8px clamp(20px, 4vw, 64px); padding-block: clamp(18px, 2.2vw, 30px); border-top: 1px solid var(--rule); }
+.rows dt { font-size: clamp(28px, 3.4vw, 48px); }
+.rows dd { font-size: 18px; color: var(--soft); max-width: 56ch; }
+.rows > div.open { grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); align-items: center; padding-block: clamp(28px, 3.4vw, 48px); }
+.rows > div.open dt { color: var(--amber); font-size: clamp(38px, 4.8vw, 70px); }
+.rows > div.open dd { color: var(--cream); font-size: 19px; }
+.rows .vis { display: grid; justify-items: end; }
+
+/* 5: redacted */
+.redact { margin-top: 22px; font-size: clamp(24px, 3.1vw, 44px); line-height: 1.28; font-weight: 600; max-width: 30ch; }
+.redact mark { position: relative; background: none; color: inherit; white-space: nowrap; }
+.redact mark::after { content: ""; position: absolute; inset: 8% -2% 4% -2%; background: var(--ink); transform-origin: right; animation: bar 9s cubic-bezier(0.7, 0, 0.2, 1) infinite; }
+.redact mark:nth-of-type(2)::after { animation-delay: 0.35s; }
+.redact mark:nth-of-type(3)::after { animation-delay: 0.7s; }
+.redact mark:nth-of-type(4)::after { animation-delay: 1.05s; }
+@keyframes bar { 0%, 12% { transform: scaleX(1); } 22%, 78% { transform: scaleX(0); } 88%, 100% { transform: scaleX(1); } }
+.redact-note { margin-top: 20px; font-size: 18px; max-width: 46ch; }
+.road { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; background: #0b0c0f; }
+.road::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 8px; margin-top: -4px; background: linear-gradient(90deg, var(--amber) 0 70px, transparent 70px) 0 0 / 170px 100% repeat-x; animation: road 0.9s linear infinite; }
+@keyframes road { to { background-position-x: -170px; } }
+.onroad { padding-bottom: calc(clamp(48px, 7vw, 104px) + 74px); }
+
+/* 6: two tiles */
+.duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(14px, 2vw, 28px); }
+.tile { position: relative; overflow: hidden; border-radius: 34px; padding: clamp(26px, 3.4vw, 48px); min-height: clamp(560px, 50vw, 680px); }
+.tile .big { font-size: clamp(38px, 5vw, 76px); }
+.tile .lead { font-size: clamp(18px, 1.6vw, 22px); max-width: 24ch; }
+.tile .flip { position: absolute; right: clamp(20px, 4vw, 56px); bottom: -14%; }
+.tile .car { position: absolute; left: clamp(26px, 3.4vw, 48px); bottom: clamp(26px, 3.4vw, 48px); }
+
+@media (max-width: 860px) {
+  .two, .face, .duo { grid-template-columns: minmax(0, 1fr); }
+  .rows > div, .rows > div.open { grid-template-columns: minmax(0, 1fr); }
+  .rows .vis { justify-items: start; margin-top: 12px; }
+  .holdcard { min-height: 760px; }
+  .reveal { height: 760px; }
+  .layer { align-items: start; }
+  .layer .txt { max-width: 46%; padding-top: 28px; }
+  .reveal .lead { display: none; }
+  .layer .ph { top: auto; bottom: 24px; transform: translateX(-50%); }
+  .plug { flex-direction: column; gap: 10px; } .plug > svg { display: none; }
+  .tile { min-height: 640px; }
+  .label b { font-size: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .turn, .press, .redact mark::after, .road::after { animation: none; }
+  .redact mark::after { display: none; }
+}
+</style>
+</head>
+<body>
+
+<header class="intro wrap">
+  <h1 class="d">Hidden side and car: six proposals</h1>
+  <p>Six ways to give the hidden side and Android Auto more room on the landing page, in its current look. Each proposal shows both features; you can also take one feature from one proposal and the other from another. The hidden side's screen is drawn, with blurred covers, since yours is private. The car screen is drawn too.</p>
+  <nav><a href="#p1">1 Two bands</a><a href="#p2">2 Hold to flip</a><a href="#p3">3 Drag to reveal</a><a href="#p4">4 Inside the list</a><a href="#p5">5 Redacted</a><a href="#p6">6 Two tiles</a></nav>
+</header>
+
+<!-- ───────────────────────── 1 ───────────────────────── -->
+<div class="label wrap" id="p1"><b class="d">1</b><div><h2 class="d">Two bands</h2><p>Each feature gets its own full-width section, between "How it works" and the list. The phone flips by itself, in a loop: a ring shows the long press on the logo, then it turns over.</p></div></div>
+<section class="band ink"><div class="wrap two">
+  <div>
+    <h3 class="d big">The hidden side</h3>
+    <p class="lead">A second set of playlists, locked behind your fingerprint.</p>
+    <p>What you put there disappears from the home screen, the share menu, the gallery and the notifications. To open it, long-press the logo. It closes as soon as you leave the app.</p>
+  </div>
+  <div class="center"><div data-c="flip" style="--w:270px"></div></div>
+</div></section>
+<section class="band paper"><div class="wrap two">
+  <div class="center"><div data-c="car" style="--cw:560px"></div></div>
+  <div>
+    <h3 class="d big">And in the car</h3>
+    <p class="lead">Plug the phone in: your playlists are on the car's screen, through Android Auto.</p>
+    <p>Play one from the start, shuffle it, or resume the last one you were listening to.</p>
+  </div>
+</div></section>
+
+<!-- ───────────────────────── 2 ───────────────────────── -->
+<div class="label wrap" id="p2"><b class="d">2</b><div><h2 class="d">Hold to flip</h2><p>The visitor does what they would do in the app: hold the logo, and the whole card turns over from amber to black. For the car, a dashboard drawn across the full width, with the screen in it.</p></div></div>
+<section class="band paper"><div class="wrap holdwrap">
+  <div class="holdcard" id="hold">
+    <div class="face amber">
+      <div>
+        <h3 class="d big">The hidden side</h3>
+        <p class="lead">A second set of playlists, locked behind your fingerprint.</p>
+        <p>In the app, you open it by holding the logo. Try it here.</p>
+      </div>
+      <div class="holdcol">
+        <button class="holdbtn" type="button" aria-label="Hold to open the hidden side">
+          <svg class="ring" viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="46"/><circle class="fill" cx="50" cy="50" r="46"/></svg>
+          <span class="sq" data-c="bars"></span>
+        </button>
+        <span>Hold the logo</span>
+      </div>
+    </div>
+    <div class="face b ink">
+      <div>
+        <h3 class="d big">You're in</h3>
+        <p class="lead">What you put here disappears from the home screen, the share menu, the gallery and the notifications.</p>
+        <p>It closes as soon as you leave the app.</p>
+        <button class="close" type="button"><span data-c="lock"></span>Close the hidden side</button>
+      </div>
+      <div class="flipstill"><div class="ph" style="--w:250px" data-c="hid"></div></div>
+    </div>
+  </div>
+</div></section>
+<section class="band amber scene">
+  <div class="wrap">
+    <h3 class="d big">And in the car</h3>
+    <p class="lead">Plug the phone in: your playlists are on the car's screen, through Android Auto.</p>
+  </div>
+  <div class="dash">
+    <svg viewBox="0 0 1440 470" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 210 C 380 90 1060 90 1440 210 L1440 470 L0 470 Z" fill="#15171c"/>
+      <circle cx="270" cy="500" r="230" fill="none" stroke="#0b0c0f" stroke-width="46"/>
+      <circle cx="270" cy="500" r="70" fill="#0b0c0f"/>
+      <path d="M270 500 L80 400 M270 500 L460 400" stroke="#0b0c0f" stroke-width="40" stroke-linecap="round"/>
+      <rect x="1180" y="300" width="170" height="26" rx="13" fill="#0b0c0f"/>
+      <rect x="1180" y="344" width="170" height="26" rx="13" fill="#0b0c0f"/>
+    </svg>
+    <div data-c="car" style="--cw:min(46vw, 600px)"></div>
+  </div>
+</section>
+
+<!-- ───────────────────────── 3 ───────────────────────── -->
+<div class="label wrap" id="p3"><b class="d">3</b><div><h2 class="d">Drag to reveal</h2><p>One phone, two sides: the visitor drags the line and the home screen turns into the hidden side, while the page goes from amber to black. For the car, the phone plugged into the car's screen.</p></div></div>
+<section class="reveal" id="reveal">
+  <div class="layer base ink"><div class="wrap">
+    <div class="txt"><h3 class="d big">The hidden side</h3><p class="lead">Locked behind your fingerprint, and gone from the home screen, the share menu, the gallery and the notifications.</p></div>
+    <div class="ph" style="--w:270px" data-c="hid"></div>
+  </div></div>
+  <div class="layer top amber"><div class="wrap">
+    <div class="txt"><h3 class="d big">Your mixtapes</h3><p class="lead">What anyone sees when they pick up your phone.</p></div>
+    <div class="ph" style="--w:270px"><img src="assets/home.webp" alt=""></div>
+  </div></div>
+  <div class="handle"></div>
+  <input type="range" min="8" max="92" value="56" aria-label="Drag to reveal the hidden side">
+</section>
+<section class="band paper"><div class="wrap two">
+  <div>
+    <h3 class="d big">And in the car</h3>
+    <p class="lead">Plug the phone in: your playlists are on the car's screen, through Android Auto.</p>
+    <p>Play one from the start, shuffle it, or resume the last one you were listening to.</p>
+  </div>
+  <div class="plug">
+    <div class="ph" style="--w:118px"><img src="assets/audio.webp" alt=""></div>
+    <svg viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 45 C 60 45 60 15 100 15 S 140 75 200 45" fill="none" stroke="#15171c" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+    <div data-c="car" style="--cw:400px"></div>
+  </div>
+</div></section>
+
+<!-- ───────────────────────── 4 ───────────────────────── -->
+<div class="label wrap" id="p4"><b class="d">4</b><div><h2 class="d">Inside the list</h2><p>The page keeps its structure. In "What it does", the two rows open up: bigger title in amber, and a small picture on the right. The lightest change.</p></div></div>
+<section class="band ink"><div class="wrap">
+  <h3 class="d big">What it does</h3>
+  <dl class="rows" style="margin-top:clamp(30px,4vw,60px)">
+    <div><dt class="d">Just the sound</dt><dd>Keep only the audio of a video. Audio tracks get their own screen, with a round cover and a progress ring.</dd></div>
+    <div class="open"><dt class="d">The hidden side</dt><dd>A second set of playlists, locked behind your fingerprint. What you put there disappears from the home screen, the share menu, the gallery and the notifications. To open it, long-press the logo.</dd><div class="vis"><div data-c="flip" style="--w:150px"></div></div></div>
+    <div class="open"><dt class="d">In the car</dt><dd>Plug the phone in: your playlists are on the car's screen, through Android Auto. Play one, shuffle it, or resume the last one.</dd><div class="vis"><div data-c="car" style="--cw:260px"></div></div></div>
+    <div><dt class="d">Send a mixtape</dt><dd>Send a playlist to a friend as a plain message with the links. If they have Mixtape, it rebuilds the same playlist on their phone.</dd></div>
+  </dl>
+</div></section>
+
+<!-- ───────────────────────── 5 ───────────────────────── -->
+<div class="label wrap" id="p5"><b class="d">5</b><div><h2 class="d">Redacted</h2><p>No phone for the hidden side: the text itself hides. Black bars cover what disappears, then lift. For the car, a road runs under the screen.</p></div></div>
+<section class="band paper"><div class="wrap">
+  <h3 class="d big">The hidden side</h3>
+  <p class="redact">A second set of playlists, locked behind your fingerprint. What you put there disappears from <mark>the home screen</mark>, <mark>the share menu</mark>, <mark>the gallery</mark> and <mark>the notifications</mark>.</p>
+  <p class="redact-note">To open it, long-press the logo. It closes as soon as you leave the app.</p>
+</div></section>
+<section class="band ink onroad"><div class="wrap two">
+  <div>
+    <h3 class="d big">And in the car</h3>
+    <p class="lead">Plug the phone in: your playlists are on the car's screen, through Android Auto.</p>
+    <p>Play one from the start, shuffle it, or resume the last one you were listening to.</p>
+  </div>
+  <div class="center"><div data-c="car" style="--cw:540px"></div></div>
+</div><div class="road"></div></section>
+
+<!-- ───────────────────────── 6 ───────────────────────── -->
+<div class="label wrap" id="p6"><b class="d">6</b><div><h2 class="d">Two tiles</h2><p>Both features side by side in one section, one black, one amber. Compact: it adds a single screen to the page.</p></div></div>
+<section class="band paper"><div class="wrap duo">
+  <div class="tile ink">
+    <h3 class="d big">The hidden side</h3>
+    <p class="lead">A second set of playlists, locked behind your fingerprint. Long-press the logo to open it.</p>
+    <div data-c="flip" style="--w:230px"></div>
+  </div>
+  <div class="tile amber">
+    <h3 class="d big">And in the car</h3>
+    <p class="lead">Plug the phone in: your playlists are on the car's screen, through Android Auto.</p>
+    <div data-c="car" style="--cw:min(40vw, 500px)"></div>
+  </div>
+</div></section>
+<div style="height:60px"></div>
+
+<script>
+{
+  const bars = '<svg viewBox="112 134 288 244" aria-hidden="true"><g fill="currentColor"><rect x="124" y="146" width="32" height="220" rx="16"/><rect x="182" y="168" width="32" height="176" rx="16"/><rect x="240" y="190" width="32" height="132" rx="16"/><rect x="298" y="212" width="32" height="88" rx="16"/><rect x="356" y="234" width="32" height="44" rx="16"/></g></svg>';
+  const lock = '<svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+  const covers = ['c-emotions', 'c-feelgood', 'c-music', 'c-poetics'].map((name) => 'assets/' + name + '.webp');
+
+  // The hidden side's home screen: covers blurred, titles as bars.
+  const hid = '<div class="hid">'
+    + '<div class="hid-top"><span class="hid-logo">' + bars + '</span><span><b>Hidden side</b><i>Private playlists</i></span>' + lock + '</div>'
+    + '<div class="hid-card"><img src="' + covers[2] + '" alt=""><span class="badge">PRIVATE</span><span class="sk"></span><span class="sk"></span><span class="playb"></span></div>'
+    + '<div class="hid-panel"><div class="hid-h">Other playlists</div><div class="hid-row">'
+    + [1, 3, 0].map((i) => '<div><span class="c"><img src="' + covers[i] + '" alt=""></span><span class="sk"></span></div>').join('') + '</div></div>'
+    + '<div class="hid-panel"><div class="hid-h">Recently added</div><div class="hid-row">'
+    + [0, 2, 1].map((i) => '<div><span class="c"><img src="' + covers[i] + '" alt=""></span><span class="sk"></span></div>').join('') + '</div></div>'
+    + '</div>';
+
+  const flip = '<div class="turn">'
+    + '<div class="ph front"><img src="assets/home.webp" alt="The home screen"><span class="press"></span></div>'
+    + '<div class="ph back">' + hid + '</div></div>';
+
+  const lists = [['Emotions', '1 audio track'], ['Feel good', '3 videos'], ['Music', '8 videos'], ['Poetics', '3 videos']];
+  const car = '<div class="car-rail"><span class="on">' + bars + '</span><span></span><span></span></div>'
+    + '<div class="car-main"><div class="car-head"><b>Mixtape</b><i>Your playlists</i></div>'
+    + '<div class="car-grid">' + lists.map((l, i) => '<div><img src="' + covers[i] + '" alt=""><b>' + l[0] + '</b><i>' + l[1] + '</i></div>').join('') + '</div>'
+    + '<div class="car-now"><img src="' + covers[0] + '" alt=""><span class="t"><b>Another Love live in Pula, Croatia</b><i>Emotions</i></span>'
+    + '<span class="ctl"><span class="p"></span><span class="n"></span></span></div></div>';
+
+  for (const slot of document.querySelectorAll('[data-c]')) {
+    const kind = slot.dataset.c;
+    if (kind === 'flip') { slot.classList.add('flip'); slot.innerHTML = flip; }
+    if (kind === 'car') { slot.classList.add('car'); slot.innerHTML = car; }
+    if (kind === 'hid') slot.innerHTML = hid;
+    if (kind === 'bars') slot.innerHTML = bars;
+    if (kind === 'lock') slot.innerHTML = lock.replace('class="lock"', '');
+  }
+  // In a flipping phone, font sizes follow the slot's width.
+  for (const slot of document.querySelectorAll('.flip')) {
+    for (const phone of slot.querySelectorAll('.ph')) phone.style.setProperty('--w', slot.style.getPropertyValue('--w'));
+  }
+
+  // 2: hold the logo to turn the card over.
+  const card = document.getElementById('hold');
+  const button = card.querySelector('.holdbtn');
+  let timer = 0;
+  const start = () => { button.classList.add('holding'); timer = setTimeout(() => { card.classList.add('open'); stop(); }, 700); };
+  const stop = () => { clearTimeout(timer); button.classList.remove('holding'); };
+  button.addEventListener('pointerdown', start);
+  for (const name of ['pointerup', 'pointerleave', 'pointercancel']) button.addEventListener(name, stop);
+  button.addEventListener('keydown', (event) => { if (event.key === 'Enter' || event.key === ' ') card.classList.add('open'); });
+  button.addEventListener('contextmenu', (event) => event.preventDefault());
+  card.querySelector('.close').addEventListener('click', () => card.classList.remove('open'));
+
+  if (location.search.includes('back')) { document.body.classList.add('show-back'); card.classList.add('open'); }
+
+  // 3: the line follows the slider.
+  const reveal = document.getElementById('reveal');
+  reveal.querySelector('input').addEventListener('input', (event) => reveal.style.setProperty('--x', event.target.value + '%'));
+}
+</script>
+</body>
+</html>

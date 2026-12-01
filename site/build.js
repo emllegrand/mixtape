@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 
 const strings = require('./strings.js');
+const { hiddenScreen, carScreen } = require('./screens.js');
 
 // To update at each release.
 const release = {
@@ -85,6 +86,31 @@ function body(t, { assets, otherHref }) {
     <ol class="steps">
       ${t.steps.map(([title, text]) => `<li><h3 class="d">${esc(title)}</h3><p>${esc(text)}</p><div class="bar"><b></b></div></li>`).join('\n      ')}
     </ol>
+  </div>
+</section>
+
+<section class="reveal">
+  <div class="layer under"><div class="wrap">
+    <div class="txt"><h2 class="d">${esc(t.hidden.title)}</h2><p class="lead">${esc(t.hidden.lead)}</p><p>${esc(t.hidden.more)}</p></div>
+    <div class="ph">${hiddenScreen(assets)}</div>
+  </div></div>
+  <div class="layer over"><div class="wrap">
+    <div class="txt"><h2 class="d">${esc(t.hidden.mineTitle)}</h2><p class="lead">${esc(t.hidden.mineLead)}</p></div>
+    <div class="ph"><img src="${assets}shot-1.webp" alt=""></div>
+  </div></div>
+  <div class="grip" role="slider" tabindex="0" aria-label="${esc(t.hidden.grip)}" aria-valuemin="8" aria-valuemax="92" aria-valuenow="56"></div>
+</section>
+<div class="reveal-note"><p class="wrap">${esc(t.hidden.lead)} ${esc(t.hidden.more)}</p></div>
+
+<section class="carband">
+  <div class="wrap two">
+    <div><h2 class="d">${esc(t.car.title)}</h2><p class="lead">${esc(t.car.lead)}</p><p>${esc(t.car.more)}</p></div>
+    <div class="plug">
+      <div class="ph"><img src="${assets}shot-4.webp" alt=""></div>
+      <svg class="cable-h" viewBox="0 0 200 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 45 C 60 45 60 15 100 15 S 140 75 200 45" fill="none" stroke="#15171c" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      <svg class="cable-v" viewBox="0 0 100 84" preserveAspectRatio="none" aria-hidden="true"><path d="M25 0 C 25 30 44 26 44 42 S 62 56 62 84" fill="none" stroke="#15171c" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>
+      ${carScreen(assets, esc(t.car.alt))}
+    </div>
   </div>
 </section>
 

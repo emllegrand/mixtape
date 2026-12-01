@@ -11,10 +11,13 @@ const types = {
   '.html': 'text/html; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.mp4': 'video/mp4',
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
 };
-const pages = ['mockups/home-no-player', 'mockups/home-sections', 'mockups/home-gap', 'mockups/add', 'mockups/whats-new', 'mockups/queue', 'mockups/tutorial', 'mockups/launch', 'mockups/collection', 'mockups/hidden', 'mockups/home', 'mockups/featured', 'mockups', 'logos'];
+const pages = ['mockups/site-features', 'mockups/home-no-player', 'mockups/home-sections', 'mockups/home-gap', 'mockups/add', 'mockups/whats-new', 'mockups/queue', 'mockups/tutorial', 'mockups/launch', 'mockups/collection', 'mockups/hidden', 'mockups/home', 'mockups/featured', 'mockups', 'logos'];
 
 http.createServer((request, response) => {
   let wanted = decodeURIComponent(request.url.split('?')[0]);

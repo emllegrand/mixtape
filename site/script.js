@@ -39,3 +39,48 @@
     paint();
   }
 }
+
+// The line between the home screen and the hidden side follows the finger.
+// It sways a little until someone touches it, to show that it moves.
+for (const reveal of document.querySelectorAll('.reveal')) {
+  const grip = reveal.querySelector('.grip');
+  let x = 56;
+  let touched = false;
+  const set = (value) => {
+    x = Math.min(92, Math.max(8, value));
+    reveal.style.setProperty('--x', x + '%');
+    grip.setAttribute('aria-valuenow', String(Math.round(x)));
+  };
+  const fromPointer = (event) => {
+    const box = reveal.getBoundingClientRect();
+    set(((event.clientX - box.left) / box.width) * 100);
+  };
+  grip.addEventListener('pointerdown', (event) => {
+    touched = true;
+    grip.setPointerCapture(event.pointerId);
+    fromPointer(event);
+  });
+  grip.addEventListener('pointermove', (event) => {
+    if (grip.hasPointerCapture(event.pointerId)) fromPointer(event);
+  });
+  grip.addEventListener('keydown', (event) => {
+    const step = { ArrowLeft: -4, ArrowRight: 4, Home: -100, End: 100 }[event.key];
+    if (!step) return;
+    touched = true;
+    event.preventDefault();
+    set(x + step);
+  });
+
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visible = false;
+  new IntersectionObserver((entries) => {
+    visible = entries[0].isIntersecting;
+    if (visible) requestAnimationFrame(sway);
+  }).observe(reveal);
+  const started = performance.now();
+  function sway(now) {
+    if (touched || still || !visible) return;
+    set(56 + 7 * Math.sin((now - started) / 900));
+    requestAnimationFrame(sway);
+  }
+}
