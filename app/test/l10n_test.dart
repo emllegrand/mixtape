@@ -90,6 +90,13 @@ void main() {
     expect(tr.mediaCount(videos: 2, sounds: 3), '5 items');
   });
 
+  test('the mini player at rest: resume a video, or start a playlist', () {
+    useLanguage('fr');
+    expect((tr.resumeNamed('Ky'), tr.playNamed('Music'), tr.playBadge), ('Reprendre · Ky', 'Lire · Music', 'LIRE'));
+    useLanguage('en');
+    expect((tr.resumeNamed('Ky'), tr.playNamed('Music'), tr.playBadge), ('Resume · Ky', 'Play · Music', 'PLAY'));
+  });
+
   test('About: the version, when known, then the license', () {
     useLanguage('fr');
     expect(tr.aboutHint('1.0.0'), 'Version 1.0.0 · Logiciel libre, licence GPL-3');

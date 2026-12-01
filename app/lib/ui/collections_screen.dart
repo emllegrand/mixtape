@@ -115,7 +115,9 @@ class CollectionsScreen extends ConsumerWidget {
                 label: Text(tr.collection),
               )
             : null,
-        bottomNavigationBar: const MiniPlayer(),
+        // When nothing plays, the bar offers to resume (or start) the featured
+        // playlist. Not over the tutorial or an empty library: nothing to play.
+        bottomNavigationBar: MiniPlayer(idle: tutorial || empty ? null : ResumeBar(data: data)),
         body: AnimatedContainer(
           duration: const Duration(milliseconds: 600),
           color: faceB ? faceBGround : Theme.of(context).scaffoldBackgroundColor,

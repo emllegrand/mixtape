@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 6 ways to fill the bottom when nothing is playing</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { max-width: 1320px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header.page p { margin: 0 0 6px; color: var(--muted); max-width: 80ch; }
+  .legend { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .legend i { width: 22px; height: 14px; border-radius: 4px; outline: 2px dashed #ffb020; outline-offset: 2px; display: inline-block; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 72px; display: grid; gap: 44px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; opacity: .85; border-top: 1px solid var(--line); padding-top: 6px; }
+
+  /* The phone: 300 px wide for the Pixel's 411 dp, so 1 dp = 0.73 px. */
+  .phone { width: 300px; height: 633px; border-radius: 34px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 11px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; padding: 12px 0 0; overflow: hidden; background: #1b1311; color: #f6ece4; --sub: #c9b6a9; --card: #2a1f1c; }
+  .pad { padding: 0 12px; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 8px; }
+  .grow { flex: 1; min-width: 0; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .logo { width: 29px; height: 29px; border-radius: 8px; background: #15171c; display: flex; align-items: center; justify-content: center; gap: 1.6px; flex: none; }
+  .logo i { width: 2px; border-radius: 2px; background: #ffb020; }
+  .title { font-size: 17px; font-weight: 700; letter-spacing: -0.03em; }
+  .icon { width: 24px; height: 24px; display: grid; place-items: center; font-size: 15px; flex: none; opacity: .9; }
+  .section { font-size: 12.5px; font-weight: 650; margin: 16px 15px 8px; }
+  .cv { display: block; border-radius: 12px; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.25), transparent 48%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); } .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); } .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.8), transparent 65%); z-index: 1; }
+  .over { position: absolute; left: 11px; right: 10px; bottom: 9px; z-index: 2; color: #fff; }
+  .kicker { font-size: 8.5px; letter-spacing: .12em; opacity: .85; }
+  .play { width: 34px; height: 34px; border-radius: 50%; background: #ffb020; color: #1b1311; display: grid; place-items: center; font-size: 12px; flex: none; }
+  .play.s { width: 24px; height: 24px; font-size: 9px; position: absolute; right: 6px; bottom: 6px; z-index: 2; }
+  .bar { height: 3px; border-radius: 2px; background: rgba(255,255,255,.35); margin-top: 7px; overflow: hidden; }
+  .bar i { display: block; height: 100%; width: 12%; background: #ffb020; }
+  .hscroll { display: flex; gap: 9px; padding: 0 12px; overflow: hidden; }
+  .new { outline: 2px dashed #ffb020; outline-offset: 2px; border-radius: 10px; }
+  .gap { margin: 6px 12px 0; height: 60px; border-radius: 10px; border: 1.5px dashed rgba(255,176,32,.55); display: grid; place-items: center; color: rgba(255,176,32,.85); font-size: 11px; }
+  .chip { height: 27px; padding: 0 11px; border-radius: 14px; background: var(--card); display: inline-flex; align-items: center; gap: 6px; font-weight: 600; flex: none; }
+  .note { position: absolute; z-index: 3; top: 5px; right: 5px; width: 15px; height: 15px; border-radius: 50%; background: rgba(0,0,0,.55); display: grid; place-items: center; font-size: 8px; color: #fff; }
+  .dur { position: absolute; z-index: 3; right: 4px; bottom: 4px; font-size: 8px; font-weight: 700; padding: 1px 4px; border-radius: 5px; background: rgba(0,0,0,.6); color: #fff; }
+
+  .mini { position: absolute; left: 0; right: 0; bottom: 0; background: #2a201d; z-index: 6; }
+  .mini .row { height: 45px; padding: 0 12px; }
+  .mini .nav { height: 17px; display: grid; place-items: center; }
+  .mini .nav i { width: 79px; height: 3px; border-radius: 2px; background: #f6ece4; opacity: .9; }
+  .wave { display: flex; align-items: center; gap: 2px; width: 22px; flex: none; }
+  .wave i { width: 2.4px; border-radius: 2px; background: #ffb020; }
+  /* Proposal 6: the mini player floats. */
+  .mini.float { left: 8px; right: 8px; bottom: 20px; border-radius: 16px; box-shadow: 0 10px 24px rgba(0,0,0,.5); background: #33271f; }
+  .mini.float .nav { display: none; }
+  .navbar { position: absolute; left: 0; right: 0; bottom: 0; height: 17px; display: grid; place-items: center; z-index: 6; }
+  .navbar i { width: 79px; height: 3px; border-radius: 2px; background: #f6ece4; opacity: .9; }
+  .fade { position: absolute; left: 0; right: 0; bottom: 0; height: 110px; background: linear-gradient(to top, #1b1311 35%, transparent); z-index: 5; }
+
+  /* Section styles of the proposals. */
+  .s-amber { color: #ffb020; }
+  .s-bar { display: flex; align-items: center; gap: 7px; }
+  .s-bar::before { content: ""; width: 3px; height: 13px; border-radius: 2px; background: #ffb020; }
+  .count { margin-left: auto; color: var(--sub); font-weight: 500; font-size: 10.5px; }
+  .s-kicker { font-size: 9px; letter-spacing: .14em; font-weight: 600; color: var(--sub); }
+  .shelf { background: #2a1d1a; border-radius: 16px; margin: 10px 6px 0; padding: 1px 0 10px; }
+  .band { background: #100a09; margin-top: 12px; padding: 1px 0 12px; }
+  .rule { height: 1px; background: rgba(246,236,228,.14); margin: 14px 15px 0; }
+  .s-icon { display: flex; align-items: center; gap: 6px; }
+  .s-icon b { width: 18px; height: 18px; border-radius: 6px; background: rgba(255,176,32,.16); color: #ffb020; display: grid; place-items: center; font-size: 10px; }
+  .s-big { font-size: 15px; font-weight: 750; letter-spacing: -0.02em; }
+  .s-big small { display: block; font-size: 10px; font-weight: 500; letter-spacing: 0; color: var(--sub); margin-top: 1px; }
+  .halo { position: absolute; left: -40px; right: -40px; top: -30px; height: 300px; background: radial-gradient(ellipse at 55% 45%, rgba(160,70,190,.5), transparent 65%); z-index: 0; pointer-events: none; }
+  .above { position: relative; z-index: 1; }
+  /* This page: two phones per proposal, nothing playing and playing. */
+  main { grid-template-columns: repeat(auto-fill, minmax(560px, 1fr)); }
+  figure .pair { display: flex; gap: 18px; }
+  figure .state { text-align: center; color: var(--muted); font-size: 12px; margin-top: 6px; }
+  figcaption { width: 560px; }
+  .shelf { margin: 7px 6px 0; padding-bottom: 9px; }
+  .shelf .section { margin: 9px 11px 6px; }
+  .navbar { background: transparent; }
+  .resume-bar .row { height: 45px; }
+  .shuffle { margin: 0 8px; height: 40px; border-radius: 20px; background: #ffb020; color: #1b1311; display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 12px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Mixtape — 6 ways to fill the bottom when nothing is playing</h1>
+  <p>With the mini player on screen, the home screen ends right above it. When nothing is playing, the player is gone and about 80 dp stay empty under "Recently added". Each proposal is shown in both states, so you can see how the page behaves when playback starts or stops.</p>
+  <span class="legend"><i></i> the dashed amber outline surrounds what changes (it will not appear in the app)</span>
+</header>
+<main id="grid"></main>
+<script src="proposals.js"></script>
+</body>
+</html>

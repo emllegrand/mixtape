@@ -7,9 +7,13 @@ import '../app/providers.dart';
 import 'wave.dart';
 import '../l10n/strings.dart';
 
-/// Mini player at the bottom of the library screens. Invisible if nothing is playing.
+/// Mini player at the bottom of the library screens. When nothing is playing,
+/// it shows [idle] (the home screen's "Resume" bar), or nothing.
 class MiniPlayer extends ConsumerWidget {
-  const MiniPlayer({super.key});
+  const MiniPlayer({super.key, this.idle});
+
+  /// What takes the bar's place when nothing is playing.
+  final Widget? idle;
 
   /// Height of the bar, without the screen's bottom inset.
   static const height = 60.0;
@@ -27,7 +31,7 @@ class MiniPlayer extends ConsumerWidget {
       initialData: player.mediaItem.value,
       builder: (context, mediaSnapshot) {
         final media = mediaSnapshot.data;
-        if (media == null) return const SizedBox.shrink();
+        if (media == null) return idle ?? const SizedBox.shrink();
         // The title comes from the library, not from what is sent to the
         // system: for the hidden side, the latter says nothing.
         final item = state.library.item(media.id);

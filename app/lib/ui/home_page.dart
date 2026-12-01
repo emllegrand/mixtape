@@ -14,8 +14,10 @@ import '../core/models.dart';
 import 'add_flow.dart';
 import 'collections_screen.dart';
 import 'dialogs.dart';
+import 'mini_player.dart';
 import 'play.dart';
 import 'thumbnail.dart';
+import 'wave.dart';
 import '../l10n/strings.dart';
 
 /// What the home screen needs, computed once per display.
@@ -465,6 +467,66 @@ class _Badge extends StatelessWidget {
   }
 }
 
+/// The mini player's place when nothing plays, on the home screen: the
+/// featured playlist (the one of the big card), to resume where you stopped
+/// ("Resume · title", "Music · video 2 of 8") or to start ("Play · Music").
+/// Nothing if it has no ready media. It only reads the displayed side: on the
+/// main side, it never offers a hidden playlist.
+class ResumeBar extends ConsumerWidget {
+  const ResumeBar({super.key, required this.data});
+
+  final HomeData data;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final collection = data.featured;
+    final ready = collection == null ? const <Item>[] : data.ready(collection.id);
+    if (collection == null || ready.isEmpty) return const SizedBox.shrink();
+    final index = data.resumeIndex(collection.id);
+    final title = index > 0 ? tr.resumeNamed(ready[index].displayTitle) : tr.playNamed(collection.name);
+    final subtitle = index > 0
+        ? '${collection.name} · ${tr.videoPlace(index + 1, ready.length)}'
+        : data.summary(collection.id);
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: scheme.surfaceContainerHigh,
+      child: SafeArea(
+        top: false,
+        child: InkWell(
+          onTap: () => context.push('/c/${collection.id}'),
+          child: Container(
+            height: MiniPlayer.height,
+            padding: const EdgeInsets.fromLTRB(16, 6, 12, 6),
+            child: Row(
+              children: [
+                const PlayingWave(playing: false),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: Theme.of(context).textTheme.bodySmall,
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(width: 8),
+                _PlayButton(size: 40, onPressed: () => _resume(context, ref, data, collection)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 class _PlayButton extends StatelessWidget {
   const _PlayButton({required this.onPressed, required this.size});
 
@@ -546,7 +608,8 @@ class _PosterCard extends ConsumerWidget {
                             mainAxisSize: MainAxisSize.min,
                             children: [
                               Text(
-                                tr.resumeBadge,
+                                // "Play" for a playlist not started yet.
+                                data.resumeIndex(collection.id) > 0 ? tr.resumeBadge : tr.playBadge,
                                 style: const TextStyle(
                                   color: Colors.white70,
                                   fontSize: 11,
@@ -679,13 +742,39 @@ class FeaturedPage extends ConsumerWidget {
     ];
     final recent = data.recent.take(12).toList();
     final download = data.state.download;
-    Widget section(String title) => Padding(
-          padding: const EdgeInsets.fromLTRB(20, 22, 20, 10),
-          child: Text(
-            title,
-            style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+    final titleStyle = theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600);
+    // A section title: an amber mark before it, how many items it holds after.
+    Widget section(String title, int count) => Padding(
+          padding: const EdgeInsets.fromLTRB(14, 12, 16, 8),
+          child: Row(
+            children: [
+              Container(
+                width: 3,
+                height: 16,
+                decoration: BoxDecoration(color: amber, borderRadius: BorderRadius.circular(2)),
+              ),
+              const SizedBox(width: 9),
+              Expanded(child: Text(title, style: titleStyle)),
+              Text(
+                '$count',
+                style: theme.textTheme.bodyMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+              ),
+            ],
           ),
         );
+    // Each section on its own rounded panel, slightly lighter than the
+    // background: three blocks that read as three different things.
+    Widget block(List<Widget> children) => Container(
+          margin: const EdgeInsets.fromLTRB(8, 10, 8, 0),
+          padding: const EdgeInsets.only(bottom: 12),
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: theme.colorScheme.surfaceContainer,
+            borderRadius: BorderRadius.circular(22),
+          ),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children),
+        );
+    const side = 12.0;
 
     return ListView(
       padding: const EdgeInsets.only(bottom: 24),
@@ -697,60 +786,111 @@ class FeaturedPage extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: _PosterCard(data: data, collection: featured),
           ),
-        if (others.isNotEmpty) ...[
-          section(tr.otherCollections),
-          SizedBox(
-            height: 168,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: others.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 12),
-              itemBuilder: (context, index) =>
-                  _CollectionCard(data: data, collection: others[index]),
+        if (others.isNotEmpty)
+          block([
+            section(tr.otherCollections, others.length),
+            SizedBox(
+              height: 168,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: side),
+                itemCount: others.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 12),
+                itemBuilder: (context, index) =>
+                    _CollectionCard(data: data, collection: others[index]),
+              ),
             ),
-          ),
-        ],
-        if (recent.isNotEmpty) ...[
-          section(tr.recentlyAdded),
-          SizedBox(
-            height: 76,
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              itemCount: recent.length,
-              separatorBuilder: (_, _) => const SizedBox(width: 8),
-              itemBuilder: (context, index) {
-                final item = recent[index];
-                final collection = data.library.collection(item.collectionId);
-                return SizedBox(
-                  width: 76,
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(14),
-                    onTap: collection == null
-                        ? null
-                        : () => playCollection(
-                              context,
-                              ref,
-                              collection,
-                              data.itemsOf[collection.id] ?? const [],
-                              startId: item.id,
-                            ),
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        _Cover.item(item, radius: 14),
-                        if (item.audioOnly)
-                          const Positioned(right: 5, top: 5, child: _Badge.audio()),
-                      ],
-                    ),
-                  ),
-                );
-              },
+          ]),
+        if (recent.isNotEmpty)
+          block([
+            section(tr.recentlyAdded, data.recent.length),
+            SizedBox(
+              height: 128,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: side),
+                itemCount: recent.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, index) => _RecentTile(data: data, item: recent[index]),
+              ),
             ),
-          ),
-        ],
+          ]),
       ],
     );
   }
 }
+
+/// A recently added video: a large tile, with its title and its duration.
+class _RecentTile extends ConsumerWidget {
+  const _RecentTile({required this.data, required this.item});
+
+  final HomeData data;
+  final Item item;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final collection = data.library.collection(item.collectionId);
+    final duration = item.durationS;
+    return SizedBox(
+      width: 100,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(14),
+        onTap: collection == null
+            ? null
+            : () => playCollection(
+                  context,
+                  ref,
+                  collection,
+                  data.itemsOf[collection.id] ?? const [],
+                  startId: item.id,
+                ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SizedBox(
+              width: 100,
+              height: 100,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  _Cover.item(item, radius: 14),
+                  if (item.audioOnly) const Positioned(right: 5, top: 5, child: _Badge.audio()),
+                  if (duration != null && duration >= 1)
+                    Positioned(
+                      right: 5,
+                      bottom: 5,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(6)),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
+                          child: Text(
+                            _clock(duration),
+                            style: const TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w600),
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              item.displayTitle,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "3:12".
+String _clock(double seconds) {
+  final total = seconds.round();
+  final rest = (total % 60).toString().padLeft(2, '0');
+  return '${total ~/ 60}:$rest';
+}
+

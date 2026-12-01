@@ -214,6 +214,13 @@ class Strings {
   String get closeFaceB => _t('Refermer la face B', 'Close the hidden side');
   String get privateBadge => _t('PRIVÉ', 'PRIVATE');
   String get resumeBadge => _t('REPRENDRE', 'RESUME');
+
+  /// On the big card, for a playlist not started yet.
+  String get playBadge => _t('LIRE', 'PLAY');
+
+  /// The mini player at rest, on the home screen.
+  String resumeNamed(String title) => _t('Reprendre · $title', 'Resume · $title');
+  String playNamed(String name) => _t('Lire · $name', 'Play · $name');
   String get otherCollections => _t('Les autres playlists', 'Other playlists');
   String get recentlyAdded => _t('Ajoutées récemment', 'Recently added');
   String get faceBEmpty => _t('La face B est vide.', 'The hidden side is empty.');
