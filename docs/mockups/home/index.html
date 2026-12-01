@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 8 tweaks to the home screen</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { max-width: 1320px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header.page p { margin: 0 0 6px; color: var(--muted); max-width: 72ch; }
+  .legend { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); }
+  .legend i { width: 22px; height: 14px; border-radius: 4px; outline: 2px dashed #ffb020; outline-offset: 2px; display: inline-block; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 72px; display: grid; gap: 40px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; opacity: .85; border-top: 1px solid var(--line); padding-top: 6px; }
+
+  .phone { width: 300px; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; padding: 34px 14px 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .t1 { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; }
+  .t2 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; margin: 16px 0 9px; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gear { width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px; flex: none; opacity: .8; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: #15171c; display: flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
+  .logo i { width: 2.5px; border-radius: 2px; background: #ffb020; }
+  .play { width: 42px; height: 42px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 15px; flex: none; }
+  .fab { position: absolute; right: 14px; bottom: 18px; width: 50px; height: 50px; border-radius: 16px; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 22px; box-shadow: 0 8px 20px rgba(0,0,0,.35); z-index: 5; }
+  .cv { display: block; border-radius: 14px; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 45%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); } .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); } .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), transparent 62%); z-index: 1; }
+  .over { position: absolute; left: 14px; right: 12px; bottom: 12px; z-index: 2; color: #fff; }
+  .kicker { font-size: 10px; letter-spacing: .1em; opacity: .85; }
+  .new { outline: 2px dashed #ffb020; outline-offset: 3px; border-radius: 12px; }
+  .chip { height: 32px; padding: 0 12px; border-radius: 16px; background: var(--card); display: inline-flex; align-items: center; gap: 6px; font-weight: 600; flex: none; }
+  .chip.on { background: #f6ece4; color: #17110f; }
+  .badge { position: absolute; z-index: 3; font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 8px; background: rgba(0,0,0,.6); color: #fff; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Mixtape — 8 tweaks to the home screen</h1>
+  <p>Your current home screen, its structure unchanged, each time with one or two small usability improvements. They add up: tell me which ones to keep.</p>
+  <span class="legend"><i></i> the dashed amber outline surrounds what changes (it will not appear in the app)</span>
+</header>
+<main id="grid"></main>
+<script>
+const logo = '<div class="logo"><i style="height:15px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:6px"></i><i style="height:3px"></i></div>';
+const head = (under = '') => `<div class="row" style="margin-bottom:12px">${logo}<div class="grow"><div class="t1">Your mixtapes</div>${under}</div><div class="gear">⚙</div></div>`;
+const hero = ({ h = 200, extra = '', info = '6 videos · 18 min', button = '<div class="play">▶</div>', cls = '' } = {}) =>
+  `<div class="cv g1 ${cls}" style="height:${h}px;border-radius:22px"><div class="shade"></div><div class="over"><div class="row" style="align-items:flex-end"><div class="grow"><div class="kicker">RESUME</div><div style="font-size:23px;font-weight:700;letter-spacing:-.02em">Zik</div><div style="opacity:.85">${info}</div></div>${button}</div>${extra}</div></div>`;
+const card = (g, name, n, extra = '') => `<div style="width:100px;flex:none;position:relative"><i class="cv ${g}" style="height:100px"></i>${extra}<div class="b ell" style="margin-top:6px">${name}</div><div class="sub">${n}</div></div>`;
+const others = (inner) => `<div class="t2">Other playlists</div><div class="row" style="gap:10px;align-items:flex-start">${inner}</div>`;
+const baseOthers = others(card('g4', 'Motivation', '4 videos · 9 min') + card('g3', 'Dance', '12 videos') + card('g6', 'Laughs', '8 videos'));
+const thumbs = (size = 62) => ['g5', 'g2', 'g7', 'g8'].map((g) => `<i class="cv ${g}" style="width:${size}px;height:${size}px"></i>`).join('');
+const recent = (inner = `<div class="row" style="gap:8px">${thumbs()}</div>`, title = 'Recently added') => `<div class="t2">${title}</div>${inner}`;
+const fab = '<div class="fab">＋</div>';
+
+const ideas = [
+  { name: 'Where I left off', why: 'The top card says where you stopped ("video 3 of 6") with a progress bar, and "Resume" picks up at that video instead of starting over.',
+    cost: 'Remember the last video played in each playlist. Small.',
+    html: head() + hero({ info: 'video 3 of 6 · 11 min left', extra: '<div class="new" style="height:4px;border-radius:2px;margin-top:10px;background:linear-gradient(90deg,#ffb020 42%,rgba(255,255,255,.3) 42%)"></div>' }) + baseOthers + recent() + fab },
+
+  { name: 'Play or shuffle', why: 'Two buttons under the top card: "Resume" and "Shuffle". Today shuffle only exists once you are inside the playlist.',
+    cost: 'Nothing: both gestures already exist.',
+    html: head() + hero({ h: 170, button: '' }) + '<div class="row new" style="gap:8px;margin-top:10px"><div class="grow" style="height:44px;border-radius:22px;background:#ffb020;color:#17110f;display:grid;place-items:center;font-weight:700">▶ Resume</div><div class="grow" style="height:44px;border-radius:22px;background:var(--card);display:grid;place-items:center;font-weight:650">⤨ Shuffle</div></div>' + baseOthers + recent() + fab },
+
+  { name: 'A play button everywhere', why: 'Every other playlist has its own small play button on its thumbnail: you can start any of them from the home screen, without opening it.',
+    cost: 'Nothing.',
+    html: head() + hero() + others(['g4|Motivation|4 videos · 9 min', 'g3|Dance|12 videos', 'g6|Laughs|8 videos'].map((x) => { const [g, n, c] = x.split('|'); return card(g, n, c, '<div class="play new" style="position:absolute;right:6px;top:62px;width:32px;height:32px;font-size:12px;z-index:3">▶</div>'); }).join('')) + recent() + fab },
+
+  { name: 'Recent videos with their title', why: 'The recently added videos are bigger and show their title and duration. Today they are small silent squares: you cannot tell what you are about to play.',
+    cost: 'Nothing. The row takes more height.',
+    html: head() + hero({ h: 170 }) + baseOthers + recent('<div class="row new" style="gap:10px;align-items:flex-start">' + [['g5', 'Ren — Just myself…', '3:12'], ['g2', 'The Big Push — what…', '1:48'], ['g7', 'Sinistrum — This Is…', '0:54']].map(([g, t, d]) => `<div style="width:92px;flex:none;position:relative"><i class="cv ${g}" style="height:92px"></i><span class="badge" style="right:5px;top:71px">${d}</span><div class="ell" style="margin-top:5px;font-size:12px">${t}</div></div>`).join('') + '</div>') + fab },
+
+  { name: 'What is downloading', why: 'A discreet line at the top while videos are downloading, and a red badge on a playlist that contains a failure. Today you have to open each playlist to find out.',
+    cost: 'Nothing: the app already knows these states.',
+    html: head() + '<div class="row new" style="background:var(--card);border-radius:14px;padding:8px 12px;margin-bottom:10px;gap:10px"><span style="color:#ffb020">⬇</span><div class="grow"><div class="b">2 videos downloading</div><div style="height:3px;border-radius:2px;margin-top:5px;background:linear-gradient(90deg,#ffb020 60%,#3a2a22 60%)"></div></div></div>' + hero({ h: 170 }) + others(card('g4', 'Motivation', '4 videos · 9 min') + card('g3', 'Dance', '12 videos', '<span class="badge new" style="left:6px;top:6px;background:#e5484d">1 failed</span>') + card('g6', 'Laughs', '8 videos')) + recent() + fab },
+
+  { name: 'Adding without a floating button', why: 'The floating "+" button goes away: it hides the corner of the screen. Instead, a "New" thumbnail at the end of the row, where you look for it.',
+    cost: 'Nothing.',
+    html: head() + hero() + others(card('g4', 'Motivation', '4 videos') + card('g3', 'Dance', '12 videos') + '<div class="new" style="width:100px;flex:none"><div style="height:100px;border-radius:14px;border:2px dashed #4a3a33;display:grid;place-items:center;font-size:24px" class="sub">＋</div><div class="sub" style="margin-top:6px">New</div></div>') + recent() },
+
+  { name: 'All playlists at a glance', why: 'The other playlists go from a row you scroll sideways to a two-column grid: everything is visible without swiping, and the thumbnails are bigger.',
+    cost: 'Nothing. With many playlists, the recent videos drop below the fold.',
+    html: head() + hero({ h: 150 }) + '<div class="t2">Other playlists</div><div class="new" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">' + [['g4', 'Motivation', '4 videos · 9 min'], ['g3', 'Dance', '12 videos · 31 min'], ['g6', 'Laughs', '8 videos · 14 min'], ['g7', 'Travel', '5 videos · 12 min']].map(([g, n, c]) => `<div class="cv ${g}" style="height:104px;border-radius:18px"><div class="shade"></div><div class="over" style="left:10px;bottom:8px"><div class="b" style="font-size:14px">${n}</div><div style="opacity:.8;font-size:11px">${c}</div></div></div>`).join('') + '</div>' + fab },
+
+  { name: 'Video or sound, at a glance', why: 'A small music note on audio-only items, in the recent videos as well as on the covers. And under the title, a summary of what you have kept.',
+    cost: 'Nothing.',
+    html: head('<div class="sub new" style="font-size:12px;margin-top:1px;display:inline-block">30 videos · 1 h 12 of listening</div>') + hero() + baseOthers + recent('<div class="row" style="gap:8px">' + ['g5', 'g2', 'g7', 'g8'].map((g, i) => `<div style="position:relative;flex:none"><i class="cv ${g}" style="width:62px;height:62px"></i>${i % 2 === 1 ? '<span class="badge new" style="right:4px;top:4px;padding:2px 5px">♪</span>' : ''}</div>`).join('') + '</div>') + fab },
+];
+
+const grid = document.getElementById('grid');
+ideas.forEach((idea, i) => {
+  const figure = document.createElement('figure');
+  figure.innerHTML = `<div class="phone"><div class="screen">${idea.html}</div></div>
+    <figcaption><div class="n">${String(i + 1).padStart(2, '0')}</div><h2>${idea.name}</h2><p>${idea.why}</p><div class="need">Cost: ${idea.cost}</div></figcaption>`;
+  grid.appendChild(figure);
+});
+</script>
+</body>
+</html>

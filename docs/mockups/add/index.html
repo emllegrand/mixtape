@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add from the phone</title>
+<style>
+  /* A mockup page like the project's others: phones side by side, each with its caption. */
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #5f636c; --line: #dedbd3; --panel: #ffffff; --amber: #b87400; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; --panel: #15171c; --amber: #ffb020; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; --panel: #15171c; --amber: #ffb020; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding-block: 36px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; text-wrap: balance; }
+  .lead { margin: 0 0 10px; color: var(--muted); max-width: 68ch; }
+  .legend { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .legend i { width: 22px; height: 14px; border-radius: 4px; outline: 2px dashed #ffb020; outline-offset: 2px; display: inline-block; }
+  section { margin-top: 56px; }
+  section > h2 { margin: 0 0 4px; font-size: 22px; letter-spacing: -0.02em; }
+  section > p { margin: 0; color: var(--muted); max-width: 72ch; }
+  section > p.pick { margin-top: 8px; color: var(--ink); }
+  section > p.pick b { color: var(--amber); }
+  .phones { margin-top: 28px; display: grid; gap: 40px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; max-width: 100%; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h3 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  .decide { margin-top: 56px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; max-width: 760px; }
+  .decide h2 { margin: 0 0 10px; font-size: 18px; }
+  .decide ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+  .decide li { color: var(--muted); }
+  .decide b { color: var(--ink); font-weight: 650; }
+
+  /* The app screen: always dark, in Mixtape's colours. */
+  .phone { width: 300px; max-width: 100%; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; padding: 34px 14px 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; --card2: #30231e; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .t1 { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; }
+  .t2 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; margin: 16px 0 9px; }
+  .t3 { font-size: 11px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); margin: 14px 0 7px; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ib { width: 30px; height: 30px; display: grid; place-items: center; flex: none; opacity: .9; border-radius: 50%; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: #15171c; display: flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
+  .logo i { width: 2.5px; border-radius: 2px; background: #ffb020; }
+  .play { width: 42px; height: 42px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 15px; flex: none; }
+  .cv { display: block; border-radius: 14px; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 45%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); } .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); } .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), transparent 62%); z-index: 1; }
+  .over { position: absolute; left: 14px; right: 12px; bottom: 12px; z-index: 2; color: #fff; }
+  .kicker { font-size: 10px; letter-spacing: .1em; opacity: .85; }
+  .new { outline: 2px dashed #ffb020; outline-offset: 3px; border-radius: 12px; }
+  .pill { height: 40px; border-radius: 20px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 650; }
+  .amber { background: #ffb020; color: #17110f; }
+  .card { background: var(--card); }
+  .round { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .cell { position: relative; }
+  .cell .cv { height: 84px; border-radius: 12px; }
+  .time { position: absolute; right: 5px; bottom: 5px; z-index: 3; font-size: 10px; font-weight: 700; padding: 2px 5px; border-radius: 7px; background: rgba(0,0,0,.6); color: #fff; }
+  .tick { position: absolute; right: 6px; top: 6px; z-index: 3; width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid rgba(255,255,255,.85); background: rgba(0,0,0,.25); display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+  .cell.on .cv { box-shadow: inset 0 0 0 3px #ffb020; }
+  .cell.on .tick { background: #ffb020; border-color: #ffb020; color: #17110f; }
+  .cell.dim .cv { opacity: .32; }
+  .badge { position: absolute; left: 5px; top: 5px; z-index: 3; width: 20px; height: 20px; border-radius: 7px; background: rgba(0,0,0,.62); color: #ffb020; display: grid; place-items: center; }
+  .add { height: 84px; border-radius: 12px; border: 1.5px dashed #6b5a50; display: grid; place-items: center; color: #ffb020; text-align: center; font-size: 11px; font-weight: 650; }
+  .chip { height: 30px; padding: 0 12px; border-radius: 15px; background: var(--card); display: inline-flex; align-items: center; gap: 6px; font-weight: 650; color: var(--sub); flex: none; }
+  .chip.on { background: #3a2812; color: #ffb020; }
+  .mosaic { width: 50px; height: 50px; border-radius: 13px; overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; flex: none; }
+  .mosaic i { display: block; }
+  .bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; padding: 28px 14px 16px; background: linear-gradient(to top, #17110f 62%, transparent); }
+  .scrim { position: absolute; inset: 0; background: rgba(8,5,4,.62); z-index: 7; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 8; background: #241a17; border-radius: 26px 26px 0 0; padding: 10px 14px 18px; }
+  .sheet .handle { width: 34px; height: 4px; border-radius: 2px; background: #5a4a41; margin: 0 auto 12px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; background: var(--card2); border-radius: 18px; padding: 12px; margin-top: 8px; }
+  .opt .round { background: #17110f; color: #ffb020; }
+  .item { display: flex; gap: 12px; align-items: center; padding: 11px 4px; }
+  .dialog { position: absolute; left: 20px; right: 20px; top: 50%; transform: translateY(-50%); z-index: 8; background: #2a1e1a; border-radius: 26px; padding: 20px 18px 12px; }
+  .dialog .ttl { font-size: 18px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 8px; }
+  .dialog .acts { display: flex; justify-content: flex-end; gap: 6px; margin-top: 14px; }
+  .dialog .btn { padding: 9px 14px; border-radius: 18px; font-weight: 650; }
+  .mini { position: absolute; left: 8px; right: 8px; bottom: 10px; z-index: 5; height: 54px; border-radius: 16px; background: #2a1e1a; display: flex; align-items: center; gap: 10px; padding: 0 12px; }
+  .fab { position: absolute; right: 14px; z-index: 6; width: 54px; height: 54px; border-radius: 18px; background: #ffb020; color: #17110f; display: grid; place-items: center; box-shadow: 0 8px 18px rgba(0,0,0,.45); }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>Add a media item that is already on the phone</h1>
+  <p class="lead">Four questions, in the order you run into them: where the "+" button goes, what choosing the file looks like, how you decide between moving it and leaving it in place, and what the app says when it is time to delete.</p>
+  <span class="legend"><i></i> the dashed amber outline surrounds what is new (it will not appear in the app)</span>
+
+  <div id="sections"></div>
+
+  <div class="decide">
+    <h2>What needs deciding</h2>
+    <ol>
+      <li><b>The "+": 1A, 1B, 1C, 1D?</b> Several can coexist. My preference: 1A in the playlist and 1C on the home screen.</li>
+      <li><b>Choosing the file: by folders (2A then 2B) or recent ones first (2C)?</b> My preference: 2C, with the 2A folder list behind the "All folders" menu.</li>
+      <li><b>The word for a media item left in place.</b> I wrote "linked" and "Leave in place". "Reference" is accurate but technical.</li>
+      <li><b>"Remember this choice" (3A):</b> useful if you always do the same thing, otherwise one checkbox too many.</li>
+      <li><b>Hidden side:</b> I suggest offering only "Move" there. A linked file would stay visible in the gallery, which contradicts the hidden side's rule.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const paths = {
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  back: '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+  folder: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+  movein: '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 10.5v5M9.8 13.5L12 15.7l2.2-2.2"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  chevron: '<path d="M9 6l6 6-6 6"/>',
+  down: '<path d="M6 9l6 6 6-6"/>',
+  note: '<path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/>',
+  video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+  warn: '<path d="M12 4l9 16H3z"/><path d="M12 10v5M12 17.6v.1"/>',
+  more: '<path d="M12 5v.1M12 12v.1M12 19v.1"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  trash: '<path d="M5 7h14M10 7V5h4v2M7 7l1 12h8l1-12"/>',
+  newcol: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 9v6M9 12h6"/>',
+};
+const ic = (name, size = 18, width = 2) => `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${width}" stroke-linecap="round" stroke-linejoin="round" style="flex:none;display:block">${paths[name]}</svg>`;
+const wave = (h) => `<span style="display:flex;align-items:center;gap:2px;flex:none">${[15, 12, 9, 6, 3].map((v) => `<i style="width:2.5px;height:${v * h}px;border-radius:2px;background:#ffb020"></i>`).join('')}</span>`;
+
+// The home screen
+const logo = `<div class="logo">${wave(1)}</div>`;
+const head = (plusIsNew) => `<div class="row" style="margin-bottom:12px">${logo}<div class="grow"><div class="t1">Your mixtapes</div></div><div class="ib ${plusIsNew ? 'new' : ''}">${ic('plus', 20)}</div><div class="ib" style="font-size:15px">⚙</div></div>`;
+const hero = (h) => `<div class="cv g1" style="height:${h}px;border-radius:22px"><div class="shade"></div><div class="over"><div class="row" style="align-items:flex-end"><div class="grow"><div class="kicker">RESUME</div><div style="font-size:23px;font-weight:700;letter-spacing:-.02em">Zik</div><div style="opacity:.85">video 3 of 6 · 11 min left</div></div><div class="play">▶</div></div></div></div>`;
+const colCard = (g, name, n) => `<div style="width:100px;flex:none"><i class="cv ${g}" style="height:100px"></i><div class="b ell" style="margin-top:6px">${name}</div><div class="sub">${n}</div></div>`;
+const others = `<div class="t2">Other playlists</div><div class="row" style="gap:10px;align-items:flex-start">${colCard('g4', 'Feel good', '8 videos')}${colCard('g3', 'Dance', '12 videos')}${colCard('g6', 'Laughs', '8 videos')}</div>`;
+const home = (plusIsNew) => head(plusIsNew) + hero(190) + others;
+
+// The open playlist, as a cover
+const cell = (g, time, o = {}) => `<div class="cell ${o.on ? 'on' : ''} ${o.dim ? 'dim' : ''}"><i class="cv ${g}"></i>`
+  + (o.link ? `<span class="badge ${o.linkNew ? 'new' : ''}" style="border-radius:7px">${ic('link', 12, 2.4)}</span>` : '')
+  + (o.mine ? `<span class="badge" style="background:#15171c">${wave(.6)}</span>` : '')
+  + (o.pick ? `<span class="tick">${o.on || ''}</span>` : '')
+  + `<span class="time">${time}</span></div>`;
+const bar = `<div class="row" style="margin-bottom:2px"><div class="ib">${ic('back', 20)}</div><div class="grow"></div><div class="ib">${ic('grid', 17)}</div><div class="ib">${ic('more', 20, 2.6)}</div></div>`;
+const sleeve = (count) => `<div style="text-align:center"><i class="cv g4" style="width:104px;height:104px;border-radius:22px;margin:0 auto"></i>`
+  + `<div style="font-size:24px;font-weight:700;letter-spacing:-.03em;margin-top:10px">Feel good</div><div class="sub">${count}</div></div>`;
+const buttons = (extra = '') => `<div class="row" style="gap:8px;margin-top:14px"><div class="grow pill amber">▶ Play</div><div class="grow pill card">⤨ Shuffle</div>${extra}</div>`;
+const tiles = [['g5', '0:42'], ['g2', '1:48'], ['g7', '0:54'], ['g8', '3:12'], ['g1', '2:05'], ['g3', '1:10'], ['g6', '0:18'], ['g4', '4:31']];
+const gridOf = (n, opts = {}, tail = '') => `<div class="grid" style="margin-top:14px">${tiles.slice(0, n).map((t, i) => cell(t[0], t[1], opts[i] || {})).join('')}${tail}</div>`;
+const collection = (o = {}) => bar + sleeve(o.count || '8 videos · 21 min') + buttons(o.extra) + gridOf(o.n || 8, o.cells, o.tail);
+const miniPlayer = `<div class="mini">${wave(1)}<div class="grow"><div class="b ell">The Big Push — live in the street</div><div class="sub ell">Zik</div></div><span style="font-size:14px">❚❚</span><span style="font-size:13px">▶▏</span></div>`;
+
+// Choosing the file
+const pickHead = (title, sub) => `<div class="row" style="margin-bottom:10px"><div class="ib">${ic('back', 20)}</div><div class="grow"><div class="t1 ell" style="font-size:19px">${title}</div>${sub ? `<div class="sub ell">${sub}</div>` : ''}</div><div class="ib">${ic('search', 18)}</div></div>`;
+const chips = (active, right = '') => `<div class="row" style="gap:6px;margin-bottom:4px"><span class="chip ${active === 'v' ? 'on' : ''}">${ic('video', 14)} Videos</span><span class="chip ${active === 's' ? 'on' : ''}">${ic('note', 14)} Sounds</span><span class="grow"></span>${right}</div>`;
+const mosaic = (a, b, c, d) => `<span class="mosaic"><i class="${a}"></i><i class="${b}"></i><i class="${c}"></i><i class="${d}"></i></span>`;
+const folder = (m, name, where, n) => `<div class="row" style="padding:7px 0;gap:12px">${m}<div class="grow"><div class="b ell" style="font-size:14px">${name}</div><div class="sub ell">${where}</div></div><span class="sub">${n}</span><span class="sub">${ic('chevron', 16)}</span></div>`;
+const folders = pickHead('Add to Feel good', 'Choose a folder') + chips('v')
+  + `<div style="margin-top:8px">`
+  + folder(mosaic('g2', 'g5', 'g7', 'g1'), 'Recent', 'All folders', '371')
+  + folder(mosaic('g1', 'g4', 'g6', 'g3'), 'Camera', 'DCIM/Camera', '214')
+  + folder(mosaic('g3', 'g8', 'g2', 'g5'), 'WhatsApp Video', 'Android/media/…/WhatsApp Video', '96')
+  + folder(mosaic('g7', 'g1', 'g4', 'g8'), 'Downloads', 'Download', '38')
+  + folder(mosaic('g6', 'g7', 'g5', 'g2'), 'Screen recordings', 'Movies/Screen recordings', '12')
+  + folder(mosaic('g4', 'g3', 'g1', 'g6'), 'Telegram', 'Movies/Telegram', '7')
+  + folder(mosaic('g8', 'g2', 'g3', 'g7'), 'Edits', 'Movies/Edits', '4')
+  + `</div>`;
+const addBar = (label) => `<div class="bottom"><div class="pill amber" style="height:46px;border-radius:23px;font-size:14px">${label}</div></div>`;
+const pickCells = (list) => `<div class="grid">${list.map((c) => cell(c[0], c[1], Object.assign({ pick: !c[2] || !c[2].mine }, c[2] || {}))).join('')}</div>`;
+const inFolder = pickHead('Camera', '214 videos · DCIM/Camera') + chips('v')
+  + `<div class="t3">Today</div>` + pickCells([['g2', '0:21', { on: 1 }], ['g6', '1:04'], ['g5', '0:47', { on: 2 }]])
+  + `<div class="t3">This week</div>` + pickCells([['g7', '2:13'], ['g1', '0:09', { mine: true, dim: true }], ['g3', '0:36'], ['g8', '5:02', { on: 3 }], ['g4', '0:58'], ['g2', '1:15']])
+  + `<div class="t3">November</div>` + pickCells([['g5', '0:31'], ['g6', '0:44'], ['g7', '3:20']])
+  + addBar('Add 3 videos');
+const allFolders = (isNew) => `<span class="${isNew ? 'new' : ''}" style="display:inline-flex;align-items:center;gap:3px;color:#f6ece4;border-radius:6px">All folders ${ic('down', 13)}</span>`;
+const recents = pickHead('Add to Feel good', allFolders(true)) + chips('v')
+  + `<div class="t3">Today</div>` + pickCells([['g2', '0:21', { on: 1 }], ['g3', '0:12'], ['g6', '1:04']])
+  + `<div class="t3">This week</div>` + pickCells([['g5', '0:47', { on: 2 }], ['g7', '2:13'], ['g1', '0:09', { mine: true, dim: true }], ['g8', '5:02'], ['g4', '0:58'], ['g3', '0:36']])
+  + `<div class="t3">November</div>` + pickCells([['g2', '1:15'], ['g5', '0:31'], ['g6', '0:44']])
+  + addBar('Add 2 videos');
+const sound = (g, title, sub, n) => `<div class="row" style="padding:7px 0;gap:12px"><i class="cv ${g}" style="width:44px;height:44px;border-radius:50%"></i><div class="grow"><div class="b ell">${title}</div><div class="sub ell">${sub}</div></div>`
+  + `<span class="tick" style="position:static;${n ? 'background:#ffb020;border-color:#ffb020;color:#17110f' : 'border-color:#6b5a50;background:none'}">${n || ''}</span></div>`;
+const sounds = pickHead('Add to Feel good', allFolders(false)) + chips('s')
+  + `<div style="margin-top:8px">`
+  + sound('g3', 'Voice memo, 28 November', '2:41 · Recordings', 0)
+  + sound('g1', 'Sinistrum — This Is', '3:12 · Music', 1)
+  + sound('g6', 'thursday rehearsal, take 4', '6:05 · Download', 0)
+  + sound('g7', 'Interlude', '1:02 · Music', 2)
+  + sound('g5', 'podcast-ep-112.mp3', '48:20 · Download', 0)
+  + sound('g2', 'WhatsApp audio', '0:38 · WhatsApp Audio', 0)
+  + sound('g8', 'demo v3', '3:47 · Music', 0)
+  + `</div>` + addBar('Add 2 sounds');
+
+// Move or leave in place
+const option = (icon, title, text, chosen) => `<div class="opt" style="${chosen ? 'box-shadow:inset 0 0 0 2px #ffb020' : ''}"><span class="round">${ic(icon, 20)}</span><div class="grow"><div class="b" style="font-size:14px">${title}</div><div class="sub" style="margin-top:2px">${text}</div></div></div>`;
+const choice = inFolder + `<div class="scrim"></div><div class="sheet"><div class="handle"></div>`
+  + `<div style="font-size:18px;font-weight:700;letter-spacing:-.02em">3 videos for Feel good</div><div class="sub">Where should they live?</div>`
+  + option('movein', 'Move into Mixtape', 'They leave Camera for the playlist’s folder. Deleting them from Mixtape deletes them from the phone.')
+  + option('link', 'Leave in place', 'Mixtape only keeps a link. Removing them from Mixtape deletes nothing.')
+  + `<div class="row" style="margin-top:12px;gap:8px"><span style="width:18px;height:18px;border-radius:5px;border:1.5px solid #6b5a50;flex:none"></span><span class="sub">Remember this choice for next time</span></div></div>`;
+const linked = collection({ count: '8 videos · 21 min · <span style="color:#f6ece4">3 linked</span>', cells: { 0: { link: true, linkNew: true }, 3: { link: true }, 6: { link: true } } });
+
+// Delete
+const dialog = (title, text, action) => `<div class="scrim"></div><div class="dialog"><div class="ttl">${title}</div><div class="sub" style="font-size:13.5px;line-height:1.4">${text}</div>`
+  + `<div class="acts"><span class="btn">Cancel</span><span class="btn" style="color:#ffb020">${action}</span></div></div>`;
+const removeLinked = linked + dialog('Remove from Mixtape?', '"beach at sunrise" leaves the playlist.<br><br><span style="color:#f6ece4">The file stays on the phone</span>, in Camera.', 'Remove');
+const removeCollection = home(false) + dialog('Delete “Feel good”?', '<span style="color:#f6ece4">5 videos</span> stored in Mixtape will be deleted from the phone.<br><br><span style="color:#f6ece4">3 linked videos</span> stay where they are: only their link goes away.', 'Delete');
+const missingTile = `<div class="cell"><div class="add new" style="border-style:solid;border-color:#3a2c26;background:#201714;color:#b9a79b"><span>${ic('warn', 20)}</span></div></div>`;
+const missing = bar + sleeve('8 videos · 21 min · <span style="color:#f6ece4">3 linked</span>') + buttons()
+  + `<div class="grid" style="margin-top:14px">${cell('g5', '0:42', { link: true })}${missingTile}${cell('g7', '0:54')}${cell('g8', '3:12', { link: true })}${cell('g1', '2:05')}${cell('g3', '1:10')}</div>`
+  + `<div class="scrim" style="background:rgba(8,5,4,.45)"></div><div class="sheet"><div class="handle"></div>`
+  + `<div class="b" style="font-size:15px">four-person choreography</div><div class="sub" style="margin-top:2px">File not found: it was moved or deleted outside Mixtape.</div>`
+  + `<div style="margin-top:8px"><div class="item">${ic('search', 19)}<span class="b">Find the file…</span></div><div class="item">${ic('trash', 19)}<span class="b">Remove from Mixtape</span></div></div></div>`;
+
+const plusRound = `<div class="round card new" style="border-radius:50%">${ic('plus', 20)}</div>`;
+const addTile = `<div class="add new"><span><span style="display:grid;place-items:center;margin-bottom:3px">${ic('plus', 20)}</span>Add</span></div>`;
+const homeSheet = home(true) + `<div class="scrim"></div><div class="sheet"><div class="handle"></div>`
+  + `<div class="item">${ic('newcol', 21)}<div class="grow"><div class="b" style="font-size:14px">New playlist</div></div></div>`
+  + `<div class="item new">${ic('folder', 21)}<div class="grow"><div class="b" style="font-size:14px">Add from this phone</div><div class="sub">A video or sound already saved here</div></div></div></div>`;
+
+const sections = [
+  { title: '1. Where to put the "+"', text: 'The home screen already has a "+" in its header: it creates a playlist. So the question is twofold: how to add from an open playlist, and what becomes of the home screen’s "+".',
+    pick: 'My preference: <b>1A and 1C together</b>. In the playlist, the "+" is under your thumb and the destination is obvious; on the home screen, the existing "+" gains a second option without adding anything to the screen.',
+    screens: [
+      { id: '1A', name: 'A round button next to "Play"', why: 'The "+" joins the cover’s two buttons, in a neutral colour to leave the amber to "Play". When the cover has scrolled away, it stays in the top bar next to the play button. The video goes into this playlist, no questions asked.', html: collection({ n: 6, extra: plusRound }) },
+      { id: '1B', name: 'A tile at the end of the grid', why: 'Very readable on a small playlist, but it moves further away as the playlist grows: at 40 videos, you have to scroll to the bottom to add.', html: collection({ n: 5, tail: addTile }) },
+      { id: '1C', name: 'On the home screen: the "+" offers two things', why: 'The header’s "+" opens a sheet: create a playlist, or add from the phone. In that case the playlist is chosen at the end, as with a share.', html: homeSheet },
+      { id: '1D', name: 'An amber floating button', why: 'The Android classic. I advise against it here: it sits on the grid, stacks above the mini player, and its amber competes with "Play" for attention.', html: collection({ n: 8 }) + `<div class="fab new" style="bottom:76px;border-radius:18px">${ic('plus', 24, 2.4)}</div>` + miniPlayer },
+    ] },
+  { title: '2. Choosing the file', text: 'A Mixtape screen, not Android’s: brown background, rounded thumbnails with the duration, amber selection, a single action button at the bottom. You can tick several media items at once; the number gives the order they arrive in the playlist. What is already in Mixtape is greyed out and carries the logo’s wave.',
+    pick: 'My preference: <b>2C</b> as the landing screen (most of the time you add something recent), with the "All folders" menu opening the 2A list.',
+    screens: [
+      { id: '2A', name: 'By folders', why: 'You land on the phone’s folders that contain videos, each with four previews, its location and its count. "Recent" at the top gathers everything.', html: folders },
+      { id: '2B', name: 'Inside a folder', why: 'The videos by date. Tap to tick (amber ring and number), long press for a preview. The fifth one, greyed out with the wave, is already in Mixtape.', html: inFolder },
+      { id: '2C', name: 'Recent first', why: 'No folder step: the whole phone by date, and under the title, a menu to narrow it to one folder. One screen fewer in the most common case.', html: recents },
+      { id: '2D', name: 'The Sounds tab', why: 'Sounds as a list, with a round thumbnail as in the audio-only player, with the duration and the folder. Same selection, same button.', html: sounds },
+    ] },
+  { title: '3. Move or leave in place', text: 'The question comes only once, after "Add", for the whole selection. Each choice states right away what it implies for deletion, so it is not discovered later.',
+    screens: [
+      { id: '3A', name: 'The choice sheet', why: 'Two cards, no default choice. For "Move", Android asks for approval once, because the file belongs to another app.', html: choice },
+      { id: '3B', name: 'In the playlist afterwards', why: 'A media item left in place carries a small chain link at the top left, and the count is repeated under the name. Nothing else sets it apart: it plays, can be reordered and can serve as the cover like the others. Its menu offers "Move into Mixtape" if you change your mind.', html: linked },
+    ] },
+  { title: '4. Delete', text: 'Your rule, as the app puts it: what is stored in Mixtape is deleted, what is linked only loses its link. The text changes with the case, so you always know what is about to disappear from the phone.',
+    screens: [
+      { id: '4A', name: 'Remove a linked media item', why: 'The verb becomes "Remove" and the message says where the file stays. For a media item stored in Mixtape, today’s dialog ("Delete") does not change.', html: removeLinked },
+      { id: '4B', name: 'Delete a mixed playlist', why: 'The two counts kept apart. If the playlist only contains linked media, the message shrinks to the second sentence.', html: removeCollection },
+      { id: '4C', name: 'The file has disappeared', why: 'A linked media item can be deleted from the gallery without Mixtape knowing. It stays visible, marked, and playback skips it. You can find it again or remove it.', html: missing },
+    ] },
+];
+
+const root = document.getElementById('sections');
+sections.forEach((section) => {
+  const el = document.createElement('section');
+  el.innerHTML = `<h2>${section.title}</h2><p>${section.text}</p>` + (section.pick ? `<p class="pick">${section.pick}</p>` : '') + `<div class="phones"></div>`;
+  const phones = el.querySelector('.phones');
+  section.screens.forEach((screen) => {
+    const figure = document.createElement('figure');
+    figure.innerHTML = `<div class="phone"><div class="screen">${screen.html}</div></div><figcaption><div class="n">Screen ${screen.id}</div><h3>${screen.name}</h3><p>${screen.why}</p></figcaption>`;
+    phones.appendChild(figure);
+  });
+  root.appendChild(el);
+});
+</script>
+</body>
+</html>

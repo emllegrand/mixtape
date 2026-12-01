@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Declares that the shortcuts of the category below are share targets
+     for text (reel links). See Shortcuts.kt. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <share-target android:targetClass="com.intee.mixtape.ShareActivity">
+        <data android:mimeType="text/plain" />
+        <category android:name="com.intee.mixtape.category.SHARE_TARGET" />
+    </share-target>
+</shortcuts>

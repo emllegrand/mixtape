@@ -1,0 +1,750 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:math' as math;
+
+import 'package:audio_service/audio_service.dart';
+import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:media_kit_video/media_kit_video.dart';
+
+import '../app/providers.dart';
+import '../app/theme.dart';
+import '../core/models.dart';
+import '../player/audio_handler.dart';
+import 'collection_screen.dart' show shareItem;
+import '../l10n/strings.dart';
+
+/// Full-screen player, in the spirit of reels: the video fills the whole screen,
+/// the controls are laid over it. Sound keeps going when the phone is locked.
+///
+/// Tap: pause or play. Double tap on the right or left: ten
+/// seconds forward or back. Swipe up or down: the next or
+/// previous media item enters the screen, following the finger.
+class PlayerScreen extends ConsumerStatefulWidget {
+  const PlayerScreen({super.key});
+
+  @override
+  ConsumerState<PlayerScreen> createState() => _PlayerScreenState();
+}
+
+class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProviderStateMixin {
+  late final MixtapeAudioHandler _handler = ref.read(playerProvider);
+  late final VideoController _video = _handler.videoController;
+
+  /// Vertical offset of the current image, in pixels: negative when
+  /// swiping up (the next one rises), positive when swiping down.
+  late final AnimationController _slide = AnimationController.unbounded(vsync: this);
+  bool _switching = false;
+
+  /// Direction of the last ten-second jump (-1, 0, 1), to show it briefly.
+  int _seekHint = 0;
+  int _seekHintSerial = 0;
+  Offset _doubleTapAt = Offset.zero;
+
+  static const _seekStep = Duration(seconds: 10);
+
+  @override
+  void dispose() {
+    _slide.dispose();
+    super.dispose();
+  }
+
+  void _togglePlay() => _handler.player.state.playing ? _handler.pause() : _handler.play();
+
+  void _onDoubleTap(double width) {
+    final direction = _doubleTapAt.dx > width / 2 ? 1 : -1;
+    _handler.seekBy(_seekStep * direction);
+    final serial = ++_seekHintSerial;
+    setState(() => _seekHint = direction);
+    Future<void>.delayed(const Duration(milliseconds: 600), () {
+      if (mounted && serial == _seekHintSerial) setState(() => _seekHint = 0);
+    });
+  }
+
+  void _onDragUpdate(DragUpdateDetails details, double height) {
+    if (_switching) return;
+    final next = _slide.value + details.delta.dy;
+    // Nothing to bring in from that direction: the image resists.
+    final blocked = _handler.neighbor(next < 0 ? 1 : -1) == null;
+    _slide.value = blocked ? next.clamp(-height * 0.08, height * 0.08) : next;
+  }
+
+  Future<void> _onDragEnd(DragEndDetails details, double height) async {
+    if (_switching) return;
+    final velocity = details.primaryVelocity ?? 0;
+    final offset = _slide.value;
+    final goNext = offset < -height * 0.2 || velocity < -500;
+    final goPrevious = offset > height * 0.2 || velocity > 500;
+    final delta = goNext ? 1 : (goPrevious ? -1 : 0);
+    if (delta == 0 || _handler.neighbor(delta) == null) {
+      await _slide.animateTo(0, duration: const Duration(milliseconds: 180), curve: Curves.easeOut);
+      return;
+    }
+    _switching = true;
+    // The neighbouring image finishes coming in, then the player switches media underneath.
+    await _slide.animateTo(
+      delta > 0 ? -height : height,
+      duration: const Duration(milliseconds: 220),
+      curve: Curves.easeOut,
+    );
+    final before = _handler.currentItem?.id;
+    if (delta > 0) {
+      await _handler.player.next();
+    } else {
+      await _handler.player.previous();
+    }
+    // Keep the thumbnail on screen until the new media item is in place.
+    for (var i = 0; i < 20 && _handler.currentItem?.id == before; i++) {
+      await Future<void>.delayed(const Duration(milliseconds: 25));
+    }
+    await Future<void>.delayed(const Duration(milliseconds: 120));
+    if (!mounted) return;
+    _slide.value = 0;
+    _switching = false;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      // Light icons in the status bar, which sits over the video.
+      value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: LayoutBuilder(
+          builder: (context, constraints) {
+            final width = constraints.maxWidth;
+            final height = constraints.maxHeight;
+            return Stack(
+              fit: StackFit.expand,
+              children: [
+                GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: _togglePlay,
+                  onDoubleTapDown: (details) => _doubleTapAt = details.localPosition,
+                  onDoubleTap: () => _onDoubleTap(width),
+                  onVerticalDragUpdate: (details) => _onDragUpdate(details, height),
+                  onVerticalDragEnd: (details) => _onDragEnd(details, height),
+                  child: AnimatedBuilder(
+                    animation: _slide,
+                    builder: (context, picture) {
+                      final offset = _slide.value;
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Transform.translate(offset: Offset(0, offset), child: picture),
+                          if (offset < 0)
+                            Transform.translate(
+                              offset: Offset(0, offset + height),
+                              child: _Poster(handler: _handler, item: _handler.neighbor(1)),
+                            ),
+                          if (offset > 0)
+                            Transform.translate(
+                              offset: Offset(0, offset - height),
+                              child: _Poster(handler: _handler, item: _handler.neighbor(-1)),
+                            ),
+                        ],
+                      );
+                    },
+                    child: _Picture(handler: _handler, video: _video),
+                  ),
+                ),
+                // Play icon in the centre while paused.
+                IgnorePointer(
+                  child: StreamBuilder<MediaItem?>(
+                    stream: _handler.mediaItem,
+                    builder: (context, _) => StreamBuilder<bool>(
+                      stream: _handler.player.stream.playing,
+                      initialData: _handler.player.state.playing,
+                      builder: (context, snapshot) {
+                        final audio = _handler.currentItem?.audioOnly ?? false;
+                        return AnimatedOpacity(
+                          opacity: audio || (snapshot.data ?? false) ? 0 : 1,
+                          duration: const Duration(milliseconds: 150),
+                          child: const Center(
+                            child: Icon(Icons.play_arrow, size: 96, color: Colors.white70),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                ),
+                // Brief reminder of the ten-second jump, on the side tapped.
+                IgnorePointer(
+                  child: AnimatedOpacity(
+                    opacity: _seekHint == 0 ? 0 : 1,
+                    duration: const Duration(milliseconds: 120),
+                    child: Align(
+                      alignment: _seekHint < 0 ? const Alignment(-0.7, 0) : const Alignment(0.7, 0),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.black45,
+                          borderRadius: BorderRadius.circular(32),
+                        ),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(
+                                _seekHint < 0 ? Icons.replay_10 : Icons.forward_10,
+                                color: Colors.white,
+                                size: 32,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: DecoratedBox(
+                    // Dark gradient so that the controls stay readable on a bright video.
+                    decoration: const BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: [Colors.transparent, Colors.black87],
+                      ),
+                    ),
+                    child: SafeArea(
+                      top: false,
+                      child: Padding(
+                        padding: const EdgeInsets.only(top: 32, bottom: 8),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            _SeekBar(handler: _handler),
+                            _Controls(handler: _handler),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                Positioned(
+                  left: 4,
+                  top: 0,
+                  child: SafeArea(
+                    child: IconButton(
+                      onPressed: () => Navigator.of(context).maybePop(),
+                      icon: const Icon(Icons.arrow_back, color: Colors.white),
+                      style: IconButton.styleFrom(backgroundColor: Colors.black26),
+                      tooltip: tr.back,
+                    ),
+                  ),
+                ),
+                // Share the original link of the current media item. A media item from the
+                // phone has none: no button.
+                Positioned(
+                  right: 4,
+                  top: 0,
+                  child: SafeArea(
+                    child: StreamBuilder<MediaItem?>(
+                      stream: _handler.mediaItem,
+                      builder: (context, _) {
+                        final current = _handler.currentItem;
+                        if (current == null || current.sourceUrl.isEmpty) return const SizedBox.shrink();
+                        return IconButton(
+                          onPressed: () {
+                            final item = _handler.currentItem;
+                            if (item != null && item.sourceUrl.isNotEmpty) {
+                              shareItem(
+                                context,
+                                item,
+                                private: ref.read(libraryProvider).library.isPrivateItem(item.id),
+                              );
+                            }
+                          },
+                          icon: const Icon(Icons.share_outlined, color: Colors.white),
+                          style: IconButton.styleFrom(backgroundColor: Colors.black26),
+                          tooltip: tr.shareLink,
+                        );
+                      },
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Full-screen thumbnail of the neighbouring media item, during the swipe.
+class _Poster extends StatelessWidget {
+  const _Poster({required this.handler, required this.item});
+
+  final MixtapeAudioHandler handler;
+  final Item? item;
+
+  @override
+  Widget build(BuildContext context) {
+    final item = this.item;
+    final thumb = item == null ? null : handler.pictureOf(item);
+    const fallback = Center(child: Icon(Icons.movie_outlined, size: 72, color: Colors.white38));
+    return ColoredBox(
+      color: Colors.black,
+      child: thumb == null
+          ? fallback
+          : Image.file(
+              File(thumb),
+              fit: (item?.audioOnly ?? false) ? BoxFit.contain : BoxFit.cover,
+              gaplessPlayback: true,
+              errorBuilder: (_, _, _) => fallback,
+            ),
+    );
+  }
+}
+
+/// The image: the video, or the large thumbnail for audio only.
+class _Picture extends StatelessWidget {
+  const _Picture({required this.handler, required this.video});
+
+  final MixtapeAudioHandler handler;
+  final VideoController video;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<MediaItem?>(
+      stream: handler.mediaItem,
+      builder: (context, _) {
+        final item = handler.currentItem;
+        if (item != null && item.audioOnly) return _AudioStage(handler: handler, item: item);
+        // A vertical video fills the screen, even if the edges get slightly cropped;
+        // a horizontal video stays whole, otherwise you'd only see a strip of it.
+        return StreamBuilder<int?>(
+          stream: handler.player.stream.height,
+          initialData: handler.player.state.height,
+          builder: (context, _) {
+            final width = handler.player.state.width ?? 0;
+            final height = handler.player.state.height ?? 0;
+            final vertical = height > width;
+            return Video(
+              controller: video,
+              controls: NoVideoControls,
+              fit: vertical ? BoxFit.cover : BoxFit.contain,
+              fill: Colors.black,
+              // Sound must keep going with the screen off: it's the core of the product.
+              pauseUponEnteringBackgroundMode: false,
+              resumeUponEnteringForegroundMode: false,
+            );
+          },
+        );
+      },
+    );
+  }
+}
+
+const _onVideo = TextStyle(color: Colors.white, fontSize: 12);
+
+String _clock(Duration d) {
+  final minutes = d.inMinutes;
+  final seconds = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return '$minutes:$seconds';
+}
+
+class _SeekBar extends StatefulWidget {
+  const _SeekBar({required this.handler});
+
+  final MixtapeAudioHandler handler;
+
+  @override
+  State<_SeekBar> createState() => _SeekBarState();
+}
+
+class _SeekBarState extends State<_SeekBar> {
+  double? _dragging;
+
+  @override
+  Widget build(BuildContext context) {
+    final player = widget.handler.player;
+    return StreamBuilder<Duration>(
+      stream: player.stream.position,
+      initialData: player.state.position,
+      builder: (context, snapshot) {
+        final duration = player.state.duration;
+        final position = snapshot.data ?? Duration.zero;
+        final max = duration.inMilliseconds.toDouble();
+        final value = (_dragging ?? position.inMilliseconds.toDouble()).clamp(0.0, max > 0 ? max : 0.0);
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Row(
+            children: [
+              SizedBox(
+                width: 44,
+                child: Text(_clock(position), textAlign: TextAlign.end, style: _onVideo),
+              ),
+              Expanded(
+                child: SliderTheme(
+                  // Progress is in amber, as everywhere in the app.
+                  data: SliderTheme.of(context).copyWith(
+                    trackHeight: 3,
+                    activeTrackColor: amber,
+                    inactiveTrackColor: Colors.white30,
+                    disabledActiveTrackColor: Colors.white30,
+                    disabledInactiveTrackColor: Colors.white30,
+                    thumbColor: amber,
+                    disabledThumbColor: Colors.white54,
+                    overlayColor: amber.withValues(alpha: 0.16),
+                    thumbShape: const RoundSliderThumbShape(enabledThumbRadius: 6),
+                  ),
+                  child: Slider(
+                    value: value,
+                    max: max > 0 ? max : 1,
+                    onChanged: max > 0 ? (v) => setState(() => _dragging = v) : null,
+                    onChangeEnd: (v) {
+                      widget.handler.seek(Duration(milliseconds: v.round()));
+                      setState(() => _dragging = null);
+                    },
+                  ),
+                ),
+              ),
+              SizedBox(width: 44, child: Text(_clock(duration), style: _onVideo)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Controls extends StatelessWidget {
+  const _Controls({required this.handler});
+
+  final MixtapeAudioHandler handler;
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<PlayMode>(
+      stream: handler.modeStream,
+      initialData: handler.mode,
+      builder: (context, modeSnapshot) {
+        final mode = modeSnapshot.data ?? PlayMode.continuous;
+        return Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            _ModeButton(
+              icon: Icons.shuffle,
+              active: mode == PlayMode.shuffle,
+              tooltip: tr.shuffle,
+              onPressed: () => handler.setMode(
+                mode == PlayMode.shuffle ? PlayMode.continuous : PlayMode.shuffle,
+              ),
+            ),
+            IconButton(
+              onPressed: handler.skipToPrevious,
+              icon: const Icon(Icons.skip_previous_rounded),
+              color: Colors.white,
+              iconSize: 40,
+              tooltip: tr.previous,
+            ),
+            StreamBuilder<bool>(
+              stream: handler.player.stream.playing,
+              initialData: handler.player.state.playing,
+              builder: (context, snapshot) {
+                final playing = snapshot.data ?? false;
+                // The same amber circle as the play buttons of the home screen.
+                return Tooltip(
+                  message: playing ? tr.pause : tr.playTooltip,
+                  child: SizedBox(
+                    width: 68,
+                    height: 68,
+                    child: Material(
+                      color: amber,
+                      shape: const CircleBorder(),
+                      elevation: 3,
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        onTap: playing ? handler.pause : handler.play,
+                        child: Icon(
+                          playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                          color: onAmber,
+                          size: 40,
+                        ),
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+            IconButton(
+              onPressed: handler.skipToNext,
+              icon: const Icon(Icons.skip_next_rounded),
+              color: Colors.white,
+              iconSize: 40,
+              tooltip: tr.next,
+            ),
+            _ModeButton(
+              icon: Icons.repeat_one,
+              active: mode == PlayMode.repeatOne,
+              tooltip: tr.repeatOne,
+              onPressed: () => handler.setMode(
+                mode == PlayMode.repeatOne ? PlayMode.continuous : PlayMode.repeatOne,
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Shuffle, repeat: in amber with a dot underneath when active.
+class _ModeButton extends StatelessWidget {
+  const _ModeButton({
+    required this.icon,
+    required this.active,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final bool active;
+  final String tooltip;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Stack(
+      alignment: Alignment.bottomCenter,
+      children: [
+        IconButton(
+          onPressed: onPressed,
+          icon: Icon(icon),
+          color: active ? amber : Colors.white70,
+          tooltip: tooltip,
+        ),
+        if (active)
+          const Positioned(
+            bottom: 4,
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: amber, shape: BoxShape.circle),
+              child: SizedBox(width: 4, height: 4),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// The scene for audio only: there is no image to swipe through, so a
+/// listening station. The thumbnail in a circle, ringed by a ring that advances
+/// with playback, the title, and a wave that beats while it plays.
+class _AudioStage extends StatefulWidget {
+  const _AudioStage({required this.handler, required this.item});
+
+  final MixtapeAudioHandler handler;
+  final Item item;
+
+  @override
+  State<_AudioStage> createState() => _AudioStageState();
+}
+
+class _AudioStageState extends State<_AudioStage> with SingleTickerProviderStateMixin {
+  late final AnimationController _beat =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1100));
+
+  // The player only reports its position a few times per second: between two
+  // readings, we estimate it on each frame so the ring advances smoothly.
+  late Duration _position = widget.handler.player.state.position;
+  DateTime _measuredAt = DateTime.now();
+  late final StreamSubscription<Duration> _positions =
+      widget.handler.player.stream.position.listen((position) {
+    _position = position;
+    _measuredAt = DateTime.now();
+    // While paused nothing animates the ring: redraw it after a jump.
+    if (mounted && !_beat.isAnimating) setState(() {});
+  });
+
+  @override
+  void initState() {
+    super.initState();
+    _positions; // starts listening
+  }
+
+  double _progress() {
+    final player = widget.handler.player;
+    final total = player.state.duration.inMilliseconds;
+    if (total <= 0) return 0;
+    var now = _position.inMilliseconds.toDouble();
+    if (player.state.playing) {
+      now += DateTime.now().difference(_measuredAt).inMilliseconds * player.state.rate;
+    }
+    return (now / total).clamp(0.0, 1.0);
+  }
+
+  @override
+  void dispose() {
+    _positions.cancel();
+    _beat.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final player = widget.handler.player;
+    final item = widget.item;
+    final thumb = widget.handler.pictureOf(item);
+    const note = Center(child: Icon(Icons.music_note, size: 72, color: Colors.white54));
+
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: RadialGradient(
+          center: Alignment(0, -0.35),
+          radius: 0.95,
+          colors: [Color(0xFF3A1F14), Color(0xFF17110F)],
+        ),
+      ),
+      child: SafeArea(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final disc = math.min(constraints.maxWidth * 0.66, constraints.maxHeight * 0.4);
+            return StreamBuilder<bool>(
+              stream: player.stream.playing,
+              initialData: player.state.playing,
+              builder: (context, snapshot) {
+                final playing = snapshot.data ?? false;
+                // The wave only beats during playback.
+                if (playing && !_beat.isAnimating) _beat.repeat();
+                if (!playing && _beat.isAnimating) _beat.stop();
+                final playlist = player.state.playlist;
+                final rank = playlist.medias.isEmpty
+                    ? ''
+                    : tr.place(playlist.index + 1, playlist.medias.length);
+                return Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    SizedBox(
+                      width: disc,
+                      height: disc,
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          AnimatedBuilder(
+                            animation: _beat,
+                            builder: (context, _) =>
+                                CustomPaint(painter: _RingPainter(_progress())),
+                          ),
+                          Padding(
+                            padding: EdgeInsets.all(disc * 0.07),
+                            child: ClipOval(
+                              child: thumb == null
+                                  ? const ColoredBox(color: Color(0xFF241A17), child: note)
+                                  : Image.file(
+                                      File(thumb),
+                                      fit: BoxFit.cover,
+                                      gaplessPlayback: true,
+                                      errorBuilder: (_, _, _) =>
+                                          const ColoredBox(color: Color(0xFF241A17), child: note),
+                                    ),
+                            ),
+                          ),
+                          Center(
+                            child: Container(
+                              width: disc * 0.27,
+                              height: disc * 0.27,
+                              decoration: const BoxDecoration(
+                                color: amber,
+                                shape: BoxShape.circle,
+                                boxShadow: [BoxShadow(color: Colors.black54, blurRadius: 18)],
+                              ),
+                              child: Icon(
+                                playing ? Icons.pause : Icons.play_arrow,
+                                color: const Color(0xFF17110F),
+                                size: disc * 0.15,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 22),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        item.displayTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.3,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(rank, style: const TextStyle(color: Colors.white60, fontSize: 13)),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      height: 26,
+                      child: AnimatedBuilder(
+                        animation: _beat,
+                        builder: (context, _) => Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            for (var i = 0; i < 5; i++)
+                              Container(
+                                width: 4,
+                                // At rest, the wave takes back the logo's shape.
+                                height: playing
+                                    ? 6 + 20 * (0.5 + 0.5 * math.sin((_beat.value - i * 0.14) * 2 * math.pi))
+                                    : 22 - i * 4.0,
+                                margin: const EdgeInsets.symmetric(horizontal: 2),
+                                decoration: BoxDecoration(
+                                  color: amber,
+                                  borderRadius: BorderRadius.circular(2),
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                    ),
+                    // Space left for the controls laid at the bottom of the screen.
+                    SizedBox(height: constraints.maxHeight * 0.16),
+                  ],
+                );
+              },
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
+/// Progress ring around the thumbnail.
+class _RingPainter extends CustomPainter {
+  const _RingPainter(this.progress);
+
+  final double progress;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = size.width * 0.032;
+    final rect = (Offset.zero & size).deflate(stroke / 2);
+    final track = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..color = const Color(0xFF3A2A22);
+    final done = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = stroke
+      ..strokeCap = StrokeCap.round
+      ..color = amber;
+    canvas.drawArc(rect, 0, 2 * math.pi, false, track);
+    if (progress > 0) canvas.drawArc(rect, -math.pi / 2, 2 * math.pi * progress, false, done);
+  }
+
+  @override
+  bool shouldRepaint(_RingPainter old) => old.progress != progress;
+}

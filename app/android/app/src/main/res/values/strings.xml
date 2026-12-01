@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts of the Android code, in English (default language). French is
+     in values-fr/strings.xml; the screen texts are on the Dart side, in
+     lib/l10n/strings.dart. -->
+<resources>
+    <string name="channel_progress">Downloads</string>
+    <string name="channel_progress_description">Progress of ongoing downloads.</string>
+    <string name="channel_failures">Download failures</string>
+    <string name="channel_failures_description">Tells you when a shared video could not be fetched.</string>
+    <string name="notification_downloading">Mixtape is downloading a video</string>
+    <string name="notification_failed">Video not downloaded</string>
+    <string name="unlock_face_b">Open the hidden side</string>
+    <string name="error_unavailable">Video deleted or private</string>
+    <string name="error_login">Video only for signed-in accounts</string>
+    <string name="error_refused">This site refuses downloads from the app</string>
+    <string name="error_blocked">The site refused the download</string>
+    <string name="error_unsupported">This link doesn\'t lead to a downloadable video</string>
+    <string name="error_network">Network problem</string>
+    <string name="error_storage">Not enough space on the phone</string>
+    <string name="error_unknown">Download failed</string>
+    <string name="error_ytdlp_start">yt-dlp could not start: %1$s</string>
+</resources>

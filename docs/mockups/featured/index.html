@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 8 variations on "The featured one"</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header { max-width: 1320px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 72ch; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 72px; display: grid; gap: 40px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; opacity: .85; border-top: 1px solid var(--line); padding-top: 6px; }
+
+  .phone { width: 300px; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; padding: 34px 16px 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .t1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; }
+  .t2 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gear { width: 30px; height: 30px; border-radius: 50%; background: rgba(255,255,255,.08); display: grid; place-items: center; font-size: 14px; flex: none; }
+  .play { width: 44px; height: 44px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 16px; flex: none; }
+  .fab { position: absolute; right: 16px; bottom: 20px; width: 50px; height: 50px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 22px; box-shadow: 0 8px 20px rgba(0,0,0,.35); z-index: 5; }
+  .cv { display: block; border-radius: 14px; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 45%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); }
+  .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); }
+  .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); }
+  .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); }
+  .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.75), transparent 60%); z-index: 1; }
+  .over { position: absolute; left: 14px; right: 12px; bottom: 12px; z-index: 2; color: #fff; }
+  .kicker { font-size: 11px; letter-spacing: .1em; opacity: .85; }
+  .bars { display: flex; gap: 3px; align-items: center; height: 22px; }
+  .bars i { width: 4px; border-radius: 2px; background: #ffb020; animation: beat 1.1s ease-in-out infinite; }
+  .bars i:nth-child(2) { animation-delay: .15s } .bars i:nth-child(3) { animation-delay: .3s } .bars i:nth-child(4) { animation-delay: .45s } .bars i:nth-child(5) { animation-delay: .6s }
+  @keyframes beat { 0%, 100% { height: 5px } 50% { height: 22px } }
+  @keyframes spin { to { transform: rotate(360deg) } }
+  @keyframes drift { 0%, 100% { transform: translate(0,0) scale(1) } 50% { transform: translate(14px,-10px) scale(1.08) } }
+  @media (prefers-reduced-motion: reduce) { .bars i, .spin, .drift { animation: none !important; } .bars i { height: 14px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mixtape — 8 variations on "The featured one"</h1>
+  <p>Same structure as the home screen you kept (the playlist you were in the middle of, the others, the recent videos), pushed in eight directions, from the most restrained to the boldest. Some of them move: that is on purpose. The coloured rectangles stand in for your thumbnails. Under each one, what it costs.</p>
+</header>
+<main>
+
+<!-- A -->
+<figure>
+  <div class="phone"><div class="screen" style="background:#140d0b">
+    <div class="drift" style="position:absolute;left:-60px;top:-40px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,#ff7a3c 0,transparent 65%);opacity:.55;filter:blur(20px);animation:drift 9s ease-in-out infinite"></div>
+    <div class="drift" style="position:absolute;right:-90px;top:120px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,#c2362b 0,transparent 65%);opacity:.45;filter:blur(24px);animation:drift 11s ease-in-out infinite reverse"></div>
+    <div style="position:relative">
+      <div class="row" style="margin-bottom:14px"><div class="grow"><div class="sub" style="color:#e8cdbd">Good evening</div><div class="t1">Mixtape</div></div><div class="gear">⚙</div></div>
+      <div class="cv g1" style="height:220px;border-radius:26px;box-shadow:0 20px 50px rgba(255,110,50,.35)"><div class="shade"></div><div class="over row"><div class="grow"><div class="kicker">RESUME</div><div style="font-size:24px;font-weight:700;letter-spacing:-.02em">Zik</div><div style="opacity:.85">6 videos · 18 min</div></div><div class="play">▶</div></div></div>
+      <div class="t2" style="margin:18px 0 10px">Other playlists</div>
+      <div class="row" style="gap:12px;align-items:flex-start">
+        <div style="width:100px"><i class="cv g4" style="height:100px"></i><div class="b ell" style="margin-top:6px">Motivation</div><div class="sub">4 videos</div></div>
+        <div style="width:100px"><i class="cv g3" style="height:100px"></i><div class="b ell" style="margin-top:6px">Dance</div><div class="sub">12 videos</div></div>
+        <div style="width:100px"><i class="cv g6" style="height:100px"></i><div class="b ell" style="margin-top:6px">Laughs</div></div>
+      </div>
+      <div class="t2" style="margin:16px 0 10px">Recently added</div>
+      <div class="row" style="gap:8px"><i class="cv g5" style="width:60px;height:60px"></i><i class="cv g2" style="width:60px;height:60px"></i><i class="cv g7" style="width:60px;height:60px"></i><i class="cv g8" style="width:60px;height:60px"></i></div>
+    </div>
+    <div class="fab">＋</div>
+  </div></div>
+  <figcaption><div class="n">A · restrained</div><h2>The halo</h2><p>Your current home screen, but bathed in the colours of the featured video: a warm glow behind the card, gently breathing. Each playlist gives the screen its own mood.</p><div class="need">Cost: pull a dominant colour from each thumbnail, once, at download time. Light.</div></figcaption>
+</figure>
+
+<!-- B -->
+<figure>
+  <div class="phone"><div class="screen">
+    <div class="row" style="margin-bottom:16px"><div class="grow t1">Mixtape</div><div class="gear">⚙</div></div>
+    <div style="position:relative;height:190px">
+      <div class="spin" style="position:absolute;right:6px;top:10px;width:170px;height:170px;border-radius:50%;background:repeating-radial-gradient(circle,#0d0907 0 3px,#1c1512 3px 5px);animation:spin 7s linear infinite"><i class="cv g1" style="position:absolute;inset:52px;border-radius:50%"></i><div style="position:absolute;inset:79px;border-radius:50%;background:#17110f"></div></div>
+      <i class="cv g1" style="position:absolute;left:0;top:0;width:190px;height:190px;border-radius:14px;box-shadow:8px 0 24px rgba(0,0,0,.5)"></i>
+    </div>
+    <div class="row" style="margin-top:14px"><div class="grow"><div class="kicker sub">RESUME</div><div style="font-size:24px;font-weight:700;letter-spacing:-.02em">Zik</div><div class="sub">6 videos · 18 min</div></div><div class="play">▶</div></div>
+    <div class="t2" style="margin:18px 0 10px">In the crate</div>
+    <div class="row" style="gap:10px;align-items:flex-start">
+      <div style="width:84px"><i class="cv g4" style="height:84px;border-radius:8px"></i><div class="b ell" style="margin-top:6px">Motivation</div></div>
+      <div style="width:84px"><i class="cv g3" style="height:84px;border-radius:8px"></i><div class="b ell" style="margin-top:6px">Dance</div></div>
+      <div style="width:84px"><i class="cv g6" style="height:84px;border-radius:8px"></i><div class="b ell" style="margin-top:6px">Laughs</div></div>
+    </div>
+    <div class="t2" style="margin:16px 0 10px">Latest finds</div>
+    <div class="row" style="gap:8px"><i class="cv g5" style="width:54px;height:54px;border-radius:50%"></i><i class="cv g2" style="width:54px;height:54px;border-radius:50%"></i><i class="cv g7" style="width:54px;height:54px;border-radius:50%"></i><i class="cv g8" style="width:54px;height:54px;border-radius:50%"></i></div>
+    <div class="fab">＋</div>
+  </div></div>
+  <figcaption><div class="n">B</div><h2>The turntable</h2><p>The current playlist is a record sleeve with the record sticking out, spinning while it plays. The others wait "in the crate". The music object replaces the card.</p><div class="need">Cost: a drawing and a rotation, no processing. The record only spins during playback.</div></figcaption>
+</figure>
+
+<!-- C -->
+<figure>
+  <div class="phone"><div class="screen" style="background:#efe4d2;color:#2a1e17;--sub:#8a7566">
+    <div class="row" style="margin-bottom:10px"><div class="grow t1">Mixtape</div><div class="gear" style="background:rgba(0,0,0,.06)">⚙</div></div>
+    <div style="position:relative;height:262px">
+      <div style="position:absolute;left:150px;top:26px;width:120px;padding:6px 6px 22px;background:#fff;transform:rotate(9deg);box-shadow:0 6px 16px rgba(60,30,10,.25)"><i class="cv g4" style="height:108px;border-radius:2px"></i></div>
+      <div style="position:absolute;left:8px;top:6px;width:186px;padding:9px 9px 44px;background:#fff;transform:rotate(-4deg);box-shadow:0 10px 26px rgba(60,30,10,.3)"><i class="cv g1" style="height:168px;border-radius:2px"></i><div style="position:absolute;left:12px;bottom:10px;font-family:'Segoe Print','Bradley Hand',cursive;font-size:18px">Zik</div><div class="play" style="position:absolute;right:10px;bottom:6px;width:36px;height:36px">▶</div></div>
+    </div>
+    <div class="row" style="margin:6px 0 10px"><div class="grow t2">On the table</div></div>
+    <div class="row" style="gap:14px;align-items:flex-start;padding-left:4px">
+      <div style="width:78px;padding:5px 5px 20px;background:#fff;transform:rotate(-3deg);box-shadow:0 4px 12px rgba(60,30,10,.2);position:relative"><i class="cv g3" style="height:68px;border-radius:2px"></i><div style="position:absolute;left:6px;bottom:3px;font-family:'Segoe Print','Bradley Hand',cursive;font-size:11px">Dance</div></div>
+      <div style="width:78px;padding:5px 5px 20px;background:#fff;transform:rotate(4deg);box-shadow:0 4px 12px rgba(60,30,10,.2);position:relative"><i class="cv g6" style="height:68px;border-radius:2px"></i><div style="position:absolute;left:6px;bottom:3px;font-family:'Segoe Print','Bradley Hand',cursive;font-size:11px">Laughs</div></div>
+      <div style="width:78px;padding:5px 5px 20px;background:#fff;transform:rotate(-2deg);box-shadow:0 4px 12px rgba(60,30,10,.2);position:relative"><i class="cv g7" style="height:68px;border-radius:2px"></i><div style="position:absolute;left:6px;bottom:3px;font-family:'Segoe Print','Bradley Hand',cursive;font-size:11px">Travel</div></div>
+    </div>
+    <div class="t2" style="margin:20px 0 8px">Pasted in this week</div>
+    <div class="row" style="gap:6px"><i class="cv g5" style="width:54px;height:54px;border-radius:4px;border:3px solid #fff"></i><i class="cv g2" style="width:54px;height:54px;border-radius:4px;border:3px solid #fff"></i><i class="cv g8" style="width:54px;height:54px;border-radius:4px;border:3px solid #fff"></i><i class="cv g1" style="width:54px;height:54px;border-radius:4px;border:3px solid #fff"></i></div>
+    <div class="fab" style="background:#e2562f;color:#fff">＋</div>
+  </div></div>
+  <figcaption><div class="n">C</div><h2>The photo album</h2><p>Paper background, playlists as white-bordered photos laid askew, names handwritten. The app becomes a scrapbook you leaf through. The warmest, literally.</p><div class="need">Cost: a light theme and a handwriting font. No processing. Less readable with many playlists.</div></figcaption>
+</figure>
+
+<!-- D -->
+<figure>
+  <div class="phone"><div class="screen" style="padding:0">
+    <i class="cv g1" style="position:absolute;left:0;right:0;top:0;height:380px;border-radius:0"></i>
+    <div style="position:absolute;left:0;right:0;top:0;height:382px;background:linear-gradient(to bottom,rgba(23,17,15,.25) 0,transparent 30%,#17110f 100%);z-index:1"></div>
+    <div style="position:relative;z-index:2;padding:34px 16px 0">
+      <div class="row"><div class="grow b" style="letter-spacing:.14em;font-size:11px">MIXTAPE</div><div class="gear" style="background:rgba(0,0,0,.3)">⚙</div></div>
+      <div style="margin-top:190px;font-size:54px;font-weight:800;letter-spacing:-.05em;line-height:.95">Zik</div>
+      <div style="opacity:.85;margin-top:6px">6 videos · 11 min left</div>
+      <div class="row" style="margin-top:14px;height:50px;border-radius:25px;background:#ffb020;color:#17110f;padding:0 20px;font-weight:700;font-size:15px;width:max-content;gap:10px">▶ Resume</div>
+      <div class="row" style="gap:8px;margin-top:22px">
+        <div class="row" style="background:var(--card);border-radius:26px;padding:5px 12px 5px 5px;gap:8px"><i class="cv g4" style="width:36px;height:36px;border-radius:50%"></i><span class="b">Motivation</span></div>
+        <div class="row" style="background:var(--card);border-radius:26px;padding:5px 12px 5px 5px;gap:8px"><i class="cv g3" style="width:36px;height:36px;border-radius:50%"></i><span class="b">Dance</span></div>
+      </div>
+      <div class="row" style="gap:8px;margin-top:8px">
+        <div class="row" style="background:var(--card);border-radius:26px;padding:5px 12px 5px 5px;gap:8px"><i class="cv g6" style="width:36px;height:36px;border-radius:50%"></i><span class="b">Laughs</span></div>
+        <div class="row sub" style="border:2px dashed #4a3a33;border-radius:26px;padding:0 14px;height:46px">＋ Playlist</div>
+      </div>
+    </div>
+  </div></div>
+  <figcaption><div class="n">D</div><h2>The curtain</h2><p>The playlist's image fills the whole top of the screen and fades into black. Its name in huge type, a single big "Resume" button. The other playlists become pills. One screen, one gesture.</p><div class="need">Cost: nothing. The recent videos disappear from the home screen, the price of stripping it down.</div></figcaption>
+</figure>
+
+<!-- E -->
+<figure>
+  <div class="phone"><div class="screen">
+    <div class="row" style="margin-bottom:18px"><div class="grow"><div class="sub">Good evening</div><div class="t1">What shall we play?</div></div><div class="gear">⚙</div></div>
+    <div style="position:relative;height:270px;margin:0 -16px">
+      <i class="cv g4" style="position:absolute;left:-46px;top:34px;width:150px;height:200px;border-radius:22px;opacity:.55;transform:rotate(-6deg)"></i>
+      <i class="cv g3" style="position:absolute;right:-46px;top:34px;width:150px;height:200px;border-radius:22px;opacity:.55;transform:rotate(6deg)"></i>
+      <div class="cv g1" style="position:absolute;left:50%;top:0;width:190px;height:262px;margin-left:-95px;border-radius:26px;box-shadow:0 18px 40px rgba(0,0,0,.55)"><div class="shade"></div><div class="over"><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Zik</div><div style="opacity:.85">6 videos · 18 min</div></div></div>
+      <div class="play" style="position:absolute;left:50%;top:236px;margin-left:-26px;width:52px;height:52px;z-index:3;box-shadow:0 6px 18px rgba(0,0,0,.5)">▶</div>
+    </div>
+    <div class="row" style="justify-content:center;gap:5px;margin:26px 0 16px"><i style="width:18px;height:6px;border-radius:3px;background:#ffb020"></i><i style="width:6px;height:6px;border-radius:3px;background:#4a3a33"></i><i style="width:6px;height:6px;border-radius:3px;background:#4a3a33"></i><i style="width:6px;height:6px;border-radius:3px;background:#4a3a33"></i></div>
+    <div class="t2" style="margin-bottom:10px">Recently added</div>
+    <div class="row" style="gap:8px"><i class="cv g5" style="width:60px;height:60px"></i><i class="cv g2" style="width:60px;height:60px"></i><i class="cv g7" style="width:60px;height:60px"></i><i class="cv g8" style="width:60px;height:60px"></i></div>
+    <div class="fab">＋</div>
+  </div></div>
+  <figcaption><div class="n">E</div><h2>The carousel</h2><p>The playlists are large cards you spin with a finger, the middle one in front, its neighbours peeking out at the sides. You choose the way you flip through records.</p><div class="need">Cost: a scrolling animation, no processing. Pleasant up to about ten playlists, tedious beyond that.</div></figcaption>
+</figure>
+
+<!-- F -->
+<figure>
+  <div class="phone"><div class="screen" style="background:radial-gradient(circle at 50% 30%,#3a1f14 0,#17110f 62%)">
+    <div class="row" style="margin-bottom:8px"><div class="grow t1">Mixtape</div><div class="gear">⚙</div></div>
+    <div style="position:relative;width:210px;height:210px;margin:10px auto 0">
+      <div style="position:absolute;inset:0;border-radius:50%;background:conic-gradient(#ffb020 0 38%,#3a2a22 38% 100%)"></div>
+      <div style="position:absolute;inset:7px;border-radius:50%;background:#17110f"></div>
+      <i class="cv g1" style="position:absolute;inset:14px;border-radius:50%"></i>
+      <div class="play" style="position:absolute;left:50%;top:50%;margin:-28px 0 0 -28px;width:56px;height:56px;font-size:20px;box-shadow:0 6px 20px rgba(0,0,0,.5)">▶</div>
+    </div>
+    <div style="text-align:center;margin-top:14px"><div style="font-size:24px;font-weight:700;letter-spacing:-.02em">Zik</div><div class="sub">video 3 of 6 · 11 min left</div></div>
+    <div class="row" style="justify-content:center;margin:12px 0 18px"><div class="bars"><i></i><i></i><i></i><i></i><i></i></div></div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:center">
+      <div style="padding:9px 16px;border-radius:20px;background:#ffb020;color:#17110f" class="b">Zik</div>
+      <div style="padding:9px 16px;border-radius:20px;background:var(--card)" class="b">Motivation</div>
+      <div style="padding:9px 16px;border-radius:20px;background:var(--card)" class="b">Dance</div>
+      <div style="padding:9px 16px;border-radius:20px;background:var(--card)" class="b">Laughs</div>
+      <div style="padding:9px 16px;border-radius:20px;border:2px dashed #4a3a33" class="sub">＋</div>
+    </div>
+  </div></div>
+  <figcaption><div class="n">F</div><h2>The radio</h2><p>A big round button in the centre, circled by a ring that shows where you are in the playlist. The playlists are preset buttons, like on a car radio. You press, it resumes.</p><div class="need">Cost: remember the video and the position where you stopped. More a player than a library: the thumbnails take a back seat.</div></figcaption>
+</figure>
+
+<!-- G -->
+<figure>
+  <div class="phone"><div class="screen" style="background:linear-gradient(170deg,#ffb35c 0,#e8603c 34%,#7a2f5b 70%,#2a1640 100%)">
+    <div class="row" style="margin-bottom:16px"><div class="grow"><div style="opacity:.85">Good evening</div><div class="t1">Mixtape</div></div><div class="gear" style="background:rgba(255,255,255,.2)">⚙</div></div>
+    <div style="border-radius:26px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);padding:12px;backdrop-filter:blur(8px)">
+      <div class="row" style="gap:12px"><i class="cv g1" style="width:96px;height:96px;border-radius:18px"></i><div class="grow"><div class="kicker">RESUME</div><div style="font-size:22px;font-weight:700;letter-spacing:-.02em">Zik</div><div style="opacity:.85">6 videos · 18 min</div></div></div>
+      <div class="row" style="margin-top:12px;gap:10px"><div class="grow" style="height:5px;border-radius:3px;background:linear-gradient(90deg,#fff 38%,rgba(255,255,255,.3) 38%)"></div><div class="play" style="background:#fff">▶</div></div>
+    </div>
+    <div class="t2" style="margin:20px 0 10px">Your playlists</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+      <div class="row" style="border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:8px;gap:8px"><i class="cv g4" style="width:40px;height:40px;border-radius:12px"></i><div class="grow"><div class="b ell">Motivation</div><div style="opacity:.75;font-size:11px">4 videos</div></div></div>
+      <div class="row" style="border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:8px;gap:8px"><i class="cv g3" style="width:40px;height:40px;border-radius:12px"></i><div class="grow"><div class="b ell">Dance</div><div style="opacity:.75;font-size:11px">12 videos</div></div></div>
+      <div class="row" style="border-radius:18px;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:8px;gap:8px"><i class="cv g6" style="width:40px;height:40px;border-radius:12px"></i><div class="grow"><div class="b ell">Laughs</div><div style="opacity:.75;font-size:11px">8 videos</div></div></div>
+      <div class="row" style="border-radius:18px;border:2px dashed rgba(255,255,255,.4);padding:8px;justify-content:center;opacity:.9">＋ Playlist</div>
+    </div>
+    <div class="t2" style="margin:18px 0 10px">Recently added</div>
+    <div class="row" style="gap:8px"><i class="cv g5" style="width:58px;height:58px"></i><i class="cv g2" style="width:58px;height:58px"></i><i class="cv g7" style="width:58px;height:58px"></i><i class="cv g8" style="width:58px;height:58px"></i></div>
+  </div></div>
+  <figcaption><div class="n">G</div><h2>The sunset</h2><p>A gradient sky that changes with the time of day (rosy dawn in the morning, orange in the evening, midnight blue late at night), with frosted-glass cards laid on top. The app never looks the same twice.</p><div class="need">Cost: a few gradients depending on the time, no processing. The thumbnails are smaller: mood comes before images.</div></figcaption>
+</figure>
+
+<!-- H -->
+<figure>
+  <div class="phone"><div class="screen" style="background:#120c0a">
+    <div class="row" style="margin-bottom:14px"><div class="grow t1">Mixtape</div><div class="gear">⚙</div></div>
+    <div style="border-radius:22px;background:#f4efe6;color:#17110f;padding:12px 14px 14px;box-shadow:0 14px 34px rgba(0,0,0,.5)">
+      <div class="row"><div class="grow"><div style="font-size:10px;letter-spacing:.14em;opacity:.55">SIDE A · RESUME</div><div style="font-size:24px;font-weight:800;letter-spacing:-.03em">Zik</div></div><div class="play">▶</div></div>
+      <div class="row" style="margin-top:10px;height:62px;border-radius:31px;background:#17110f;padding:0 10px;gap:10px">
+        <div class="spin" style="width:42px;height:42px;border-radius:50%;flex:none;position:relative;animation:spin 5s linear infinite"><i class="cv g1" style="position:absolute;inset:0;border-radius:50%"></i><div style="position:absolute;inset:15px;border-radius:50%;background:#17110f"></div></div>
+        <div class="grow"><div style="height:5px;border-radius:3px;background:linear-gradient(90deg,#ffb020 38%,#3a302b 38%)"></div><div style="color:#b9a79b;font-size:10px;margin-top:5px">video 3 of 6 · 11 min left</div></div>
+        <div class="spin" style="width:42px;height:42px;border-radius:50%;flex:none;position:relative;animation:spin 5s linear infinite"><i class="cv g3" style="position:absolute;inset:0;border-radius:50%"></i><div style="position:absolute;inset:15px;border-radius:50%;background:#17110f"></div></div>
+      </div>
+      <div style="height:6px;border-radius:3px;margin-top:12px;background:linear-gradient(90deg,#ff5a4e 0 33%,#ffb020 33% 66%,#14b8a6 66%)"></div>
+    </div>
+    <div class="t2" style="margin:18px 0 10px">On the shelf</div>
+    <div class="row" style="gap:6px;align-items:flex-end;height:112px;border-bottom:4px solid #3a2a22;padding:0 4px">
+      <div style="width:30px;height:104px;border-radius:5px 5px 0 0;background:#f4efe6;color:#17110f;position:relative;border-top:10px solid #14b8a6"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-weight:700;font-size:11px">Motivation</span></div>
+      <div style="width:30px;height:98px;border-radius:5px 5px 0 0;background:#f4efe6;color:#17110f;position:relative;border-top:10px solid #6c5ce7"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-weight:700;font-size:11px">Dance</span></div>
+      <div style="width:30px;height:104px;border-radius:5px 5px 0 0;background:#f4efe6;color:#17110f;position:relative;border-top:10px solid #ff5a4e"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-weight:700;font-size:11px">Laughs</span></div>
+      <div style="width:30px;height:92px;border-radius:5px 5px 0 0;background:#f4efe6;color:#17110f;position:relative;border-top:10px solid #ffb020;transform:rotate(7deg);transform-origin:bottom left"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-weight:700;font-size:11px">Travel</span></div>
+      <div class="grow"></div>
+      <div class="sub" style="padding-bottom:8px">＋ cassette</div>
+    </div>
+    <div class="t2" style="margin:16px 0 10px">Recently added</div>
+    <div class="row" style="gap:8px"><i class="cv g5" style="width:58px;height:58px"></i><i class="cv g2" style="width:58px;height:58px"></i><i class="cv g7" style="width:58px;height:58px"></i><i class="cv g8" style="width:58px;height:58px"></i></div>
+  </div></div>
+  <figcaption><div class="n">H · bold</div><h2>The shelf</h2><p>The current playlist is a cassette sitting in the player, reels spinning. The others are stored spine out, on a shelf, each with its own colour. You pull one out to listen to it. The app's name, taken literally.</p><div class="need">Cost: one colour per playlist, the listening position, and names read sideways. The most personal, the least readable at a glance.</div></figcaption>
+</figure>
+
+</main>
+</body>
+</html>

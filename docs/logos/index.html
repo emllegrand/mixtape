@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 20 logo directions</title>
+<style>
+  :root {
+    --page: #f3f1ec; --card: #ffffff; --ink: #15171c; --muted: #6b6f78; --line: #e2dfd8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0e0f12; --card: #17191e; --ink: #f1eee7; --muted: #9a9ea8; --line: #262931; }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  header { max-width: 1180px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header p { margin: 0; color: var(--muted); max-width: 62ch; }
+  main {
+    max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px;
+    display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+  .card {
+    background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+    padding: 20px; display: flex; flex-direction: column; gap: 14px;
+  }
+  .stage { display: flex; align-items: flex-end; gap: 16px; }
+  .stage svg { display: block; border-radius: 22.5%; }
+  .big { width: 132px; height: 132px; }
+  .mid { width: 56px; height: 56px; }
+  .small { width: 28px; height: 28px; }
+  .num { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
+  h2 { margin: 0; font-size: 17px; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 14px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Mixtape — 20 logo directions</h1>
+  <p>Each direction is shown at three sizes: the phone's home screen, a list, and a notification. A good app logo stays readable at the smallest. Give me the numbers that speak to you, and we will refine from there.</p>
+</header>
+<main id="grid"></main>
+<script>
+const INK = '#15171c', CREAM = '#f4efe6', CORAL = '#ff5a4e', AMBER = '#ffb020', VIOLET = '#6c5ce7', TEAL = '#14b8a6', NIGHT = '#0f1226';
+const bg = c => `<rect width="512" height="512" fill="${c}"/>`;
+const logos = [
+  { name: 'The cassette', idea: 'The word "mixtape" taken literally: a line-drawn cassette, nothing else.',
+    svg: bg(INK) + `<g fill="none" stroke="${CREAM}" stroke-width="20" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="96" y="152" width="320" height="208" rx="28"/><circle cx="196" cy="244" r="34"/><circle cx="316" cy="244" r="34"/>
+      <path d="M176 360 196 316H316l20 44"/></g>` },
+  { name: 'The two reels', idea: 'The cassette stripped to the essentials: two reels and the tape that links them.',
+    svg: bg(CREAM) + `<g fill="none" stroke="${INK}" stroke-width="28" stroke-linecap="round">
+      <circle cx="176" cy="268" r="72"/><circle cx="336" cy="268" r="72"/><path d="M176 196H336"/></g>
+      <circle cx="176" cy="268" r="16" fill="${CORAL}"/><circle cx="336" cy="268" r="16" fill="${CORAL}"/>` },
+  { name: 'Play in the window', idea: 'A solid cassette, with a play button in its window: the video turned soundtrack.',
+    svg: bg(CORAL) + `<rect x="88" y="140" width="336" height="232" rx="36" fill="${CREAM}"/>
+      <rect x="148" y="196" width="216" height="96" rx="48" fill="${CORAL}"/>
+      <path d="M240 220v48l42-24z" fill="${CREAM}" stroke="${CREAM}" stroke-width="8" stroke-linejoin="round"/>` },
+  { name: 'The M in bars', idea: 'Five sound-level bars that draw an M.',
+    svg: bg(INK) + `<g fill="${CREAM}"><rect x="96" y="136" width="40" height="240" rx="20"/><rect x="166" y="136" width="40" height="170" rx="20"/>
+      <rect x="306" y="136" width="40" height="170" rx="20"/><rect x="376" y="136" width="40" height="240" rx="20"/></g>
+      <rect x="236" y="136" width="40" height="110" rx="20" fill="${AMBER}"/>` },
+  { name: 'The playing stack', idea: 'A playlist whose lines form a play triangle.',
+    svg: bg(VIOLET) + `<g stroke="#fff" stroke-width="28" stroke-linecap="round">
+      <path d="M168 160h40M168 208h120M168 256h200M168 304h120M168 352h40"/></g>` },
+  { name: 'The reel', idea: 'A single reel seen from the front, its hub replaced by the play button.',
+    svg: bg(INK) + `<circle cx="256" cy="256" r="140" fill="none" stroke="${CREAM}" stroke-width="24"/>
+      <g fill="${CREAM}"><circle cx="256" cy="164" r="14"/><circle cx="176" cy="302" r="14"/><circle cx="336" cy="302" r="14"/></g>
+      <path d="M236 216v80l68-40z" fill="${CORAL}" stroke="${CORAL}" stroke-width="10" stroke-linejoin="round"/>` },
+  { name: 'The loop', idea: 'The tape that runs endlessly: automatic back-to-back playback, in one line.',
+    svg: bg(TEAL) + `<path d="M256 256C200 180 112 190 112 256s88 76 144 0c56-76 144-66 144 0s-88 76-144 0" fill="none" stroke="#fff" stroke-width="30" stroke-linecap="round"/>
+      <path d="M318 236v40l36-20z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>` },
+  { name: 'The playlist', idea: 'Stacked cards, the top one ready to play.',
+    svg: bg(CREAM) + `<rect x="192" y="100" width="128" height="22" rx="11" fill="${INK}" opacity=".3"/>
+      <rect x="164" y="136" width="184" height="24" rx="12" fill="${INK}" opacity=".55"/>
+      <rect x="136" y="176" width="240" height="232" rx="32" fill="${INK}"/>
+      <path d="M232 250v84l72-42z" fill="${CORAL}" stroke="${CORAL}" stroke-width="10" stroke-linejoin="round"/>` },
+  { name: 'The play wave', idea: 'A sound wave whose envelope points to the right, like a play button.',
+    svg: bg(INK) + `<g fill="${AMBER}"><rect x="124" y="146" width="32" height="220" rx="16"/><rect x="182" y="168" width="32" height="176" rx="16"/>
+      <rect x="240" y="190" width="32" height="132" rx="16"/><rect x="298" y="212" width="32" height="88" rx="16"/><rect x="356" y="234" width="32" height="44" rx="16"/></g>` },
+  { name: 'Keep and play', idea: 'The play button sitting on the download line: you save, then you listen.',
+    svg: bg(AMBER) + `<path d="M196 140v176l152-88z" fill="${INK}" stroke="${INK}" stroke-width="20" stroke-linejoin="round"/>
+      <path d="M136 376h240" stroke="${INK}" stroke-width="28" stroke-linecap="round"/>` },
+  { name: 'Screen off', idea: 'A crescent moon and something playing: listening in the dark, phone in your pocket.',
+    svg: bg(NIGHT) + `<circle cx="236" cy="256" r="124" fill="${CREAM}"/><circle cx="296" cy="212" r="110" fill="${NIGHT}"/>
+      <path d="M292 232v64l54-32z" fill="${CORAL}" stroke="${CORAL}" stroke-width="10" stroke-linejoin="round"/>` },
+  { name: 'The headphones', idea: 'Headphones around a play button: the video you listen to.',
+    svg: bg(CREAM) + `<path d="M136 304v-36a120 120 0 0 1 240 0v36" fill="none" stroke="${INK}" stroke-width="26" stroke-linecap="round"/>
+      <rect x="112" y="288" width="48" height="92" rx="20" fill="${INK}"/><rect x="352" y="288" width="48" height="92" rx="20" fill="${INK}"/>
+      <path d="M228 268v72l62-36z" fill="${CORAL}" stroke="${CORAL}" stroke-width="10" stroke-linejoin="round"/>` },
+  { name: 'The M', idea: 'A bold monogram, in a single thick stroke. Recognisable from afar.',
+    svg: bg(CORAL) + `<path d="M128 368V160l128 140 128-140v208" fill="none" stroke="${CREAM}" stroke-width="44" stroke-linejoin="round" stroke-linecap="round"/>` },
+  { name: 'Two dots, one line', idea: 'The most stripped-down cassette possible. Almost a face.',
+    svg: bg(INK) + `<rect x="104" y="160" width="304" height="192" rx="40" fill="none" stroke="${CREAM}" stroke-width="18"/>
+      <circle cx="200" cy="240" r="22" fill="${CORAL}"/><circle cx="312" cy="240" r="22" fill="${CORAL}"/>
+      <path d="M216 304h80" stroke="${CREAM}" stroke-width="18" stroke-linecap="round"/>` },
+  { name: 'The ripples', idea: 'Circles moving out from a play button, like a sound spreading.',
+    svg: bg(INK) + `<g fill="none" stroke="${CREAM}" stroke-width="16"><circle cx="256" cy="256" r="156" opacity=".3"/><circle cx="256" cy="256" r="108" opacity=".6"/></g>
+      <path d="M236 220v72l62-36z" fill="${CORAL}" stroke="${CORAL}" stroke-width="12" stroke-linejoin="round"/>` },
+  { name: 'The bookmark', idea: 'The bookmark of saved items, cut through with a play button: what you kept to listen to.',
+    svg: bg(VIOLET) + `<path d="M168 104h176a24 24 0 0 1 24 24v280L256 336 144 408V128a24 24 0 0 1 24-24z" fill="#fff"/>
+      <path d="M230 190v80l68-40z" fill="${VIOLET}" stroke="${VIOLET}" stroke-width="10" stroke-linejoin="round"/>` },
+  { name: 'The ribbon', idea: 'An unrolled magnetic tape that writes an M, in a single gesture.',
+    svg: bg(CREAM) + `<path d="M120 372C120 200 150 140 190 140c50 0 46 160 66 160s16-160 66-160c40 0 70 60 70 232" fill="none" stroke="${CORAL}" stroke-width="40" stroke-linecap="round"/>` },
+  { name: 'The mix', idea: 'A play button in three colour bands: several sources, a single playback.',
+    svg: bg(INK) + `<g stroke-linejoin="round" stroke-width="10">
+      <path d="M176 128 309 207H176z" fill="${CORAL}" stroke="${CORAL}"/>
+      <path d="M176 220h155l61 36-61 36H176z" fill="${AMBER}" stroke="${AMBER}"/>
+      <path d="M176 305h133L176 384z" fill="${TEAL}" stroke="${TEAL}"/></g>` },
+  { name: 'The grid', idea: 'The grid of saved videos, one tile of which has started playing.',
+    svg: bg(CREAM) + `<g fill="${INK}"><rect x="124" y="124" width="124" height="124" rx="28"/><rect x="264" y="124" width="124" height="124" rx="28"/>
+      <rect x="124" y="264" width="124" height="124" rx="28"/></g>
+      <path d="M278 276v100l94-50z" fill="${CORAL}" stroke="${CORAL}" stroke-width="14" stroke-linejoin="round"/>` },
+  { name: 'Back to back', idea: 'An arrow looping around the play button: it does not stop by itself.',
+    svg: bg(TEAL) + `<circle cx="256" cy="256" r="132" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-dasharray="690 139" transform="rotate(-50 256 256)"/>
+      <path d="M242 120 220 160 200 104z" fill="#fff" stroke="#fff" stroke-width="14" stroke-linejoin="round"/>
+      <path d="M232 212v88l76-44z" fill="#fff" stroke="#fff" stroke-width="10" stroke-linejoin="round"/>` },
+];
+const grid = document.getElementById('grid');
+logos.forEach((logo, i) => {
+  const icon = cls => `<svg class="${cls}" viewBox="0 0 512 512" role="img" aria-label="${logo.name}">${logo.svg}</svg>`;
+  const card = document.createElement('article');
+  card.className = 'card';
+  card.innerHTML = `<div class="stage">${icon('big')}${icon('mid')}${icon('small')}</div>
+    <div><div class="num">${String(i + 1).padStart(2, '0')}</div><h2>${logo.name}</h2></div><p>${logo.idea}</p>`;
+  grid.appendChild(card);
+});
+</script>
+</body>
+</html>

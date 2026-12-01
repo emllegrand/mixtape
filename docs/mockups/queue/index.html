@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — the play queue, explained in animation</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; --panel: #ffffff; --accent: #b56a00; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; --panel: #15171c; --accent: #ffb020; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { max-width: 1040px; margin: 0 auto; padding: 36px 16px 0; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header.page p { margin: 0; color: var(--muted); max-width: 72ch; }
+  main { max-width: 1040px; margin: 0 auto; padding: 28px 16px 40px; display: grid; grid-template-columns: 312px 1fr; gap: 40px; align-items: start; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; justify-items: center; } }
+  .stage { position: sticky; top: 16px; }
+  @media (max-width: 760px) { .stage { position: static; } }
+
+  /* The explanation panel */
+  .panel { min-width: 0; width: 100%; }
+  .now { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 18px 20px; min-height: 190px; }
+  .now .part { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+  .now h2 { margin: 4px 0 8px; font-size: 22px; letter-spacing: -0.01em; }
+  .now p { margin: 0; font-size: 16px; }
+  .ctl { display: flex; gap: 8px; margin: 14px 0 22px; flex-wrap: wrap; }
+  .ctl button { font: inherit; font-weight: 650; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; cursor: pointer; }
+  .ctl button.main { background: #ffb020; border-color: #ffb020; color: #17110f; min-width: 120px; }
+  .ctl button:disabled { opacity: .4; cursor: default; }
+  .steps h3 { margin: 16px 0 6px; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .steps ol { list-style: none; margin: 0; padding: 0; }
+  .steps li { display: flex; gap: 10px; align-items: baseline; padding: 5px 10px; border-radius: 8px; cursor: pointer; color: var(--muted); font-size: 14px; }
+  .steps li:hover { color: var(--ink); }
+  .steps li .k { font-variant-numeric: tabular-nums; font-size: 12px; width: 18px; flex: none; text-align: right; }
+  .steps li.on { background: var(--panel); color: var(--ink); font-weight: 650; box-shadow: inset 3px 0 0 #ffb020; }
+  section.rest { max-width: 1040px; margin: 0 auto; padding: 0 16px 72px; }
+  section.rest h2 { font-size: 18px; margin: 0 0 8px; }
+  section.rest li { margin-bottom: 6px; max-width: 80ch; }
+  section.rest p { color: var(--muted); max-width: 80ch; }
+
+  /* The phone. Brand colours: brown background, card, cream, amber. */
+  .phone { width: 312px; height: 642px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; user-select: none; }
+  .screen { position: absolute; inset: 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; --line2: #3a2a22; --amber: #ffb020; }
+  #view { position: absolute; inset: 0; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  svg.ic { width: 20px; height: 20px; fill: currentColor; flex: none; display: block; }
+  .btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .btn.on { background: var(--amber); color: #17110f; }
+  .cv { display: block; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.26), transparent 45%); pointer-events: none; }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); } .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); } .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .g9 { background: linear-gradient(135deg, #d98a5f, #6b3a2a); }
+  .h1 { background: linear-gradient(135deg, #2c7a7b, #1a365d); } .h2 { background: linear-gradient(135deg, #9f7aea, #2b6cb0); }
+  .h3 { background: linear-gradient(135deg, #38a169, #1c4532); } .h4 { background: linear-gradient(135deg, #4299e1, #553c9a); }
+  .h5 { background: linear-gradient(135deg, #81e6d9, #2c5282); } .h6 { background: linear-gradient(135deg, #68d391, #2b6cb0); }
+  .h7 { background: linear-gradient(135deg, #5a67d8, #1a202c); } .h8 { background: linear-gradient(135deg, #319795, #44337a); }
+  .h9 { background: linear-gradient(135deg, #63b3ed, #234e52); }
+  .mx { background: linear-gradient(135deg, #ffb020, #7b4bd6); }
+
+  .topbar { padding: 34px 8px 0; height: 76px; display: flex; align-items: center; gap: 4px; }
+  .topbar .name { font-size: 16px; font-weight: 700; }
+  .head { padding: 2px 14px 10px; display: flex; gap: 12px; align-items: center; }
+  .head .cover { width: 60px; height: 60px; border-radius: 10px; }
+  .head .big { font-size: 20px; font-weight: 750; letter-spacing: -0.01em; }
+  .pills { display: flex; gap: 8px; padding: 0 14px 12px; }
+  .pill { height: 36px; border-radius: 18px; flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+  .pill.amber { background: var(--amber); color: #17110f; }
+  .pill.card { background: var(--card); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 0 14px; }
+  .tile { aspect-ratio: 1; border-radius: 10px; }
+  .tile.playing { outline: 2px solid var(--amber); outline-offset: -2px; }
+  .dur { position: absolute; right: 5px; bottom: 5px; z-index: 3; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 7px; background: rgba(23,17,15,.7); }
+  .num { position: absolute; left: 5px; top: 5px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; background: var(--amber); color: #17110f; font-weight: 800; font-size: 13px; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+  .num.pop { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  .plus { position: absolute; left: 5px; top: 5px; z-index: 3; width: 24px; height: 24px; border-radius: 50%; border: 2px dashed rgba(255,255,255,.75); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 15px; line-height: 1; }
+  @keyframes pop { from { transform: scale(0); } to { transform: scale(1); } }
+
+  .wave { display: inline-flex; align-items: center; gap: 2px; height: 18px; flex: none; }
+  .wave i { width: 3px; border-radius: 2px; background: var(--amber); animation: beat 1s ease-in-out infinite; }
+  .wave i:nth-child(1) { height: 8px; animation-delay: -.2s; } .wave i:nth-child(2) { height: 16px; animation-delay: -.5s; }
+  .wave i:nth-child(3) { height: 11px; animation-delay: -.8s; } .wave i:nth-child(4) { height: 6px; animation-delay: -.35s; }
+  @keyframes beat { 0%, 100% { transform: scaleY(.45); } 50% { transform: scaleY(1); } }
+
+  .bottom { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; }
+  .banner { margin: 0 10px 6px; padding: 7px 7px 7px 12px; border-radius: 14px; background: #2e211b; border: 1px solid var(--amber); display: flex; align-items: center; gap: 8px; }
+  .banner.in { animation: rise .35s ease-out; }
+  .banner .done { background: var(--amber); color: #17110f; font-weight: 700; border-radius: 12px; padding: 6px 12px; }
+  .mini { margin: 0 10px 12px; padding: 8px 8px 8px 12px; border-radius: 16px; background: var(--card); border: 1px solid var(--line2); display: flex; align-items: center; gap: 10px; height: 54px; }
+  .chip { border: 1.5px solid var(--amber); color: var(--amber); font-weight: 700; font-size: 12px; border-radius: 12px; padding: 4px 9px; white-space: nowrap; }
+  .chip.pop { animation: pop .45s cubic-bezier(.3,1.6,.5,1); }
+  .mini .pp { width: 36px; height: 36px; border-radius: 50%; background: var(--amber); color: #17110f; display: grid; place-items: center; flex: none; }
+  @keyframes rise { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .toast { position: absolute; left: 50%; bottom: 130px; transform: translateX(-50%); background: #f6ece4; color: #17110f; font-weight: 650; padding: 8px 14px; border-radius: 10px; z-index: 9; white-space: nowrap; animation: rise .3s ease-out; }
+
+  .home-h { padding: 44px 16px 12px; display: flex; align-items: center; gap: 10px; }
+  .home-h .t { font-size: 22px; font-weight: 750; letter-spacing: -0.01em; }
+  .card { margin: 0 14px 10px; padding: 10px; border-radius: 16px; background: var(--card); display: flex; align-items: center; gap: 12px; }
+  .card .cover { width: 56px; height: 56px; border-radius: 10px; }
+  .card.new { outline: 2px solid var(--amber); animation: rise .5s ease-out; }
+  .card .pp { width: 34px; height: 34px; border-radius: 50%; background: var(--amber); color: #17110f; display: grid; place-items: center; flex: none; }
+  .fade { animation: fade .35s ease-out; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .scrim { position: absolute; inset: 0; background: rgba(0,0,0,.55); z-index: 6; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; background: #241a17; border-radius: 22px 22px 0 0; padding: 8px 0 14px; }
+  .sheet.in { animation: up .35s cubic-bezier(.2,.8,.2,1); }
+  @keyframes up { from { transform: translateY(100%); } to { transform: none; } }
+  .sheet .grab { width: 36px; height: 4px; border-radius: 2px; background: #5a463c; margin: 4px auto 10px; }
+  .sheet .mrow { display: flex; align-items: center; gap: 14px; padding: 10px 20px; font-size: 14px; }
+  .sheet .mrow.hot { color: var(--amber); font-weight: 700; }
+  .sheet hr { border: 0; border-top: 1px solid var(--line2); margin: 6px 0; }
+  .sheet .th { width: 40px; height: 40px; border-radius: 8px; }
+  .sheet.queue { top: 64px; padding-bottom: 0; display: flex; flex-direction: column; }
+  .sec { padding: 10px 16px 4px; font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--sub); font-weight: 700; }
+  .qrow { display: flex; align-items: center; gap: 10px; padding: 6px 8px 6px 16px; }
+  .qrow.flash { animation: flash 1s ease-out; }
+  @keyframes flash { from { background: rgba(255,176,32,.35); } to { background: transparent; } }
+  .qrow .n { width: 20px; height: 20px; border-radius: 50%; background: var(--amber); color: #17110f; font-weight: 800; font-size: 11px; display: grid; place-items: center; flex: none; }
+  .qrow.dim { opacity: .5; }
+  .qrow .x, .qrow .hd { width: 30px; height: 30px; display: grid; place-items: center; color: var(--sub); flex: none; }
+  .savebar { margin-top: auto; padding: 10px 14px 16px; border-top: 1px solid var(--line2); }
+  .savebar .pill { border: 1.5px solid var(--amber); color: var(--amber); height: 42px; border-radius: 21px; }
+  .dialog { position: absolute; left: 24px; right: 24px; top: 210px; z-index: 8; background: #2e211b; border-radius: 22px; padding: 20px; animation: fade .3s ease-out; }
+  .dialog .field { margin: 12px 0 16px; border: 1.5px solid var(--amber); border-radius: 10px; padding: 10px 12px; font-size: 15px; }
+  .dialog .acts { display: flex; justify-content: flex-end; gap: 8px; align-items: center; }
+  .dialog .ok { background: var(--amber); color: #17110f; font-weight: 700; border-radius: 18px; padding: 8px 18px; }
+
+  /* The finger */
+  #finger { position: absolute; left: 0; top: 0; width: 38px; height: 38px; margin: -19px 0 0 -19px; border-radius: 50%; z-index: 20; pointer-events: none; background: rgba(255,255,255,.35); border: 2px solid rgba(255,255,255,.9); box-shadow: 0 2px 10px rgba(0,0,0,.5); opacity: 0; transition: transform .7s cubic-bezier(.4,0,.2,1), opacity .25s; }
+  #finger.show { opacity: 1; }
+  #finger.slow { transition: transform .9s ease-in-out, opacity .25s; }
+  #finger::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 3px solid #ffb020; opacity: 0; }
+  #finger.tap::after { animation: ring .4s ease-out; }
+  #finger.hold { background: rgba(255,176,32,.55); }
+  #finger.hold::after { animation: ringhold .9s linear forwards; }
+  #finger.down { background: rgba(255,176,32,.55); }
+  @keyframes ring { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.9); } }
+  @keyframes ringhold { from { opacity: 1; transform: scale(.7); } to { opacity: 1; transform: scale(1.7); } }
+  .gesture { position: absolute; left: 50%; top: 40px; transform: translateX(-50%); z-index: 21; background: rgba(0,0,0,.72); color: #fff; font-size: 11px; font-weight: 650; padding: 4px 10px; border-radius: 10px; white-space: nowrap; opacity: 0; transition: opacity .2s; }
+  .gesture.show { opacity: 1; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>The play queue, in animation</h1>
+  <p>Three ideas, shown one after the other on the same phone: add a video to the queue, add several in a row ("compose"), then view the queue and keep it. The white circle is your finger.</p>
+</header>
+
+<main>
+  <div class="stage">
+    <div class="phone"><div class="screen" id="screen">
+      <div id="view"></div>
+      <div id="finger"></div>
+      <div class="gesture" id="gesture"></div>
+    </div></div>
+  </div>
+
+  <div class="panel">
+    <div class="now">
+      <div class="part" id="part"></div>
+      <h2 id="title"></h2>
+      <p id="text"></p>
+    </div>
+    <div class="ctl">
+      <button id="prev">◀ Previous</button>
+      <button id="toggle" class="main">Pause</button>
+      <button id="next">Next ▶</button>
+    </div>
+    <div class="steps" id="steps"></div>
+  </div>
+</main>
+
+<section class="rest">
+  <h2>What the animation does not settle yet</h2>
+  <ul>
+    <li><b>Tapping a video normally while a queue exists.</b> It plays right away: is the queue you composed kept for later, or cleared?</li>
+    <li><b>The kept mixtape.</b> Do its videos also stay in their original playlist (the same video in two places), and what happens if you delete it on one side?</li>
+    <li><b>The word "compose"</b> and where the button goes: here at the top right of a playlist. To be discussed.</li>
+  </ul>
+  <p>Explanatory mockup: the thumbnails are gradients, the titles are made up.</p>
+</section>
+
+<script>
+const IC = {
+  back: 'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z',
+  play: 'M8 5v14l11-7z',
+  pause: 'M6 19h4V5H6v14zm8-14v14h4V5h-4z',
+  shuffle: 'M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z',
+  add: 'M14 10H2v2h12v-2zm0-4H2v2h12V6zm4 8v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zM2 16h8v-2H2v2z',
+  next: 'M4 10h12v2H4zm0-4h12v2H4zm0 8h8v2H4zm10 0v6l5-3z',
+  close: 'M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z',
+  drag: 'M20 9H4v2h16V9zM4 15h16v-2H4v2z',
+  keep: 'M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-1 9h-4v4h-2v-4H9V9h4V5h2v4h4v2z',
+  edit: 'M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25z',
+  del: 'M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z',
+  photo: 'M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z',
+};
+const ic = (name) => '<svg class="ic" viewBox="0 0 24 24"><path d="' + IC[name] + '"/></svg>';
+const WAVE = '<span class="wave"><i></i><i></i><i></i><i></i></span>';
+
+const COLS = {
+  A: { name: 'Evening', cover: 'g1', items: [
+    ['a1', 'Drinks on the roof', '0:42', 'g1'], ['a2', '70s funk mix', '1:15', 'g2'], ['a3', 'The bass riff', '0:31', 'g3'],
+    ['a4', 'Live at the Trabendo', '2:04', 'g4'], ['a5', 'Acoustic session', '0:58', 'g5'], ['a6', 'Disco edit', '1:27', 'g6'],
+    ['a7', 'Drums only', '0:24', 'g7'], ['a8', 'Piano cover', '1:40', 'g8'], ['a9', 'End of the night', '0:50', 'g9'] ] },
+  B: { name: 'Listen again', cover: 'h1', items: [
+    ['b1', 'Studio interview', '3:10', 'h1'], ['b2', 'Sax solo', '0:47', 'h2'], ['b3', 'Street choir', '1:02', 'h3'],
+    ['b4', 'Synth demo', '0:36', 'h4'], ['b5', 'Metro beatbox', '0:29', 'h5'], ['b6', 'Balkan brass band', '1:33', 'h6'],
+    ['b7', 'A cappella voices', '0:55', 'h7'], ['b8', 'Slide guitar', '1:12', 'h8'], ['b9', 'Lo-fi loop', '2:20', 'h9'] ] },
+};
+const ITEM = {};
+for (const key of Object.keys(COLS)) for (const [id, title, dur, g] of COLS[key].items) ITEM[id] = { id, title, dur, g, col: COLS[key].name };
+const PLAYING = 'a1';
+const MIX = 'Mix of 29 November';
+
+const initial = () => ({ view: 'A', compose: false, queue: [], sheet: null, menuFor: null, toast: null, saved: false, flash: null });
+const count = (s) => s.queue.length + ' up next';
+
+/* Each step: what the finger does, then what it changes. */
+const STEPS = [
+  { part: 'Today', title: 'You are listening to "Evening"',
+    text: 'This is the app as it is: the video framed in amber is playing, and after it comes the next one in the playlist. The current list is the playlist, nothing else.' },
+
+  { part: '1 · Add a video', title: 'Long press on a video',
+    text: 'The menu you already know opens. Two new rows appear at the very top, only when something is playing.',
+    finger: 'a5', kind: 'long', label: 'long press', anim: 'sheet',
+    post: (s) => { s.sheet = 'menu'; s.menuFor = 'a5'; } },
+  { part: '1 · Add a video', title: '"Add to queue"',
+    text: 'The video interrupts nothing: it waits its turn. Its thumbnail now carries an amber 1, and the mini player at the bottom says "1 up next". "Play next" would do the same, but put it at the head of the queue rather than at the end.',
+    finger: 'm-add', anim: 'badge',
+    post: (s) => { s.sheet = null; s.queue.push('a5'); s.flash = 'a5'; s.toast = 'Added to queue'; } },
+
+  { part: '2 · Add several: "compose"', title: 'The "compose" button',
+    text: 'Long press, menu, choice: for ten videos, that is three gestures ten times over. This button temporarily changes what a plain tap does: instead of playing the video, it adds it to the queue. A banner at the bottom reminds you while it is on.',
+    finger: 'compose', anim: 'banner',
+    post: (s) => { s.compose = true; } },
+  { part: '2 · Add several: "compose"', title: 'One tap = one video added',
+    text: 'It takes number 2. The number is its place in line.',
+    finger: 'a2', anim: 'badge', post: (s) => { s.queue.push('a2'); s.flash = 'a2'; } },
+  { part: '2 · Add several: "compose"', title: 'One more',
+    text: 'Number 3. The music keeps playing the whole time, you are only preparing what comes next.',
+    finger: 'a8', anim: 'badge', post: (s) => { s.queue.push('a8'); s.flash = 'a8'; } },
+  { part: '2 · Add several: "compose"', title: 'You leave the playlist…',
+    text: 'Back to the home screen. The banner stays: the mode follows you from screen to screen, and so does the queue.',
+    finger: 'back', anim: 'view', post: (s) => { s.view = 'home'; } },
+  { part: '2 · Add several: "compose"', title: '…and open another one',
+    text: 'That is the original wish: picking from playlist to playlist.',
+    finger: 'c-B', anim: 'view', post: (s) => { s.view = 'B'; } },
+  { part: '2 · Add several: "compose"', title: 'A video from "Listen again"',
+    text: 'Number 4, after the three from "Evening".',
+    finger: 'b3', anim: 'badge', post: (s) => { s.queue.push('b3'); s.flash = 'b3'; } },
+  { part: '2 · Add several: "compose"', title: 'And another',
+    text: 'Number 5.',
+    finger: 'b6', anim: 'badge', post: (s) => { s.queue.push('b6'); s.flash = 'b6'; } },
+  { part: '2 · Add several: "compose"', title: 'Tap again to remove',
+    text: 'You made a mistake: a second tap on the numbered thumbnail removes it. The numbers after it close up (5 becomes 4).',
+    finger: 'b3', anim: 'badge', post: (s) => { s.queue = s.queue.filter((id) => id !== 'b3'); s.flash = 'b6'; } },
+  { part: '2 · Add several: "compose"', title: '"Done"',
+    text: 'The banner goes away and tapping a video plays it again, as usual. The numbers stay on the thumbnails: you see at a glance what is already in the queue.',
+    finger: 'done', post: (s) => { s.compose = false; } },
+
+  { part: '3 · View the queue, keep it', title: 'Tap "4 up next"',
+    text: 'This is what I called "the bar as a witness": it counts what is waiting, and that counter is also the way into the queue. From top to bottom: what is playing, what you added, then the rest of "Evening", which picks up again once your queue is empty.',
+    finger: 'chip', anim: 'sheet', post: (s) => { s.sheet = 'queue'; } },
+  { part: '3 · View the queue, keep it', title: 'Drag to reorder',
+    text: 'Each row has a handle on the right. You move the brass band up to first place.',
+    finger: 'h-b6', to: 'h-a5', kind: 'drag', label: 'drag', anim: 'row',
+    post: (s) => { s.queue = ['b6', ...s.queue.filter((id) => id !== 'b6')]; s.flash = 'b6'; } },
+  { part: '3 · View the queue, keep it', title: 'The cross to remove',
+    text: 'One video too many: it leaves the queue. It stays in its playlist, of course.',
+    finger: 'x-a2', post: (s) => { s.queue = s.queue.filter((id) => id !== 'a2'); } },
+  { part: '3 · View the queue, keep it', title: '"Keep as mixtape"',
+    text: 'The queue is made for the moment: it disappears when you start something else. If you like it, this button turns it into a playlist.',
+    finger: 'save', post: (s) => { s.sheet = 'name'; } },
+  { part: '3 · View the queue, keep it', title: 'A name, and it is kept',
+    text: 'The new mixtape shows up on the home screen with the others. You can play it again tomorrow, in the same order.',
+    finger: 'create', anim: 'view', post: (s) => { s.sheet = null; s.saved = true; s.view = 'home'; s.toast = 'Mixtape created'; } },
+];
+
+/* ---- drawing the screen ---- */
+function tile(s, it) {
+  const rank = s.queue.indexOf(it.id) + 1;
+  const mark = rank ? '<span class="num' + (s.flash === it.id ? ' pop' : '') + '">' + rank + '</span>'
+    : (s.compose && it.id !== PLAYING ? '<span class="plus">+</span>' : '');
+  return '<div class="tile cv ' + it.g + (it.id === PLAYING ? ' playing' : '') + '" data-t="' + it.id + '">' + mark + '<span class="dur">' + it.dur + '</span></div>';
+}
+function collection(s, key, anim) {
+  const c = COLS[key];
+  return '<div class="' + (anim === 'view' ? 'fade' : '') + '">' +
+    '<div class="topbar"><span class="btn" data-t="back">' + ic('back') + '</span><span class="grow"></span>' +
+    '<span class="btn' + (s.compose ? ' on' : '') + '" data-t="compose">' + ic('add') + '</span></div>' +
+    '<div class="head"><span class="cover cv ' + c.cover + '"></span><div class="grow"><div class="big ell">' + c.name + '</div><div class="sub">9 videos</div></div></div>' +
+    '<div class="pills"><span class="pill amber">' + ic('play') + 'Play</span><span class="pill card">' + ic('shuffle') + 'Shuffle</span></div>' +
+    '<div class="grid">' + c.items.map(([id]) => tile(s, ITEM[id])).join('') + '</div></div>';
+}
+function home(s, anim) {
+  const card = (t, name, cover, sub, extra) => '<div class="card' + (extra || '') + '" data-t="' + t + '"><span class="cover cv ' + cover + '"></span>' +
+    '<div class="grow"><div class="b ell" style="font-size:15px">' + name + '</div><div class="sub">' + sub + '</div></div><span class="pp">' + ic('play') + '</span></div>';
+  return '<div class="' + (anim === 'view' ? 'fade' : '') + '"><div class="home-h">' + WAVE + '<span class="t">Your mixtapes</span></div>' +
+    (s.saved ? card('c-M', MIX, 'mx', s.queue.length + ' videos · just now', ' new') : '') +
+    card('c-A', 'Evening', 'g1', '9 videos · playing') + card('c-B', 'Listen again', 'h1', '9 videos') + '</div>';
+}
+function bottom(s, anim) {
+  const chip = s.queue.length ? '<span class="chip' + (anim === 'badge' ? ' pop' : '') + '" data-t="chip">' + count(s) + '</span>' : '';
+  return '<div class="bottom">' +
+    (s.compose ? '<div class="banner' + (anim === 'banner' ? ' in' : '') + '">' + ic('add') + '<span class="grow b">Tap the videos to add</span><span class="done" data-t="done">Done</span></div>' : '') +
+    '<div class="mini">' + WAVE + '<div class="grow"><div class="b ell">' + ITEM[PLAYING].title + '</div><div class="sub ell">Evening</div></div>' + chip + '<span class="pp">' + ic('pause') + '</span></div></div>';
+}
+function menu(s, anim) {
+  const it = ITEM[s.menuFor];
+  const row = (t, icon, label, hot) => '<div class="mrow' + (hot ? ' hot' : '') + '" data-t="' + t + '">' + ic(icon) + '<span>' + label + '</span></div>';
+  return '<div class="scrim"></div><div class="sheet' + (anim === 'sheet' ? ' in' : '') + '"><div class="grab"></div>' +
+    '<div class="mrow"><span class="th cv ' + it.g + '"></span><div><div class="b">' + it.title + '</div><div class="sub">' + it.col + ' · ' + it.dur + '</div></div></div><hr>' +
+    row('m-next', 'next', 'Play next', true) + row('m-add', 'add', 'Add to queue', true) + '<hr>' +
+    row('m-c', 'photo', 'Use as cover') + row('m-r', 'edit', 'Rename') + row('m-d', 'del', 'Delete') + '</div>';
+}
+function queueSheet(s, anim) {
+  const q = s.queue.map((id, i) => { const it = ITEM[id];
+    return '<div class="qrow' + (anim === 'row' && s.flash === id ? ' flash' : '') + '"><span class="n">' + (i + 1) + '</span><span class="th cv ' + it.g + '"></span>' +
+      '<div class="grow"><div class="b ell">' + it.title + '</div><div class="sub ell">' + it.col + '</div></div>' +
+      '<span class="x" data-t="x-' + id + '">' + ic('close') + '</span><span class="hd" data-t="h-' + id + '">' + ic('drag') + '</span></div>'; }).join('');
+  const dim = (id) => '<div class="qrow dim"><span style="width:20px"></span><span class="th cv ' + ITEM[id].g + '"></span><div class="grow"><div class="b ell">' + ITEM[id].title + '</div><div class="sub">Evening</div></div></div>';
+  const cur = ITEM[PLAYING];
+  return '<div class="scrim"></div><div class="sheet queue' + (anim === 'sheet' ? ' in' : '') + '"><div class="grab"></div>' +
+    '<div class="b" style="padding:0 16px;font-size:17px">Play queue</div>' +
+    '<div class="sec">Now playing</div><div class="qrow">' + WAVE + '<span class="th cv ' + cur.g + '"></span><div class="grow"><div class="b ell">' + cur.title + '</div><div class="sub">Evening</div></div></div>' +
+    '<div class="sec">Up next · added by you</div>' + q +
+    '<div class="sec">Then · the rest of "Evening"</div>' + dim('a3') + dim('a4') +
+    '<div class="savebar"><div class="pill" data-t="save">' + ic('keep') + 'Keep as mixtape</div></div></div>';
+}
+function nameDialog(s) {
+  return queueSheet(s) + '<div class="scrim" style="z-index:7"></div><div class="dialog"><div class="b" style="font-size:17px">Keep as mixtape</div>' +
+    '<div class="sub" style="margin-top:4px">' + s.queue.length + ' videos, in this order.</div><div class="field">' + MIX + '</div>' +
+    '<div class="acts"><span class="sub" style="padding:8px 12px">Cancel</span><span class="ok" data-t="create">Create</span></div></div>';
+}
+const view = document.getElementById('view');
+function render(s, anim) {
+  let html = s.view === 'home' ? home(s, anim) : collection(s, s.view, anim);
+  html += bottom(s, anim);
+  if (s.sheet === 'menu') html += menu(s, anim);
+  if (s.sheet === 'queue') html += queueSheet(s, anim);
+  if (s.sheet === 'name') html += nameDialog(s);
+  if (s.toast) html += '<div class="toast">' + s.toast + '</div>';
+  view.innerHTML = html;
+}
+
+/* ---- the finger ---- */
+const screenEl = document.getElementById('screen');
+const finger = document.getElementById('finger');
+const gesture = document.getElementById('gesture');
+function moveFinger(target) {
+  const el = view.querySelector('[data-t="' + target + '"]');
+  if (!el) return;
+  const r = el.getBoundingClientRect(), p = screenEl.getBoundingClientRect();
+  finger.style.transform = 'translate(' + (r.left - p.left + r.width / 2) + 'px,' + (r.top - p.top + r.height / 2) + 'px)';
+}
+function resetFinger() { finger.className = ''; gesture.className = 'gesture'; }
+
+/* ---- sequence ---- */
+let current = 0, playing = true, run = 0;
+const wait = (ms, id) => new Promise((ok, no) => setTimeout(() => (id === run ? ok() : no()), ms));
+function stateBefore(i) {
+  const s = initial();
+  for (let k = 0; k < i; k++) { s.toast = null; s.flash = null; if (STEPS[k].post) STEPS[k].post(s); }
+  s.toast = null; s.flash = null;
+  return s;
+}
+async function show(i) {
+  const id = ++run;
+  current = i;
+  const step = STEPS[i], s = stateBefore(i);
+  resetFinger();
+  render(s);
+  caption();
+  try {
+    if (step.finger) {
+      await wait(700, id);
+      moveFinger(step.finger);
+      finger.classList.add('show');
+      if (step.label) { gesture.textContent = step.label; gesture.classList.add('show'); }
+      await wait(850, id);
+      if (step.kind === 'long') { finger.classList.add('hold'); await wait(950, id); }
+      else if (step.kind === 'drag') { finger.classList.add('down', 'slow'); await wait(300, id); moveFinger(step.to); await wait(1000, id); }
+      else { finger.classList.add('tap'); await wait(380, id); }
+    } else {
+      await wait(300, id);
+    }
+    if (step.post) { step.post(s); render(s, step.anim); }
+    await wait(350, id);
+    resetFinger();
+    if (playing) {
+      await wait(1800 + step.text.length * 38, id);
+      if (i < STEPS.length - 1) show(i + 1);
+      else { playing = false; caption(); }
+    }
+  } catch (e) { /* another step took over */ }
+}
+
+const stepsEl = document.getElementById('steps');
+(function buildList() {
+  let html = '', part = null;
+  STEPS.forEach((st, i) => {
+    if (st.part !== part) { if (part !== null) html += '</ol>'; html += '<h3>' + st.part + '</h3><ol>'; part = st.part; }
+    html += '<li data-i="' + i + '"><span class="k">' + (i + 1) + '</span><span>' + st.title + '</span></li>';
+  });
+  stepsEl.innerHTML = html + '</ol>';
+  stepsEl.addEventListener('click', (e) => { const li = e.target.closest('li'); if (li) { playing = false; show(Number(li.dataset.i)); } });
+})();
+function caption() {
+  const st = STEPS[current];
+  document.getElementById('part').textContent = st.part;
+  document.getElementById('title').textContent = st.title;
+  document.getElementById('text').textContent = st.text;
+  stepsEl.querySelectorAll('li').forEach((li) => li.classList.toggle('on', Number(li.dataset.i) === current));
+  document.getElementById('prev').disabled = current === 0;
+  document.getElementById('next').disabled = current === STEPS.length - 1;
+  document.getElementById('toggle').textContent = playing ? 'Pause' : (current === STEPS.length - 1 ? 'Replay' : 'Play');
+}
+document.getElementById('prev').onclick = () => { playing = false; if (current > 0) show(current - 1); };
+document.getElementById('next').onclick = () => { playing = false; if (current < STEPS.length - 1) show(current + 1); };
+document.getElementById('toggle').onclick = () => {
+  if (playing) { playing = false; run++; resetFinger(); caption(); return; }
+  playing = true;
+  show(current === STEPS.length - 1 ? 0 : current);
+};
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight') document.getElementById('next').click();
+  if (e.key === 'ArrowLeft') document.getElementById('prev').click();
+});
+show(0);
+</script>
+</body>
+</html>

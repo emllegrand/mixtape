@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 6 directions for the playlist screen</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { max-width: 1320px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header.page p { margin: 0 0 10px; color: var(--muted); max-width: 76ch; }
+  .palette { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--muted); }
+  .palette span { display: inline-flex; align-items: center; gap: 6px; }
+  .palette i { width: 18px; height: 18px; border-radius: 6px; border: 1px solid var(--line); display: inline-block; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 72px; display: grid; gap: 44px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; opacity: .85; border-top: 1px solid var(--line); padding-top: 6px; }
+
+  /* The phone. Brand colours: brown background, card, cream, amber. */
+  .phone { width: 300px; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; --line2: #3a2a22; --amber: #ffb020; }
+  .pad { padding: 0 14px; }
+  .top { padding-top: 34px; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .two { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  svg.ic { width: 20px; height: 20px; fill: currentColor; flex: none; display: block; }
+  .btn { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .btn.glass { background: rgba(23,17,15,.45); }
+  .btn.card { background: var(--card); }
+  .play { border-radius: 50%; background: var(--amber); color: #17110f; display: grid; place-items: center; flex: none; }
+  .pill { height: 44px; border-radius: 22px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; }
+  .pill.amber { background: var(--amber); color: #17110f; }
+  .pill.card { background: var(--card); }
+  .fab { position: absolute; right: 14px; bottom: 18px; height: 50px; padding: 0 18px 0 14px; border-radius: 16px; background: var(--amber); color: #17110f; display: flex; align-items: center; gap: 6px; font-weight: 700; box-shadow: 0 8px 20px rgba(0,0,0,.4); z-index: 5; }
+  .cv { display: block; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.26), transparent 45%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); } .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); } .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .g9 { background: linear-gradient(135deg, #d98a5f, #6b3a2a); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.8), transparent 60%); z-index: 1; }
+  .over { position: absolute; left: 10px; right: 10px; bottom: 9px; z-index: 2; color: #fff; }
+  .dur { position: absolute; right: 5px; bottom: 5px; z-index: 3; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 7px; background: rgba(23,17,15,.7); color: #f6ece4; }
+  .tag { position: absolute; right: 5px; top: 5px; z-index: 3; width: 18px; height: 18px; border-radius: 50%; background: rgba(23,17,15,.7); display: grid; place-items: center; }
+  .tag svg { width: 11px; height: 11px; }
+  .kicker { font-size: 10px; letter-spacing: .1em; font-weight: 650; }
+  .wave { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+  .wave i { width: 2.5px; border-radius: 2px; background: var(--amber); }
+  .bar { height: 4px; border-radius: 2px; background: rgba(246,236,228,.25); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--amber); border-radius: 2px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Mixtape — 6 directions for the playlist screen</h1>
+  <p>Today, an open playlist is a tight grid on a grey background, with a standard title bar: it looks like neither the home screen nor the player. Here are six different directions, all in the brand colours. The thumbnails are flat colours standing in for your real thumbnails. You can also mix them: the header of one, the list of another.</p>
+  <div class="palette">
+    <span><i style="background:#17110f"></i> brown background</span>
+    <span><i style="background:#241a17"></i> card</span>
+    <span><i style="background:#f6ece4"></i> cream</span>
+    <span><i style="background:#b9a79b"></i> secondary text</span>
+    <span><i style="background:#ffb020"></i> amber: playback and progress only</span>
+  </div>
+</header>
+<main id="grid"></main>
+<script>
+const paths = {
+  play: 'M8 5v14l11-7z',
+  back: 'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',
+  more: 'M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z',
+  shuffle: 'M10.59 9.17 5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z',
+  note: 'M12 3v10.55A4 4 0 1 0 14 17V7h4V3h-6z',
+  grid: 'M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z',
+  list: 'M4 5h16v2H4zm0 6h16v2H4zm0 6h16v2H4z',
+};
+const ic = (name, size = 20) => `<svg class="ic" viewBox="0 0 24 24" style="width:${size}px;height:${size}px"><path d="${paths[name]}"/></svg>`;
+const wave = (h = 15) => `<span class="wave">${[1, .8, .6, .4, .2].map((k) => `<i style="height:${Math.max(3, Math.round(h * k))}px"></i>`).join('')}</span>`;
+const play = (size = 44) => `<div class="play" style="width:${size}px;height:${size}px">${ic('play', Math.round(size * .5))}</div>`;
+const noteTag = `<span class="tag">${ic('note')}</span>`;
+
+// The videos of the "Zik" playlist. The third one is where playback had stopped.
+const items = [
+  { g: 'g5', t: 'Ren — Just myself and the guitar', d: '3:12' },
+  { g: 'g2', t: 'The Big Push — what a busking set', d: '1:48' },
+  { g: 'g7', t: 'Sinistrum — This Is the Sound', d: '0:54', here: true },
+  { g: 'g4', t: 'Station piano, a stranger sings', d: '2:31', audio: true },
+  { g: 'g8', t: 'Acoustic session by the fire', d: '4:05' },
+  { g: 'g3', t: 'Street drumming, impossible tempo', d: '1:02' },
+  { g: 'g6', t: 'Improvised choir in the metro', d: '2:17', audio: true },
+  { g: 'g9', t: 'Guitar and vocals cover on a roof', d: '3:40' },
+  { g: 'g1', t: 'Cello and beatbox duo', d: '1:26' },
+];
+const bar = (top = true, glass = false) => `<div class="row pad ${top ? 'top' : ''}" style="height:${top ? 78 : 44}px;position:relative;z-index:3"><div class="btn ${glass ? 'glass' : ''}">${ic('back')}</div><div class="grow"></div><div class="btn ${glass ? 'glass' : ''}">${ic('shuffle')}</div><div class="btn ${glass ? 'glass' : ''}">${ic('more')}</div></div>`;
+const tile = (it, { h, r = 10, title = false } = {}) =>
+  `<div class="cv ${it.g}" style="height:${h}px;border-radius:${r}px;${it.here ? 'box-shadow:0 0 0 2px #17110f, 0 0 0 4px #ffb020;' : ''}">${it.audio ? noteTag : ''}${title ? `<div class="shade"></div><div class="over"><div class="b two" style="font-size:12px">${it.t}</div><div style="opacity:.8;font-size:11px;margin-top:2px">${it.d}</div></div>` : `<span class="dur">${it.d}</span>`}</div>`;
+
+const ideas = [
+  { name: 'Cover',
+    why: 'The playlist\'s cover spreads its colour across the top of the screen, like an album sleeve. Below, the name in large type, then "Play" in amber and "Shuffle" next to it. The grid stays square, but airier and rounded.',
+    cost: 'Medium: a header that collapses on scroll. The glow colour comes from the cover.',
+    html: `<div style="position:absolute;inset:0 0 auto 0;height:330px;background:radial-gradient(120% 90% at 50% 0%, #c2562b 0%, #6b2f1c 38%, #17110f 100%)"></div>
+      ${bar(true, true)}
+      <div style="position:relative;z-index:2;text-align:center;margin-top:-6px">
+        <i class="cv g1" style="width:128px;height:128px;border-radius:22px;margin:0 auto;box-shadow:0 14px 30px rgba(0,0,0,.45)"></i>
+        <div style="font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:12px">Zik</div>
+        <div class="sub" style="color:#e6d3c5">9 videos · 21 min</div>
+      </div>
+      <div class="row pad" style="position:relative;z-index:2;margin-top:14px;gap:8px">
+        <div class="pill amber grow">${ic('play')} Play</div>
+        <div class="pill card grow">${ic('shuffle', 18)} Shuffle</div>
+      </div>
+      <div class="pad" style="position:relative;z-index:2;margin-top:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:6px">${items.map((it) => tile(it, { h: 86, r: 12 })).join('')}</div>` },
+
+  { name: 'Cassette',
+    why: 'The header is a cassette label, handwritten: the playlist\'s name, the side, the duration. Below, the videos are a list of numbered tracks, with a readable title and duration. The track you were on carries the logo\'s wave.',
+    cost: 'Medium: the label is a drawing to make. The list replaces the grid (or becomes a third view).',
+    html: `${bar()}
+      <div class="pad"><div style="background:#f1e4cf;color:#17110f;border-radius:14px;padding:0 0 12px;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.4)">
+        <div style="height:8px;background:#ffb020"></div>
+        <div class="row" style="padding:8px 14px 0"><span class="kicker" style="border:1.5px solid #17110f;border-radius:5px;padding:1px 6px">SIDE A</span><div class="grow"></div><span style="font-size:11px;opacity:.7">9 videos · 21 min</span></div>
+        <div style="font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-size:26px;font-weight:700;padding:2px 14px 6px;border-bottom:1.5px solid rgba(23,17,15,.25);margin:0 14px;padding-left:0">Zik</div>
+        <div style="margin:10px 34px 0;height:46px;border-radius:23px;background:#17110f;display:flex;align-items:center;justify-content:space-between;padding:0 8px">
+          <i style="width:30px;height:30px;border-radius:50%;border:5px solid #f1e4cf;display:block"></i>
+          <span style="flex:1;height:14px;margin:0 8px;border-radius:3px;background:linear-gradient(90deg,#5a2a1a 35%,#241a17 35%)"></span>
+          <i style="width:30px;height:30px;border-radius:50%;border:5px solid #f1e4cf;display:block"></i>
+        </div>
+      </div></div>
+      <div class="pad" style="margin-top:12px">${items.slice(0, 7).map((it, i) => `<div class="row" style="height:52px;border-bottom:1px solid #241a17">
+        <div style="width:20px;text-align:right;font-variant-numeric:tabular-nums;${it.here ? '' : 'color:var(--sub)'}">${it.here ? wave(13) : String(i + 1).padStart(2, '0')}</div>
+        <i class="cv ${it.g}" style="width:40px;height:40px;border-radius:9px"></i>
+        <div class="grow"><div class="b ell" style="${it.here ? 'color:#ffb020' : ''}">${it.t}</div><div class="sub" style="font-size:11px">${it.audio ? 'Audio only · ' : ''}${it.d}</div></div>
+      </div>`).join('')}</div>
+      <div class="fab">${ic('play', 22)} Play</div>` },
+
+  { name: 'Warm grid',
+    why: 'The closest to what exists: same three-column grid, same two views. But on the home screen\'s brown background, with the name in large type like "Your mixtapes", rounded thumbnails, the duration on each and an amber frame around the video you were on.',
+    cost: 'Small: colours, rounded corners and a title. Nothing moves.',
+    html: `${bar()}
+      <div class="pad">
+        <div style="font-size:26px;font-weight:700;letter-spacing:-.03em">Zik</div>
+        <div class="sub">9 videos · 21 min · you were on the 3<sup>rd</sup></div>
+        <div class="row" style="margin-top:12px;background:var(--card);border-radius:20px;padding:3px;gap:0">
+          <div class="grow row" style="height:34px;border-radius:17px;background:#f6ece4;color:#17110f;justify-content:center;gap:6px;font-weight:650">${ic('grid', 16)} Square</div>
+          <div class="grow row sub" style="height:34px;justify-content:center;gap:6px;font-weight:650">${ic('list', 16)} With titles</div>
+        </div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:5px">${items.concat(items.slice(0, 3).map((it) => ({ ...it, here: false }))).map((it) => tile(it, { h: 87, r: 10 })).join('')}</div>
+      </div>
+      <div class="fab">${ic('play', 22)} Play</div>` },
+
+  { name: 'Resume on top',
+    why: 'The top of the screen is the video where you had stopped, large, with its progress and the play button: you resume in a single gesture, as on the home screen. Below, the whole playlist as tall posters in two columns, title laid over the image.',
+    cost: 'Small to medium: resuming already exists on the home screen. Two columns show fewer videos per screen.',
+    html: `${bar()}
+      <div class="pad">
+        <div class="row" style="margin-bottom:10px"><div class="grow"><div style="font-size:24px;font-weight:700;letter-spacing:-.03em">Zik</div></div><div class="sub">9 videos · 21 min</div></div>
+        <div class="cv g7" style="height:168px;border-radius:22px"><div class="shade"></div>
+          <div class="over" style="left:14px;right:12px;bottom:12px">
+            <div class="row" style="align-items:flex-end"><div class="grow"><div class="kicker" style="color:#ffb020">RESUME · 3 OF 9</div><div class="b ell" style="font-size:16px;margin-top:2px">Sinistrum — This Is the Sound</div><div style="opacity:.85;font-size:12px">0:31 left</div></div>${play(44)}</div>
+            <div class="bar" style="margin-top:10px"><i style="width:43%"></i></div>
+          </div>
+        </div>
+        <div class="b" style="font-size:15px;margin:16px 0 9px">The whole playlist</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${items.slice(0, 4).map((it) => tile({ ...it, here: false }, { h: 196, r: 16, title: true })).join('')}</div>
+      </div>` },
+
+  { name: 'Turntable',
+    why: 'The cover is round and spins like a record, circled by an amber ring that shows where you are in the playlist: the same drawing as the player\'s audio-only scene. The play button is in the centre, the videos in a list with round thumbnails.',
+    cost: 'Medium: the ring already exists in the player. Round thumbnails crop the videos more.',
+    html: `<div style="position:absolute;inset:0 0 auto 0;height:300px;background:linear-gradient(#3a1f14,#17110f)"></div>
+      ${bar()}
+      <div style="position:relative;z-index:2;text-align:center;margin-top:-10px">
+        <div style="width:150px;height:150px;border-radius:50%;margin:0 auto;padding:6px;background:conic-gradient(#ffb020 0 31%, #3a2a22 31% 100%)">
+          <div style="width:100%;height:100%;border-radius:50%;background:#17110f;padding:5px"><i class="cv g1" style="width:100%;height:100%;border-radius:50%"><span style="position:absolute;inset:0;margin:auto;width:26px;height:26px;border-radius:50%;background:#17110f;z-index:2;box-shadow:0 0 0 3px rgba(23,17,15,.35)"></span></i></div>
+        </div>
+        <div class="row" style="justify-content:center;gap:8px;margin-top:12px">${wave(16)}<span style="font-size:24px;font-weight:700;letter-spacing:-.03em">Zik</span></div>
+        <div class="sub">video 3 of 9 · 14 min left</div>
+        <div class="row" style="justify-content:center;gap:22px;margin-top:12px"><div class="btn card" style="width:42px;height:42px">${ic('shuffle')}</div>${play(56)}<div class="btn card" style="width:42px;height:42px">${ic('grid')}</div></div>
+      </div>
+      <div class="pad" style="position:relative;z-index:2;margin-top:14px">${items.slice(0, 5).map((it) => `<div class="row" style="height:54px">
+        <i class="cv ${it.g}" style="width:42px;height:42px;border-radius:50%;${it.here ? 'box-shadow:0 0 0 2px #17110f, 0 0 0 4px #ffb020;' : ''}"></i>
+        <div class="grow"><div class="b ell" style="${it.here ? 'color:#ffb020' : ''}">${it.t}</div><div class="sub" style="font-size:11px">${it.audio ? 'Audio only · ' : ''}${it.d}</div></div>
+        ${it.here ? wave(13) : ''}
+      </div>`).join('')}</div>` },
+
+  { name: 'Posters to flip through',
+    why: 'No more grid: you flip through the videos one by one, as large posters, with a swipe of the thumb, like digging through a crate of cassettes. The colour of the middle poster warms the background. "Play" stays at the bottom, always under the thumb.',
+    cost: 'The biggest change. You see one video at a time: pleasant at 10 videos, slow at 60. Best kept as a view in addition to the grid.',
+    html: `<div style="position:absolute;inset:0;background:radial-gradient(90% 55% at 50% 42%, rgba(143,91,208,.5), rgba(58,74,140,.18) 55%, transparent 80%)"></div>
+      ${bar()}
+      <div class="pad" style="position:relative;z-index:2;text-align:center;margin-top:-4px">
+        <div style="font-size:24px;font-weight:700;letter-spacing:-.03em">Zik</div>
+        <div class="sub">9 videos · 21 min</div>
+      </div>
+      <div style="position:relative;z-index:2;height:330px;margin-top:16px">
+        <i class="cv g2" style="position:absolute;left:-118px;top:24px;width:170px;height:282px;border-radius:22px;opacity:.6"></i>
+        <i class="cv g4" style="position:absolute;right:-118px;top:24px;width:170px;height:282px;border-radius:22px;opacity:.6"></i>
+        <div class="cv g7" style="position:absolute;left:50%;margin-left:-93px;top:0;width:186px;height:330px;border-radius:26px;box-shadow:0 18px 40px rgba(0,0,0,.5)"><div class="shade"></div>
+          <div class="over" style="left:14px;right:14px;bottom:14px"><div class="kicker" style="color:#ffb020">YOU WERE HERE</div><div class="b two" style="font-size:15px;margin-top:3px">Sinistrum — This Is the Sound</div><div class="bar" style="margin-top:9px"><i style="width:43%"></i></div></div>
+        </div>
+      </div>
+      <div class="row" style="position:relative;z-index:2;justify-content:center;gap:5px;margin-top:14px">${items.map((it) => `<i style="width:${it.here ? 16 : 5}px;height:5px;border-radius:3px;background:${it.here ? '#f6ece4' : '#5a4a41'};display:block"></i>`).join('')}</div>
+      <div class="row pad" style="position:absolute;left:0;right:0;bottom:20px;z-index:2;gap:8px">
+        <div class="pill amber grow">${ic('play')} Play</div>
+        <div class="btn card" style="width:44px;height:44px">${ic('shuffle')}</div>
+        <div class="btn card" style="width:44px;height:44px">${ic('grid')}</div>
+      </div>` },
+];
+
+const grid = document.getElementById('grid');
+ideas.forEach((idea, i) => {
+  const figure = document.createElement('figure');
+  figure.innerHTML = `<div class="phone"><div class="screen">${idea.html}</div></div>
+    <figcaption><div class="n">${String(i + 1).padStart(2, '0')}</div><h2>${idea.name}</h2><p>${idea.why}</p><div class="need">Cost: ${idea.cost}</div></figcaption>`;
+  grid.appendChild(figure);
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# Local development. The server is unused by the app (see CLAUDE.md).
+services:
+  server:
+    build: ./server
+    image: mixtape-server
+    env_file: .env
+    environment:
+      MIXTAPE_DATA_DIR: /data
+    volumes:
+      - ./data:/data
+    ports:
+      - "${MIXTAPE_PORT:-8000}:8000"
+    restart: unless-stopped

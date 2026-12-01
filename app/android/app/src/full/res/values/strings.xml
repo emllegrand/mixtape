@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Texts specific to the `full` flavor (connected accounts). -->
+<resources>
+    <string name="error_session">Session expired: sign in again in Settings → Connected accounts</string>
+</resources>

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape what's new</title>
+<style>
+  /* A mockup page like the project's others: phones side by side, each with its caption. */
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #5f636c; --line: #dedbd3; --panel: #ffffff; --amber: #b87400; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; --panel: #15171c; --amber: #ffb020; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; --panel: #15171c; --amber: #ffb020; color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .wrap { max-width: 1320px; margin: 0 auto; padding-block: 36px 72px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: -0.02em; text-wrap: balance; }
+  .lead { margin: 0 0 10px; color: var(--muted); max-width: 68ch; }
+  .legend { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .legend i { width: 22px; height: 14px; border-radius: 4px; outline: 2px dashed #ffb020; outline-offset: 2px; display: inline-block; }
+  .phones { margin-top: 32px; display: grid; gap: 40px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; max-width: 100%; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  .decide { margin-top: 48px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 20px 22px; max-width: 760px; }
+  .decide h2 { margin: 0 0 10px; font-size: 18px; }
+  .decide ol { margin: 0; padding-left: 20px; display: grid; gap: 10px; }
+  .decide li { color: var(--muted); }
+  .decide b { color: var(--ink); font-weight: 650; }
+
+  /* The app screen: always dark, in Mixtape's colours. */
+  .phone { width: 300px; max-width: 100%; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; padding: 34px 14px 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .t1 { font-size: 23px; font-weight: 700; letter-spacing: -0.03em; }
+  .t2 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; margin: 16px 0 9px; }
+  .ell { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gear { width: 30px; height: 30px; display: grid; place-items: center; font-size: 15px; flex: none; opacity: .8; }
+  .logo { width: 34px; height: 34px; border-radius: 9px; background: #15171c; display: flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
+  .logo i { width: 2.5px; border-radius: 2px; background: #ffb020; }
+  .play { width: 42px; height: 42px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 15px; flex: none; }
+  .cv { display: block; border-radius: 14px; position: relative; overflow: hidden; flex: none; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 45%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); } .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); } .g8 { background: linear-gradient(135deg, #b5651d, #5a2a1a); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), transparent 62%); z-index: 1; }
+  .over { position: absolute; left: 14px; right: 12px; bottom: 12px; z-index: 2; color: #fff; }
+  .kicker { font-size: 10px; letter-spacing: .1em; opacity: .85; }
+  .new { outline: 2px dashed #ffb020; outline-offset: 3px; border-radius: 12px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: #ffb020; box-shadow: 0 0 0 2px #17110f; flex: none; }
+  .count { position: absolute; z-index: 3; right: 6px; top: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #ffb020; color: #17110f; font-size: 11px; font-weight: 700; display: grid; place-items: center; }
+  .pill { height: 40px; border-radius: 20px; display: grid; place-items: center; font-weight: 650; }
+  .stack { display: flex; flex: none; }
+  .stack .cv { width: 34px; height: 34px; border-radius: 9px; margin-left: -12px; box-shadow: 0 0 0 2px #2a1d14; }
+  .stack .cv:first-child { margin-left: 0; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <h1>What's new: what you have not listened to yet</h1>
+  <p class="lead">Today Mixtape stores what you share. With this idea, it also knows what you have never listened to, and offers it to you in a single gesture, across all playlists. Five screens to judge: two ways of showing it on the home screen, then what it changes in a playlist, in the list and once everything has been listened to.</p>
+  <span class="legend"><i></i> the dashed amber outline surrounds what is new (it will not appear in the app)</span>
+
+  <div class="phones" id="phones"></div>
+
+  <div class="decide">
+    <h2>What needs deciding</h2>
+    <ol>
+      <li><b>On the home screen: the card (screen 1) or the line (screen 2)?</b> The card puts what's new above resuming; the line keeps today's home screen and adds a single element.</li>
+      <li><b>When is a video "listened to"?</b> My suggestion: when it has played to the end, or nearly (the last few seconds don't count). Skipping it with "next" doesn't mark it.</li>
+      <li><b>And the hidden side?</b> It would have its own new items, visible only once it is open. Nothing from it would go into the main side's mix.</li>
+    </ol>
+  </div>
+</div>
+
+<script>
+const logo = '<div class="logo"><i style="height:15px"></i><i style="height:12px"></i><i style="height:9px"></i><i style="height:6px"></i><i style="height:3px"></i></div>';
+const head = '<div class="row" style="margin-bottom:12px">' + logo + '<div class="grow"><div class="t1">Your mixtapes</div></div><div class="gear">⚙</div></div>';
+const hero = (h) => '<div class="cv g1" style="height:' + h + 'px;border-radius:22px"><div class="shade"></div><div class="over"><div class="row" style="align-items:flex-end"><div class="grow"><div class="kicker">RESUME</div><div style="font-size:23px;font-weight:700;letter-spacing:-.02em">Zik</div><div style="opacity:.85">video 3 of 6 · 11 min left</div></div><div class="play">▶</div></div></div></div>';
+const card = (g, name, n, badge) => '<div style="width:100px;flex:none;position:relative"><i class="cv ' + g + '" style="height:100px"></i>' + (badge || '') + '<div class="b ell" style="margin-top:6px">' + name + '</div><div class="sub">' + n + '</div></div>';
+const others = (badges) => '<div class="t2">Other playlists</div><div class="row" style="gap:10px;align-items:flex-start">'
+  + card('g4', 'Feel good', '8 videos', badges ? '<span class="count new">3</span>' : '')
+  + card('g3', 'Dance', '12 videos', badges ? '<span class="count new">7</span>' : '')
+  + card('g6', 'Laughs', '8 videos', badges ? '<span class="count new">2</span>' : '') + '</div>';
+const recent = '<div class="t2">Recently added</div><div class="row" style="gap:8px">' + ['g5', 'g2', 'g7', 'g8'].map((g) => '<i class="cv ' + g + '" style="width:62px;height:62px"></i>').join('') + '</div>';
+const stack = '<div class="stack"><i class="cv g4"></i><i class="cv g3"></i><i class="cv g6"></i></div>';
+
+const mixCard = '<div class="new" style="background:linear-gradient(135deg,#3a2812,#241a17);border-radius:22px;padding:14px;margin-bottom:12px">'
+  + '<div class="row"><div class="grow"><div class="kicker" style="color:#ffb020">TO LISTEN TO</div><div style="font-size:23px;font-weight:700;letter-spacing:-.02em">12 new videos</div><div class="sub">31 min · from 3 playlists</div></div><div class="play">▶</div></div>'
+  + '<div class="row" style="margin-top:12px;gap:8px">' + stack + '<div class="sub ell grow">Feel good, Dance, Laughs</div></div></div>';
+
+const mixLine = '<div class="row new" style="background:var(--card);border-radius:20px;padding:6px 6px 6px 14px;margin-top:10px;gap:10px">'
+  + '<span class="dot"></span><div class="grow ell"><span class="b">12 not listened to yet</span> <span class="sub">· 31 min</span></div>'
+  + '<div class="play" style="width:32px;height:32px;font-size:12px">▶</div></div>';
+
+const cell = (g, time, isNew) => '<div style="position:relative"><i class="cv ' + g + '" style="height:84px;border-radius:12px"></i>'
+  + (isNew ? '<span class="dot" style="position:absolute;left:6px;top:6px;z-index:3"></span>' : '')
+  + '<span style="position:absolute;right:5px;bottom:5px;z-index:3;font-size:10px;font-weight:700;padding:2px 5px;border-radius:7px;background:rgba(0,0,0,.6);color:#fff">' + time + '</span></div>';
+
+const collection = '<div style="text-align:center;margin-top:6px"><i class="cv g4" style="width:112px;height:112px;border-radius:24px;margin:0 auto"></i>'
+  + '<div style="font-size:24px;font-weight:700;letter-spacing:-.03em;margin-top:12px">Feel good</div>'
+  + '<div class="sub">8 videos · 21 min · <span class="new" style="color:#ffb020;font-weight:650;border-radius:4px">3 new</span></div></div>'
+  + '<div class="row" style="gap:8px;margin-top:14px"><div class="grow pill" style="background:#ffb020;color:#17110f">▶ Play</div><div class="grow pill" style="background:var(--card)">⤨ Shuffle</div></div>'
+  + '<div class="pill new" style="background:var(--card);margin-top:8px;border-radius:20px"><span><span style="color:#ffb020">●</span> Play the 3 new ones</span></div>'
+  + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px">'
+  + cell('g5', '0:42', true) + cell('g2', '1:48', true) + cell('g7', '0:54', false)
+  + cell('g8', '3:12', false) + cell('g1', '2:05', true) + cell('g3', '1:10', false) + '</div>';
+
+const line = (g, title, where) => '<div class="row" style="padding:7px 0;gap:10px"><i class="cv ' + g + '" style="width:44px;height:44px;border-radius:10px"></i>'
+  + '<div class="grow"><div class="b ell">' + title + '</div><div class="sub ell">' + where + '</div></div><span class="dot"></span></div>';
+
+const list = '<div class="row" style="margin-bottom:4px"><div style="font-size:18px;width:26px">←</div><div class="grow"><div class="t1" style="font-size:21px">To listen to</div></div></div>'
+  + '<div class="sub" style="margin:0 0 12px 36px">12 videos · 31 min</div>'
+  + '<div class="row" style="gap:8px"><div class="grow pill" style="background:#ffb020;color:#17110f">▶ Play all</div><div class="grow pill" style="background:var(--card)">⤨ Shuffle</div></div>'
+  + '<div style="margin-top:12px">'
+  + line('g5', 'account — first one of the day', 'Feel good · 0:42')
+  + line('g2', 'The Big Push — live in the street', 'Feel good · 1:48')
+  + line('g3', 'four-person choreography', 'Dance · 0:31')
+  + line('g7', 'Sinistrum — This Is', 'Dance · 0:54')
+  + line('g6', 'the cat and the vacuum cleaner', 'Laughs · 0:18')
+  + line('g1', 'beach at sunrise', 'Feel good · 2:05')
+  + '</div><div class="sub" style="text-align:center;margin-top:8px;font-size:12px">A video that has been listened to leaves the list.</div>';
+
+const screens = [
+  { name: 'Home: a card on top', why: 'As long as there are videos never listened to, a "To listen to" card sits above the resume card. Its button plays them all, from one playlist to the next, oldest first. Each playlist shows how many new videos it has.',
+    html: head + mixCard + hero(138) + others(true) },
+  { name: 'Home: a simple line', why: 'The same thing, more discreetly: today\'s home screen does not move, a line under the resume card announces the new videos and starts them. Tapping the text opens the list.',
+    html: head + hero(190) + mixLine + others(true) + recent },
+  { name: 'In a playlist', why: 'An amber dot on each video not listened to yet, the count under the name, and a button to play only those. "Play" and "Shuffle" stay as they are.',
+    html: collection },
+  { name: 'The "To listen to" list', why: 'What the home screen button starts, visible before you go: each video with its original playlist. Nothing is moved or copied, it is a view. What has been listened to drops out on its own.',
+    html: list },
+  { name: 'When everything has been listened to', why: 'The card, the line and the badges disappear: the home screen goes back to exactly today\'s. They come back with the next share.',
+    html: head + hero(200) + others(false) + recent },
+];
+
+const phones = document.getElementById('phones');
+screens.forEach((screen, i) => {
+  const figure = document.createElement('figure');
+  figure.innerHTML = '<div class="phone"><div class="screen">' + screen.html + '</div></div>'
+    + '<figcaption><div class="n">Screen ' + (i + 1) + '</div><h2>' + screen.name + '</h2><p>' + screen.why + '</p></figcaption>';
+  phones.appendChild(figure);
+});
+</script>
+</body>
+</html>

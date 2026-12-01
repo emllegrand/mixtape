@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="channel_progress">Téléchargements</string>
+    <string name="channel_progress_description">Avancement des téléchargements en cours.</string>
+    <string name="channel_failures">Échecs de téléchargement</string>
+    <string name="channel_failures_description">Prévient quand une vidéo partagée n\'a pas pu être récupérée.</string>
+    <string name="notification_downloading">Mixtape télécharge une vidéo</string>
+    <string name="notification_failed">Vidéo non téléchargée</string>
+    <string name="unlock_face_b">Ouvrir la face B</string>
+    <string name="error_unavailable">Vidéo supprimée ou privée</string>
+    <string name="error_login">Vidéo réservée aux comptes connectés</string>
+    <string name="error_refused">Ce site refuse les téléchargements depuis l\'app</string>
+    <string name="error_blocked">Le site a refusé le téléchargement</string>
+    <string name="error_unsupported">Ce lien ne mène pas à une vidéo téléchargeable</string>
+    <string name="error_network">Problème de réseau</string>
+    <string name="error_storage">Plus assez de place sur le téléphone</string>
+    <string name="error_unknown">Téléchargement impossible</string>
+    <string name="error_ytdlp_start">Démarrage de yt-dlp impossible : %1$s</string>
+</resources>

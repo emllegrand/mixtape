@@ -1,0 +1,29 @@
+.env
+.env.*
+!.env.example
+
+# Local server data
+/server/data/
+/data/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Flutter / Android
+/app/build/
+/app/.dart_tool/
+/app/android/.gradle/
+/app/android/local.properties
+/app/android/key.properties
+*.jks
+*.keystore
+*.apk
+
+# Misc
+CLAUDE.local.md
+.idea/
+.vscode/
+*.log

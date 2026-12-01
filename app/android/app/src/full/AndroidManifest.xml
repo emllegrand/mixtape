@@ -1,0 +1,20 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+    <!-- "Media management": once granted in Android's settings, deleting the
+         originals of an addition happens without a dialog. `full` flavor
+         only, never in `play`. -->
+    <uses-permission
+        android:name="android.permission.MANAGE_MEDIA"
+        tools:ignore="ProtectedPermissions" />
+    <application>
+        <!-- Sign-in page of a site (Settings → Connected accounts). `full` flavor
+             only: the `play` flavor does not have this screen. -->
+        <activity
+            android:name=".AccountLoginActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|screenLayout|density|uiMode"
+            android:windowSoftInputMode="adjustResize" />
+    </application>
+</manifest>

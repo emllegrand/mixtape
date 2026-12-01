@@ -1,0 +1,351 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — the hidden playlist</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; --panel: #fff; }
+  @media (prefers-color-scheme: dark) {
+    :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; --panel: #15171c; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header, section { max-width: 1320px; margin: 0 auto; padding: 0 16px; }
+  header { padding-top: 40px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header p, section > p { margin: 0 0 8px; color: var(--muted); max-width: 76ch; }
+  section > h2 { margin: 56px 0 4px; font-size: 21px; letter-spacing: -0.01em; }
+  .grid { margin-top: 24px; display: grid; gap: 40px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  figcaption h3 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; color: var(--ink); opacity: .8; border-top: 1px solid var(--line); padding-top: 6px; }
+  .reco { display: inline-block; font-size: 11px; font-weight: 650; letter-spacing: .06em; padding: 1px 8px; border-radius: 9px; background: #ffb020; color: #17110f; margin-left: 6px; vertical-align: 2px; }
+  button.try { font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+  table { border-collapse: collapse; margin: 20px 0 72px; width: 100%; max-width: 980px; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 9px 14px 9px 0; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  td:first-child { font-weight: 650; white-space: nowrap; }
+
+  /* ---- the phone ---- */
+  .phone { width: 300px; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; }
+  .screen { position: absolute; inset: 0; padding: 34px 16px 0; overflow: hidden; }
+  .dark { background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; --accent: #ffb020; }
+  .night { background: #0d0e12; color: #f1eee7; --sub: #9a9ea8; --card: #1b1d24; --accent: #ffb020; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  .t1 { font-size: 22px; font-weight: 700; letter-spacing: -0.03em; }
+  .t2 { font-size: 15px; font-weight: 650; letter-spacing: -0.01em; }
+  .ic { width: 30px; height: 30px; border-radius: 50%; background: var(--card); display: grid; place-items: center; font-size: 15px; flex: none; }
+  .play { width: 40px; height: 40px; border-radius: 50%; background: var(--accent); color: #17110f; display: grid; place-items: center; font-size: 15px; flex: none; }
+  .play.s { width: 28px; height: 28px; font-size: 11px; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; background: #15171c; display: flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
+  .logo i { width: 2.5px; border-radius: 2px; background: #ffb020; }
+  svg.i { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .cv { display: block; border-radius: 14px; position: relative; overflow: hidden; }
+  .cv::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 45%); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); }
+  .g2 { background: linear-gradient(135deg, #f6c453, #e2702f); }
+  .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); }
+  .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); }
+  .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); }
+  .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .g7 { background: linear-gradient(135deg, #3a4a8c, #8f5bd0); }
+  .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.72), transparent 60%); z-index: 1; }
+  .over { position: absolute; left: 12px; right: 12px; bottom: 10px; z-index: 2; color: #fff; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .card { background: var(--card); border-radius: 16px; padding: 8px; }
+  .card .cv { height: 74px; border-radius: 10px; }
+  .pill { font-size: 10px; font-weight: 700; letter-spacing: .12em; padding: 2px 8px; border-radius: 9px; border: 1px solid var(--accent); color: var(--accent); }
+  .dim { position: absolute; inset: 0; background: rgba(0,0,0,.6); z-index: 5; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 6; background: #241a17; color: #f6ece4; border-radius: 26px 26px 0 0; padding: 10px 18px 22px; --sub: #b9a79b; }
+  .sheet::before { content: ""; display: block; width: 34px; height: 4px; border-radius: 2px; background: #5a4a42; margin: 0 auto 14px; }
+  .item { display: flex; align-items: center; gap: 14px; padding: 11px 2px; font-size: 14px; }
+  .item svg, .item .e { font-size: 18px; width: 20px; text-align: center; }
+
+  /* 01: the blurred card */
+  .blur { filter: blur(9px) saturate(.7); transform: scale(1.25); }
+  .lockc { position: absolute; inset: 0; z-index: 2; display: grid; place-items: center; color: #fff; font-size: 24px; }
+
+  /* 02: pull to reveal */
+  .pull .home { animation: pull 3.6s ease-in-out infinite; }
+  .pull .ring { position: absolute; top: 44px; left: 0; right: 0; text-align: center; animation: fade 3.6s ease-in-out infinite; }
+  .pull circle.p { stroke-dasharray: 126; animation: fill 3.6s ease-in-out infinite; }
+  @keyframes pull { 0%, 12% { transform: none; } 55%, 78% { transform: translateY(104px); } 100% { transform: none; } }
+  @keyframes fade { 0%, 12% { opacity: 0; } 40%, 78% { opacity: 1; } 100% { opacity: 0; } }
+  @keyframes fill { 0%, 14% { stroke-dashoffset: 126; } 55%, 100% { stroke-dashoffset: 0; } }
+
+  /* 03: the hidden side, the phone flips over like a cassette */
+  .flipbox { width: 300px; height: 630px; perspective: 1500px; cursor: pointer; }
+  .flipper { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .9s cubic-bezier(.3, 1.3, .5, 1); }
+  .flipbox.on .flipper { transform: rotateY(180deg); }
+  .flipper .phone { position: absolute; inset: 0; backface-visibility: hidden; }
+  .flipper .phone + .phone { transform: rotateY(180deg); }
+  .hint { position: absolute; left: 4px; top: 22px; width: 54px; height: 54px; border-radius: 50%; border: 2px solid #ffb020; animation: press 2s ease-in-out infinite; }
+  @keyframes press { 0%, 100% { transform: scale(1); opacity: .9; } 50% { transform: scale(.78); opacity: .35; } }
+
+  /* 05: the Mixtape keypad */
+  .bars { display: flex; gap: 9px; align-items: center; justify-content: center; height: 76px; }
+  .bars i { width: 11px; border-radius: 6px; background: #3a2c27; transition: background .15s, transform .15s; }
+  .bars i.on { background: #ffb020; transform: scaleY(1.08); }
+  .bars.ok i { animation: beat .5s ease-in-out 2; }
+  @keyframes beat { 50% { transform: scaleY(.55); } }
+  .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px 18px; padding: 0 18px; }
+  .pad button { font: inherit; font-size: 22px; height: 56px; border-radius: 28px; border: 0; background: var(--card); color: inherit; cursor: pointer; display: grid; place-items: center; }
+  .pad button.x { background: none; }
+  .pad button.f { color: #ffb020; font-size: 26px; }
+
+  /* 06: settings */
+  .set { padding: 12px 0; border-bottom: 1px solid #2f2420; }
+  .radio { width: 18px; height: 18px; border-radius: 50%; border: 2px solid #6b5a51; flex: none; }
+  .radio.on { border-color: #ffb020; background: radial-gradient(#ffb020 0 45%, transparent 50%); }
+  .sw { width: 36px; height: 20px; border-radius: 10px; background: #ffb020; position: relative; flex: none; }
+  .sw::after { content: ""; position: absolute; right: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #17110f; }
+
+  /* 09: lock screen */
+  .lockscreen { background: linear-gradient(160deg, #2b3350, #10131c 70%); color: #fff; text-align: center; }
+  .notif { background: rgba(255,255,255,.13); border-radius: 22px; padding: 12px; text-align: left; margin-top: 12px; }
+  .prog { height: 3px; border-radius: 2px; background: linear-gradient(90deg, #ffb020 40%, rgba(255,255,255,.25) 40%); margin-top: 10px; }
+
+  @media (prefers-reduced-motion: reduce) { .pull .home, .pull .ring, .pull circle.p, .hint { animation: none; } .flipper { transition: none; } }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="finger" viewBox="0 0 24 24"><path d="M5.5 9.5a7 7 0 0 1 13 0"/><path d="M4.5 14c.3-1 .5-2 .5-3"/><path d="M8 20c1.2-2.4 1.5-5.2 1.5-8.5a2.5 2.5 0 0 1 5 0c0 1.2 0 2.3-.1 3.4"/><path d="M12 11.5c0 3.6-.4 6.6-1.4 9"/><path d="M19 12c0 3-.3 5.600-1 8"/><path d="M14.200 18c-.2.900-.4 1.700-.7 2.500"/></symbol>
+</svg>
+
+<header>
+  <h1>Mixtape — the hidden playlist</h1>
+  <p>Three questions, three rows: <b>how you get in</b>, <b>how you unlock</b>, and <b>what it changes elsewhere</b> (sharing, lock screen). The coloured rectangles stand in for the thumbnails. Mockups 02, 03 and 05 move or can be tapped. Give me one number per row, or a mix.</p>
+</header>
+
+<!-- =================== GETTING IN =================== -->
+<section>
+  <h2>1. How you get in</h2>
+  <p>The real choice: can you <em>see</em> that something is hidden?</p>
+  <div class="grid">
+
+  <!-- 01 -->
+  <figure>
+    <div class="phone"><div class="screen dark">
+      <div class="row" style="margin-bottom:14px"><div class="logo"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow t1">Your mixtapes</div><div class="ic">＋</div><div class="ic">⚙</div></div>
+      <div class="cv g1" style="height:180px;border-radius:22px"><div class="shade"></div><div class="over row"><div class="grow"><div style="font-size:11px;opacity:.85;letter-spacing:.08em">RESUME</div><div style="font-size:22px;font-weight:700">Zik</div><div style="opacity:.85">6 videos · 18 min</div></div><div class="play">▶</div></div></div>
+      <div class="t2" style="margin:16px 0 10px">Playlists</div>
+      <div class="cards">
+        <div class="card"><i class="cv g4"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Motivation</div><div class="sub">4 videos</div></div><div class="play s">▶</div></div></div>
+        <div class="card"><i class="cv g3"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Dance</div><div class="sub">12 videos</div></div><div class="play s">▶</div></div></div>
+        <div class="card"><i class="cv" style="height:74px"><i class="cv g5 blur" style="position:absolute;inset:0"></i><span class="lockc"><svg class="i"><use href="#lock"/></svg></span></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Private playlist</div><div class="sub">Locked</div></div></div></div>
+        <div class="card"><i class="cv g6"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Laughs</div><div class="sub">8 videos</div></div><div class="play s">▶</div></div></div>
+      </div>
+    </div></div>
+    <figcaption><div class="n">01</div><h3>The padlock</h3><p>The playlist stays in its place on the home screen, cover blurred, name and count hidden. You tap it, put your finger down, it opens. Simple and honest, but anyone who opens the app knows there is a secret.</p><div class="need">Extra: nothing but the lock. The quickest to build.</div></figcaption>
+  </figure>
+
+  <!-- 02 -->
+  <figure>
+    <div class="phone"><div class="screen dark pull">
+      <div class="ring"><svg width="52" height="52" viewBox="0 0 52 52"><circle cx="26" cy="26" r="20" fill="none" stroke="#3a2c27" stroke-width="3"/><circle class="p" cx="26" cy="26" r="20" fill="none" stroke="#ffb020" stroke-width="3" stroke-linecap="round" transform="rotate(-90 26 26)"/><g transform="translate(15 14)" fill="none" stroke="#ffb020" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="10.500" width="12" height="9" rx="2.200"/><path d="M7.500 10.500V8a3.500 3.500 0 0 1 7 0v2.500"/></g></svg><div class="sub" style="margin-top:6px;font-size:12px">Keep pulling…</div></div>
+      <div class="home">
+        <div class="row" style="margin-bottom:14px"><div class="logo"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow t1">Your mixtapes</div><div class="ic">＋</div><div class="ic">⚙</div></div>
+        <div class="cv g1" style="height:180px;border-radius:22px"><div class="shade"></div><div class="over row"><div class="grow"><div style="font-size:11px;opacity:.85;letter-spacing:.08em">RESUME</div><div style="font-size:22px;font-weight:700">Zik</div><div style="opacity:.85">6 videos · 18 min</div></div><div class="play">▶</div></div></div>
+        <div class="t2" style="margin:16px 0 10px">Playlists</div>
+        <div class="cards">
+          <div class="card"><i class="cv g4"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Motivation</div><div class="sub">4 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card"><i class="cv g3"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Dance</div><div class="sub">12 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card"><i class="cv g6"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Laughs</div><div class="sub">8 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card"><i class="cv g2"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Cooking</div><div class="sub">5 videos</div></div><div class="play s">▶</div></div></div>
+        </div>
+      </div>
+    </div></div>
+    <figcaption><div class="n">02</div><h3>Pull to reveal</h3><p>Nothing on screen. At the top of the home screen, you pull down further than usual: an amber ring fills up, you let go, the fingerprint is requested. Invisible to anyone who does not know the gesture, and pleasant under the thumb.</p><div class="need">Extra: the gesture and its ring. Needs tuning so it does not trigger by accident.</div></figcaption>
+  </figure>
+
+  <!-- 03 -->
+  <figure>
+    <div class="flipbox" id="flip" title="Tap to flip over"><div class="flipper">
+      <div class="phone"><div class="screen dark">
+        <div class="hint"></div>
+        <div class="row" style="margin-bottom:14px"><div class="logo"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow t1">Your mixtapes</div><div class="ic">＋</div><div class="ic">⚙</div></div>
+        <div class="cv g1" style="height:180px;border-radius:22px"><div class="shade"></div><div class="over row"><div class="grow"><div style="font-size:11px;opacity:.85;letter-spacing:.08em">RESUME</div><div style="font-size:22px;font-weight:700">Zik</div><div style="opacity:.85">6 videos · 18 min</div></div><div class="play">▶</div></div></div>
+        <div class="t2" style="margin:16px 0 10px">Playlists</div>
+        <div class="cards">
+          <div class="card"><i class="cv g4"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Motivation</div><div class="sub">4 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card"><i class="cv g3"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Dance</div><div class="sub">12 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card"><i class="cv g6"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Laughs</div><div class="sub">8 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card"><i class="cv g2"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Cooking</div><div class="sub">5 videos</div></div><div class="play s">▶</div></div></div>
+        </div>
+      </div></div>
+      <div class="phone"><div class="screen night">
+        <div class="row" style="margin-bottom:14px"><div class="logo" style="transform:scaleX(-1)"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow row" style="gap:8px"><span class="t1">Hidden side</span><span class="pill">PRIVATE</span></div><div class="ic">＋</div><div class="ic" style="color:#ffb020"><svg class="i"><use href="#lock"/></svg></div></div>
+        <div class="cv g5" style="height:180px;border-radius:22px"><div class="shade"></div><div class="over row"><div class="grow"><div style="font-size:11px;opacity:.85;letter-spacing:.08em">RESUME</div><div style="font-size:22px;font-weight:700">Just for me</div><div style="opacity:.85">9 videos · 22 min</div></div><div class="play">▶</div></div></div>
+        <div class="t2" style="margin:16px 0 10px">Playlists</div>
+        <div class="cards">
+          <div class="card"><i class="cv g7"></i><div class="row" style="margin-top:6px"><div class="grow"><div class="b">Surprise for Léa</div><div class="sub">3 videos</div></div><div class="play s">▶</div></div></div>
+          <div class="card" style="background:none;border:2px dashed #2a2d36;display:grid;place-items:center" ><span class="sub">＋ Playlist</span></div>
+        </div>
+        <div class="sub" style="position:absolute;left:0;right:0;bottom:18px;text-align:center;font-size:11px">Closes when you leave the app</div>
+      </div></div>
+    </div></div>
+    <button class="try" id="flipbtn">↻ Flip the cassette</button>
+    <figcaption><div class="n">03</div><h3>The hidden side <span class="reco">MY PICK</span></h3><p>A cassette has two sides. Long press on the logo (or the gesture from 02), fingerprint, and the app <em>flips over</em>: same home screen, cooler background, mirrored logo, and only your private playlists. The padlock at the top closes it. It can hold several playlists.</p><div class="need">Extra: the flip animation and a "hidden side" home screen (the same screen, filtered). Nothing visible on the main side.</div></figcaption>
+  </figure>
+
+  </div>
+</section>
+
+<!-- =================== UNLOCKING =================== -->
+<section>
+  <h2>2. How you unlock</h2>
+  <p>An Android constraint: the fingerprint always goes through the system's sheet, an app cannot draw its own. What we choose is what surrounds it, and the fallback when the finger is not recognised.</p>
+  <div class="grid">
+
+  <!-- 04 -->
+  <figure>
+    <div class="phone"><div class="screen dark">
+      <div class="row" style="margin-bottom:14px"><div class="logo"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow t1">Your mixtapes</div><div class="ic">＋</div><div class="ic">⚙</div></div>
+      <div class="cv g1" style="height:180px;border-radius:22px"></div>
+      <div class="dim"></div>
+      <div class="sheet" style="text-align:center;background:#2a2b31;padding-bottom:26px">
+        <div class="t2" style="font-size:17px">Open the hidden side</div>
+        <div class="sub" style="margin:4px 0 22px;color:#b4b7c0">Confirm it's really you</div>
+        <div style="font-size:54px;color:#a8c7fa;line-height:1"><svg class="i" style="stroke-width:1.3"><use href="#finger"/></svg></div>
+        <div class="sub" style="margin:10px 0 24px;color:#b4b7c0">Touch the fingerprint sensor</div>
+        <div style="color:#a8c7fa;font-weight:600;text-align:left">Use phone passcode</div>
+      </div>
+    </div></div>
+    <figcaption><div class="n">04</div><h3>Everything through the phone</h3><p>Android's sheet, as is: fingerprint, with the phone's PIN or pattern as the fallback. No extra code to remember, nothing to forget. But someone who knows your phone's code gets in too.</p><div class="need">Extra: nothing, it is the standard component. The safest to build.</div></figcaption>
+  </figure>
+
+  <!-- 05 -->
+  <figure>
+    <div class="phone"><div class="screen night" style="padding-top:64px;text-align:center">
+      <div class="t2" style="font-size:17px">Hidden side</div>
+      <div class="sub" id="pinmsg" style="margin-top:4px">Your code</div>
+      <div class="bars" id="bars" style="margin:22px 0 30px"><i style="height:66px"></i><i style="height:53px"></i><i style="height:40px"></i><i style="height:27px"></i><i style="height:14px"></i></div>
+      <div class="pad" id="pad">
+        <button>1</button><button>2</button><button>3</button>
+        <button>4</button><button>5</button><button>6</button>
+        <button>7</button><button>8</button><button>9</button>
+        <button class="x f" data-k="f"><svg class="i"><use href="#finger"/></svg></button><button>0</button><button class="x" data-k="d">⌫</button>
+      </div>
+    </div></div>
+    <figcaption><div class="n">05</div><h3>The Mixtape code <span class="reco">MY PICK</span></h3><p>A code of the app's own, that nobody else knows. Each digit lights up one bar of the logo; at the fifth, the wave beats and the hidden side opens. The fingerprint is offered straight away, and the key at the bottom left brings it back. Try it: type five digits.</p><div class="need">Extra: the code screen, setting it up (enter it twice), failed attempts (pause after 5 errors), encrypted storage of the code.</div></figcaption>
+  </figure>
+
+  <!-- 06 -->
+  <figure>
+    <div class="phone"><div class="screen dark">
+      <div class="row" style="margin-bottom:8px"><div class="ic" style="background:none">←</div><div class="grow t1" style="font-size:19px">Hidden side</div></div>
+      <div class="sub" style="font-size:11px;letter-spacing:.1em;margin:14px 0 2px">UNLOCK WITH</div>
+      <div class="set row"><div class="radio on"></div><div class="grow"><div class="b">Fingerprint or code</div><div class="sub">Finger first, code as the fallback</div></div></div>
+      <div class="set row"><div class="radio"></div><div class="grow"><div class="b">Code only</div><div class="sub">If other fingers are enrolled on this phone</div></div></div>
+      <div class="set row"><div class="radio"></div><div class="grow"><div class="b">Fingerprint only</div><div class="sub">Fallback: the phone's passcode</div></div></div>
+      <div class="sub" style="font-size:11px;letter-spacing:.1em;margin:20px 0 2px">CLOSE</div>
+      <div class="set row"><div class="grow"><div class="b">As soon as I leave the app</div><div class="sub">Current playback goes on, screen off included</div></div><div class="sw"></div></div>
+      <div class="set row"><div class="grow"><div class="b">Titles hidden outside the app</div><div class="sub">Notifications and lock screen</div></div><div class="sw"></div></div>
+      <div class="set row" style="border:0"><div class="grow"><div class="b">Change the code</div></div><div class="sub">›</div></div>
+    </div></div>
+    <figcaption><div class="n">06</div><h3>The setting</h3><p>Your "one, the other or both": three modes to choose from in Settings. "Fingerprint only" necessarily keeps a fallback (a wet finger must not lock you out): that would be the phone's passcode.</p><div class="need">Extra: this page. Only worth offering if you really want all three; otherwise I fix it to "fingerprint or code".</div></figcaption>
+  </figure>
+
+  </div>
+</section>
+
+<!-- =================== ELSEWHERE =================== -->
+<section>
+  <h2>3. What it changes elsewhere</h2>
+  <p>Hiding a playlist on the home screen is not enough: today its name and its titles leak out through three other doors.</p>
+  <div class="grid">
+
+  <!-- 07 -->
+  <figure>
+    <div class="phone"><div class="screen dark">
+      <div class="row" style="margin-bottom:14px"><div class="ic" style="background:none">←</div><div class="grow t1" style="font-size:19px">Dance</div><div class="ic">⋮</div></div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:3px"><i class="cv g3" style="aspect-ratio:1;border-radius:4px"></i><i class="cv g5" style="aspect-ratio:1;border-radius:4px"></i><i class="cv g7" style="aspect-ratio:1;border-radius:4px"></i><i class="cv g1" style="aspect-ratio:1;border-radius:4px"></i><i class="cv g2" style="aspect-ratio:1;border-radius:4px"></i><i class="cv g4" style="aspect-ratio:1;border-radius:4px"></i></div>
+      <div class="dim"></div>
+      <div class="sheet">
+        <div class="item"><span class="e">✎</span>Rename</div>
+        <div class="item"><span class="e">▦</span>Tall grid view</div>
+        <div class="item" style="color:#ffb020"><svg class="i"><use href="#lock"/></svg><div><div class="b">Move to the hidden side</div><div style="font-size:12px;color:#b9a79b">Disappears from the home screen, sharing and the gallery</div></div></div>
+        <div class="item" style="color:#ff8a80"><span class="e">🗑</span>Delete</div>
+      </div>
+    </div></div>
+    <figcaption><div class="n">07</div><h3>Hiding a playlist</h3><p>From the playlist's menu. The first time, the app has you create the code. The files move to the <code>.Mixtape</code> folders (the "Hide media" mechanism, already in place) to leave the gallery. The way back, "Move out of the hidden side", is in the same menu.</p><div class="need">Extra: per-playlist storage (today it is all or nothing).</div></figcaption>
+  </figure>
+
+  <!-- 08 -->
+  <figure>
+    <div class="phone"><div class="screen" style="background:#3b3f4a"></div>
+      <div class="dim" style="background:rgba(0,0,0,.35)"></div>
+      <div class="sheet">
+        <div class="row" style="margin-bottom:8px"><div class="logo"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow t2">Add to…</div><div class="sub">Audio only</div><div class="sw" style="background:#4a3a33"></div></div>
+        <div class="item"><i class="cv g1" style="width:34px;height:34px;border-radius:9px"></i><div class="grow b">Zik</div></div>
+        <div class="item"><i class="cv g3" style="width:34px;height:34px;border-radius:9px"></i><div class="grow b">Dance</div></div>
+        <div class="item"><i class="cv g4" style="width:34px;height:34px;border-radius:9px"></i><div class="grow b">Motivation</div></div>
+        <div class="item" style="border-top:1px solid #3a2c27;margin-top:4px;padding-top:14px"><span style="width:34px;height:34px;border-radius:9px;background:#17110f;display:grid;place-items:center;color:#ffb020;font-size:17px"><svg class="i"><use href="#lock"/></svg></span><div class="grow"><div class="b">Hidden side</div><div class="sub" style="font-size:12px">Fingerprint required</div></div><div class="sub">›</div></div>
+      </div>
+    </div>
+    <figcaption><div class="n">08</div><h3>Sharing to the hidden side</h3><p>Today, Android shows your recent playlists by name in its own share sheet. Hidden playlists drop out of it. In Mixtape's sheet, a single anonymous "Hidden side" row: the finger, then the choice of the private playlist.</p><div class="need">Extra: the row and unlocking within sharing. Variant without the row: you only share to the hidden side from inside the app (invisible, but less handy).</div></figcaption>
+  </figure>
+
+  <!-- 09 -->
+  <figure>
+    <div class="phone"><div class="screen lockscreen">
+      <div style="font-size:54px;font-weight:300;margin-top:26px;line-height:1">21:47</div>
+      <div style="opacity:.8;margin-top:4px">Sun 29 November</div>
+      <div class="notif" style="margin-top:34px">
+        <div class="row"><div class="logo" style="width:44px;height:44px;border-radius:12px"><i style="height:22px;width:3.500px"></i><i style="height:18px;width:3.500px"></i><i style="height:14px;width:3.500px"></i><i style="height:10px;width:3.500px"></i><i style="height:6px;width:3.500px"></i></div><div class="grow"><div class="b" style="font-size:14px">Mixtape</div><div style="opacity:.75">Now playing</div></div></div>
+        <div class="prog"></div>
+        <div class="row" style="justify-content:center;gap:34px;margin-top:10px;font-size:17px"><span>⏮</span><span>⏸</span><span>⏭</span></div>
+      </div>
+      <div class="notif"><div class="row"><div class="logo"><i style="height:16px"></i><i style="height:13px"></i><i style="height:10px"></i><i style="height:7px"></i><i style="height:4px"></i></div><div class="grow"><div class="b">Mixtape</div><div style="opacity:.75">1 video added</div></div></div></div>
+    </div></div>
+    <figcaption><div class="n">09</div><h3>Silent lock screen</h3><p>When what is playing comes from the hidden side: no title, no thumbnail, the logo instead. The buttons stay, and so does screen-off playback. The same discretion for download and failure notifications (the failure is still reported, without the title).</p><div class="need">Extra: a neutral version of each notification. Adjustable (see 06) if you prefer to see the titles.</div></figcaption>
+  </figure>
+
+  </div>
+</section>
+
+<section>
+  <h2>What "hidden" means, and what it does not</h2>
+  <table>
+    <tr><th></th><th>With the hidden side</th></tr>
+    <tr><td>Home screen</td><td>Neither the playlist, nor its videos in "recent", nor in "resume".</td></tr>
+    <tr><td>Gallery, other apps</td><td>Files in <code>Movies/.Mixtape</code> and <code>Music/.Mixtape</code>: invisible to the gallery.</td></tr>
+    <tr><td>Recent apps</td><td>While the hidden side is open, the app's preview is black and screenshots are blocked.</td></tr>
+    <tr><td>File manager</td><td><b>Not protected.</b> Someone who shows hidden files, or plugs the phone into a PC, sees the videos. Encrypting them is possible but it is a separate project (playback and download to rework).</td></tr>
+    <tr><td>Forgotten code</td><td>No account, so no "forgot your code?". Suggestion: the phone's passcode lets you set a new one.</td></tr>
+  </table>
+</section>
+
+<script>
+  var flip = document.getElementById('flip');
+  function turn() { flip.classList.toggle('on'); }
+  flip.addEventListener('click', turn);
+  document.getElementById('flipbtn').addEventListener('click', turn);
+
+  var bars = document.getElementById('bars'), msg = document.getElementById('pinmsg'), count = 0, busy = false;
+  function draw() { for (var k = 0; k < 5; k++) bars.children[k].classList.toggle('on', k < count); }
+  function open(text) {
+    busy = true; count = 5; draw(); bars.classList.add('ok'); msg.textContent = text;
+    setTimeout(function () { count = 0; busy = false; bars.classList.remove('ok'); msg.textContent = 'Your code'; draw(); }, 1500);
+  }
+  document.getElementById('pad').addEventListener('click', function (event) {
+    var key = event.target.closest('button');
+    if (!key || busy) return;
+    if (key.dataset.k === 'f') return open('Fingerprint recognised');
+    if (key.dataset.k === 'd') { count = Math.max(0, count - 1); return draw(); }
+    count++; draw();
+    if (count === 5) open('Hidden side open');
+  });
+</script>
+</body>
+</html>

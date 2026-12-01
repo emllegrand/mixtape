@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 6 launch animations</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { max-width: 1320px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header.page p { margin: 0 0 10px; color: var(--muted); max-width: 78ch; }
+  .tools { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; color: var(--muted); }
+  .tools button { font: inherit; font-weight: 650; height: 38px; padding: 0 16px; border-radius: 19px; border: 0; background: #ffb020; color: #17110f; cursor: pointer; }
+  .tools label { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 72px; display: grid; gap: 44px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; opacity: .85; border-top: 1px solid var(--line); padding-top: 6px; }
+
+  .phone { width: 300px; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.3; cursor: pointer; }
+  .stage { position: absolute; inset: 0; overflow: hidden; background: #17110f; color: #f6ece4; }
+  .logo { position: absolute; inset: 0; transform-origin: 144px 290px; }
+  .bar { position: absolute; background: #ffb020; border-radius: 6px; display: block; }
+  .word { position: absolute; left: 0; right: 0; top: 352px; text-align: center; font-size: 25px; font-weight: 700; letter-spacing: -.03em; opacity: 0; }
+  .glow { position: absolute; left: -6px; top: 140px; width: 300px; height: 300px; border-radius: 50%; background: radial-gradient(circle, rgba(255,176,32,.2), transparent 65%); opacity: 0; }
+  .ring { position: absolute; left: 69px; top: 210px; width: 160px; height: 160px; border-radius: 50%; border: 3px solid #ffb020; opacity: 0; }
+  svg.art { position: absolute; overflow: visible; }
+  svg.art * { fill: none; stroke: #ffb020; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .reel { transform-box: fill-box; transform-origin: center; }
+
+  /* The home screen, simplified, where every animation lands. */
+  .home { position: absolute; inset: 0; padding: 34px 14px 0; opacity: 0; }
+  .home .row { display: flex; align-items: center; gap: 10px; }
+  .home .tile { width: 34px; height: 34px; border-radius: 9px; background: #15171c; display: flex; align-items: center; justify-content: center; gap: 2px; flex: none; }
+  .home .tile i { width: 2.5px; border-radius: 2px; background: #ffb020; }
+  .home .t1 { font-size: 23px; font-weight: 700; letter-spacing: -.03em; }
+  .home .t2 { font-size: 15px; font-weight: 650; margin: 16px 0 9px; }
+  .home .cv { display: block; border-radius: 14px; position: relative; overflow: hidden; flex: none; }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); }
+  .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); } .g6 { background: linear-gradient(135deg, #5a8f3c, #c9b037); }
+  .home .shade { position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,.78), transparent 62%); }
+  .home .over { position: absolute; left: 14px; right: 12px; bottom: 12px; color: #fff; }
+  .home .play { width: 42px; height: 42px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; font-size: 15px; flex: none; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Mixtape — 6 launch animations</h1>
+  <p>Six ways to open the app, all built on the logo's wave, the amber and the brown background. Each one lasts under two seconds, then the wave darts off to settle in the home screen's header. Tap a phone to replay it on its own.</p>
+  <p>Worth knowing: Android shows the app icon for a fraction of a second at startup anyway; the animation takes over right after. It would only play when the app is opened, never on the share sheet or when coming back from another app.</p>
+  <div class="tools">
+    <button id="all">Replay all</button>
+    <label><input type="checkbox" id="loop" checked> replay in a loop</label>
+  </div>
+</header>
+<main id="grid"></main>
+<script>
+// Geometry of the wave in the centre of the screen (288 × 618).
+const W = 288, H = 618, CY = 290, BW = 12, P = 22, X0 = 94;
+const HS = [84, 67, 50, 34, 17];
+const SPRING = 'cubic-bezier(.34,1.56,.64,1)', OUT = 'cubic-bezier(.2,.8,.2,1)', INOUT = 'cubic-bezier(.65,0,.2,1)';
+const END = 2600; // start of the move towards the home screen
+
+const make = (tag, cls, parent) => { const e = document.createElement(tag); if (cls) e.className = cls; if (parent) parent.append(e); return e; };
+const an = (e, frames, o) => e.animate(frames, { fill: 'both', easing: OUT, ...o });
+const geo = (h) => ({ top: `${CY - h / 2}px`, height: `${h}px` });
+const svg = (inner, style) => `<svg class="art" style="${style}" ${inner}</svg>`;
+
+function addBars(stage) {
+  const logo = make('div', 'logo', stage);
+  HS.forEach((h, i) => {
+    const b = make('i', 'bar', logo);
+    Object.assign(b.style, { left: `${X0 + i * P}px`, width: `${BW}px`, ...geo(h) });
+  });
+  return logo;
+}
+// The bars grow out of a dot, one after the other.
+function rise(bars, start, step = 70) {
+  bars.forEach((b, i) => an(b, [{ ...geo(BW), opacity: 0 }, { ...geo(BW), opacity: 1, offset: .12 }, { ...geo(HS[i]), opacity: 1 }], { duration: 620, delay: start + i * step, easing: SPRING }));
+}
+
+const home = `<div class="home">
+  <div class="row" style="margin-bottom:12px"><div class="tile">${[15, 12, 9, 6, 3].map((h) => `<i style="height:${h}px"></i>`).join('')}</div><div class="t1">Your mixtapes</div></div>
+  <div class="cv g1" style="height:200px;border-radius:22px"><div class="shade"></div><div class="over"><div class="row" style="align-items:flex-end"><div style="flex:1"><div style="font-size:10px;letter-spacing:.1em;opacity:.85">RESUME</div><div style="font-size:23px;font-weight:700">Zik</div><div style="opacity:.85">video 3 of 9 · 14 min left</div></div><div class="play">▶</div></div></div></div>
+  <div class="t2">Other playlists</div>
+  <div class="row" style="align-items:flex-start">${[['g4', 'Motivation'], ['g3', 'Dance'], ['g6', 'Laughs']].map(([g, n]) => `<div style="width:80px"><i class="cv ${g}" style="height:80px"></i><div style="font-weight:650;margin-top:6px">${n}</div></div>`).join('')}</div>
+</div>`;
+
+const ideas = [
+  { name: 'The wave rises',
+    why: 'The most understated. Five amber dots appear, stretch one after the other until they form the logo\'s wave, then a beat runs through it from left to right, like a first sound. An amber glow warms the background.',
+    cost: 'Small: the animated wave already exists in the mini player.',
+    run(stage, logo, bars) {
+      const glow = make('div', 'glow'); stage.prepend(glow);
+      an(glow, [{ opacity: 0 }, { opacity: 1 }], { duration: 900, delay: 300 });
+      an(glow, [{ opacity: 1 }, { opacity: 0 }], { duration: 400, delay: END, fill: 'forwards' });
+      rise(bars, 200, 90);
+      bars.forEach((b, i) => an(b, [{ transform: 'scaleY(1)' }, { transform: 'scaleY(1.24)' }, { transform: 'scaleY(1)' }], { duration: 420, delay: 1180 + i * 75, easing: 'ease-in-out' }));
+    } },
+
+  { name: 'Equaliser',
+    why: 'The five bars dance like an equaliser in the middle of a song for a second, then drop all at once into the shape of the logo. Lively, instantly "music".',
+    cost: 'Small. It is the busiest one: to see whether it gets tiring by the tenth launch.',
+    run(stage, logo, bars) {
+      const eq = [[30, 70, 44, 84, 52, 90, 60], [60, 28, 80, 40, 72, 34, 76], [20, 84, 36, 66, 90, 48, 30], [74, 40, 62, 24, 56, 80, 44], [40, 62, 22, 76, 30, 58, 20]];
+      bars.forEach((b, i) => {
+        an(b, [{ opacity: 0 }, { opacity: 1 }], { duration: 200, delay: 150 + i * 40 });
+        const frames = [geo(BW), ...eq[i].map(geo), geo(HS[i])].map((f) => ({ ...f, easing: 'ease-in-out' }));
+        an(b, frames, { duration: 1450, delay: 150 + i * 40, easing: 'linear' });
+      });
+    } },
+
+  { name: 'Cassette',
+    why: 'A cassette is drawn in a single amber line, its reels spin, then it fades away while moving towards you and leaves the wave in its place. A nod to the app\'s name, and to the two sides of a tape.',
+    cost: 'Medium: the cassette is a vector drawing to make properly.',
+    run(stage, logo, bars) {
+      const reel = (cx) => `<g class="reel"><circle cx="${cx}" cy="59" r="13"/><circle cx="${cx}" cy="59" r="4"/><path d="M${cx} 46v6M${cx - 11.3} 65.5l5.2-3M${cx + 11.3} 65.5l-5.2-3"/></g>`;
+      stage.insertAdjacentHTML('beforeend', svg(`viewBox="0 0 200 128" width="200" height="128">
+        <rect class="draw" pathLength="1" x="2" y="2" width="196" height="124" rx="14"/>
+        <rect class="draw" pathLength="1" x="38" y="32" width="124" height="54" rx="27"/>
+        <path class="draw" pathLength="1" d="M52 126l10-24h76l10 24"/>
+        ${reel(68)}${reel(132)}`, 'left:44px;top:226px;transform-origin:center'));
+      const art = stage.lastElementChild;
+      art.querySelectorAll('.draw').forEach((e, i) => { e.style.strokeDasharray = 1; an(e, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 700, delay: 150 + i * 150, easing: INOUT }); });
+      art.querySelectorAll('.reel').forEach((e) => {
+        an(e, [{ opacity: 0 }, { opacity: 1 }], { duration: 300, delay: 500 });
+        an(e, [{ transform: 'rotate(0deg)' }, { transform: 'rotate(540deg)' }], { duration: 1300, delay: 500, easing: INOUT });
+      });
+      an(art, [{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(1.7)', opacity: 0 }], { duration: 450, delay: 1500, easing: 'cubic-bezier(.5,0,.9,.4)' });
+      bars.forEach((b) => { b.style.opacity = 0; });
+      rise(bars, 1600, 60);
+    } },
+
+  { name: 'Play',
+    why: 'An amber play button appears and pulses once. Its triangle then splits into five slices: that is the logo\'s wave, which happens to have the shape of a play triangle. The app says what it does: press, listen.',
+    cost: 'Small to medium. The one that best explains the logo.',
+    run(stage, logo, bars) {
+      const tri = 'polygon(94px 248px, 204px 290px, 204px 290px, 94px 332px)';
+      const box = 'polygon(94px 244px, 208px 244px, 208px 336px, 94px 336px)';
+      bars.forEach((b) => { b.style.width = `${P}px`; b.style.borderRadius = 0; });
+      const ring = make('div', 'ring', stage), echo = make('div', 'ring', stage);
+      an(logo, [{ opacity: 0, transform: 'scale(.6)', clipPath: tri }, { opacity: 1, transform: 'scale(1)', clipPath: tri }], { duration: 450, delay: 150, easing: SPRING });
+      an(ring, [{ opacity: 0, transform: 'scale(.6)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 450, delay: 150, easing: SPRING });
+      an(echo, [{ opacity: .7, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.55)' }], { duration: 600, delay: 600, fill: 'forwards' });
+      an(ring, [{ opacity: 1, transform: 'scale(1)' }, { opacity: 0, transform: 'scale(1.3)' }], { duration: 350, delay: 1150, fill: 'forwards' });
+      an(logo, [{ clipPath: tri }, { clipPath: box }], { duration: 300, delay: 1150, fill: 'forwards' });
+      bars.forEach((b, i) => an(b, [{ width: `${P}px`, borderRadius: '0px' }, { width: `${BW}px`, borderRadius: '6px' }], { duration: 450, delay: 1250 + i * 40 }));
+    } },
+
+  { name: 'Amber curtain',
+    why: 'The screen opens all amber, full frame. Then the colour retracts into five columns that narrow, one after the other, until they become the logo\'s bars on the brown background. The most graphic one, the one that pops.',
+    cost: 'Small. A burst of bright colour on opening: to be judged in the dark, in the evening.',
+    run(stage, logo, bars) {
+      const cw = W / 5;
+      bars.forEach((b, i) => an(b,
+        [{ left: `${i * cw}px`, width: `${cw + 1}px`, top: '0px', height: `${H}px`, borderRadius: '0px' },
+         { left: `${X0 + i * P}px`, width: `${BW}px`, ...geo(HS[i]), borderRadius: '6px' }],
+        { duration: 800, delay: 350 + i * 90, easing: 'cubic-bezier(.75,0,.15,1)' }));
+    } },
+
+  { name: 'Signal',
+    why: 'An amber line crosses the screen drawing a sound wave, as on an oscilloscope. The signal narrows towards the centre, flattens, and the logo\'s wave comes out of it. Elegant, more "studio" than the others.',
+    cost: 'Medium: the line is drawn by code, not by an image.',
+    run(stage, logo, bars) {
+      let d = '';
+      for (let x = -4; x <= W + 4; x += 3) {
+        const amp = 78 * Math.exp(-(((x - 144) / 78) ** 2));
+        d += `${x < 0 ? 'M' : 'L'}${x} ${(CY + Math.sin(x * 0.2) * amp).toFixed(1)}`;
+      }
+      stage.insertAdjacentHTML('beforeend', svg(`viewBox="0 0 ${W} ${H}" width="${W}" height="${H}"><path pathLength="1" d="${d}"/>`, `left:0;top:0;transform-origin:144px ${CY}px`));
+      const art = stage.lastElementChild, path = art.firstElementChild;
+      path.style.strokeDasharray = 1;
+      an(path, [{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 850, delay: 150, easing: INOUT });
+      an(art, [{ transform: 'scale(1,1)', opacity: 1 }, { transform: 'scale(.4,.04)', opacity: 0 }], { duration: 420, delay: 1080, easing: INOUT });
+      bars.forEach((b) => { b.style.opacity = 0; });
+      rise(bars, 1280, 60);
+    } },
+];
+
+const loop = document.getElementById('loop');
+const players = [];
+ideas.forEach((idea, i) => {
+  const figure = make('figure', '', document.getElementById('grid'));
+  figure.innerHTML = `<div class="phone" title="Replay"><div class="stage"></div></div>
+    <figcaption><div class="n">${String(i + 1).padStart(2, '0')}</div><h2>${idea.name}</h2><p>${idea.why}</p><div class="need">Cost: ${idea.cost}</div></figcaption>`;
+  const stage = figure.querySelector('.stage');
+  let timer;
+  const play = () => {
+    clearTimeout(timer);
+    stage.innerHTML = home;
+    const logo = addBars(stage);
+    const word = make('div', 'word', stage);
+    word.textContent = 'Mixtape';
+    idea.run(stage, logo, [...logo.children]);
+    // Shared ending: the name, then the wave darts into the home screen's header.
+    an(word, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: 1750 });
+    an(word, [{ opacity: 1 }, { opacity: 0 }], { duration: 250, delay: END, fill: 'forwards' });
+    an(logo, [{ transform: 'none' }, { transform: `translate(${31 - 144}px, ${51 - CY}px) scale(.18)` }], { duration: 650, delay: END, easing: INOUT, fill: 'forwards' });
+    an(logo, [{ opacity: 1 }, { opacity: 0 }], { duration: 200, delay: END + 600, fill: 'forwards' });
+    an(stage.querySelector('.home'), [{ opacity: 0 }, { opacity: 1 }], { duration: 450, delay: END + 300 });
+    timer = setTimeout(() => { if (loop.checked) play(); }, 6200);
+  };
+  figure.querySelector('.phone').addEventListener('click', play);
+  players.push(play);
+  play();
+});
+document.getElementById('all').addEventListener('click', () => players.forEach((p) => p()));
+loop.addEventListener('change', () => { if (loop.checked) players.forEach((p) => p()); });
+</script>
+</body>
+</html>

@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mixtape — 6 tutorials for the empty home screen</title>
+<style>
+  :root { --page: #f3f1ec; --ink: #15171c; --muted: #6b6f78; --line: #dedbd3; }
+  @media (prefers-color-scheme: dark) { :root { --page: #0c0d10; --ink: #f1eee7; --muted: #9a9ea8; --line: #24272e; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--page); color: var(--ink); font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  header.page { max-width: 1320px; margin: 0 auto; padding: 40px 16px 8px; }
+  h1 { margin: 0 0 6px; font-size: 28px; letter-spacing: -0.02em; }
+  header.page p { margin: 0 0 10px; color: var(--muted); max-width: 78ch; }
+  main { max-width: 1320px; margin: 0 auto; padding: 28px 16px 72px; display: grid; gap: 44px 24px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+  figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+  figcaption { width: 300px; }
+  figcaption .n { color: var(--muted); font-size: 13px; }
+  figcaption h2 { margin: 0 0 4px; font-size: 18px; letter-spacing: -0.01em; }
+  figcaption p { margin: 0 0 6px; color: var(--muted); font-size: 14px; }
+  figcaption .need { font-size: 13px; opacity: .85; border-top: 1px solid var(--line); padding-top: 6px; }
+
+  .phone { width: 300px; height: 630px; border-radius: 38px; overflow: hidden; position: relative; border: 6px solid #000; box-shadow: 0 18px 40px rgba(0,0,0,.28); font-size: 13px; line-height: 1.35; }
+  .phone.tap { cursor: pointer; }
+  .screen { position: absolute; inset: 0; overflow: hidden; background: #17110f; color: #f6ece4; --sub: #b9a79b; --card: #241a17; --line2: #3a2a22; --amber: #ffb020; user-select: none; }
+  .sub { color: var(--sub); }
+  .row { display: flex; align-items: center; gap: 10px; }
+  .grow { flex: 1; min-width: 0; }
+  .b { font-weight: 650; }
+  svg.ic { fill: currentColor; flex: none; display: block; }
+  .kicker { font-size: 10px; letter-spacing: .12em; font-weight: 700; color: var(--amber); }
+  .pill { height: 46px; border-radius: 23px; display: flex; align-items: center; justify-content: center; gap: 6px; font-weight: 700; font-size: 14px; }
+  .pill.amber { background: var(--amber); color: #17110f; }
+  .pill.card { background: var(--card); }
+  .tile { border-radius: 26%; background: #15171c; display: flex; align-items: center; justify-content: center; flex: none; }
+  .tile b { background: #ffb020; border-radius: 3px; display: block; }
+  .wave { display: inline-flex; align-items: center; gap: 2px; flex: none; }
+  .wave i { width: 2.5px; border-radius: 2px; background: var(--amber); }
+  .g1 { background: linear-gradient(135deg, #ff9a3c, #c2362b); } .g3 { background: linear-gradient(135deg, #7b4bd6, #d6457a); }
+  .g4 { background: linear-gradient(135deg, #1fa39a, #1c5f8a); } .g5 { background: linear-gradient(135deg, #e85d75, #7a2f6b); }
+  .dots { display: flex; gap: 5px; justify-content: center; }
+  .dots i { width: 6px; height: 6px; border-radius: 3px; background: #5a4a41; transition: all .3s; }
+  .dots i.on { width: 18px; background: #f6ece4; }
+  .fade { animation: fade .35s ease both; }
+  @keyframes fade { from { opacity: 0; transform: translateY(6px); } }
+
+  /* The small scenes that illustrate each gesture (160 × 250, scaled). */
+  .mini { width: 160px; height: 250px; border-radius: 20px; background: #0c0908; box-shadow: 0 0 0 2px #3a2a22, 0 14px 30px rgba(0,0,0,.45); position: relative; overflow: hidden; transform-origin: top left; font-size: 9px; line-height: 1.3; color: #fff; }
+  .mini .vid { position: absolute; inset: 0; }
+  .mini .vid::after { content: ""; position: absolute; inset: 0; background: radial-gradient(circle at 30% 25%, rgba(255,255,255,.28), transparent 45%), linear-gradient(to top, rgba(0,0,0,.5), transparent 40%); }
+  .mini .side { position: absolute; right: 8px; top: 96px; width: 30px; display: flex; flex-direction: column; gap: 12px; align-items: center; }
+  .mini .hot { width: 30px; height: 30px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; box-shadow: 0 0 0 4px rgba(255,176,32,.3); }
+  .mini .cap { position: absolute; left: 9px; bottom: 11px; right: 46px; font-size: 8px; opacity: .92; }
+  .mini .dim { position: absolute; inset: 0; background: rgba(0,0,0,.55); transition: opacity .35s; }
+  .sheet { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 14px 14px 0 0; padding: 10px 10px 0; transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .sheet::before { content: ""; position: absolute; left: 50%; top: 4px; width: 22px; height: 2.5px; margin-left: -11px; border-radius: 2px; background: rgba(255,255,255,.3); }
+  .sheet.sys { height: 92px; background: #26282d; color: #e8e8ea; }
+  .sheet.mix { height: 152px; background: #241a17; color: #f6ece4; }
+  .sheet .st { font-weight: 700; font-size: 10px; height: 14px; }
+  .apps { display: flex; justify-content: space-around; margin-top: 6px; }
+  .apps div { width: 36px; text-align: center; font-size: 7px; opacity: .8; }
+  .apps i { display: flex; width: 28px; height: 28px; border-radius: 50%; background: #4a4d55; margin: 0 auto 3px; }
+  .apps .mx { opacity: 1; font-weight: 700; }
+  .apps .mx i { background: #15171c; border-radius: 8px; box-shadow: 0 0 0 2px #ffb020; align-items: center; justify-content: center; gap: 1.5px; }
+  .apps .mx i b { width: 2px; background: #ffb020; border-radius: 1px; }
+  .mrow { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 6px; border-radius: 8px; transition: all .25s; }
+  .mrow.on { background: rgba(255,176,32,.16); box-shadow: inset 0 0 0 1.5px #ffb020; }
+  .mrow .sq { width: 14px; height: 14px; border-radius: 4px; flex: none; }
+  .mrow .sw { width: 20px; height: 11px; border-radius: 6px; background: #4a3a33; position: relative; flex: none; }
+  .mrow .sw::after { content: ""; position: absolute; left: 1.5px; top: 1.5px; width: 8px; height: 8px; border-radius: 50%; background: #b9a79b; }
+  .lock { position: absolute; inset: 0; background: #050404; text-align: center; padding-top: 34px; }
+  .lock .clock { font-size: 30px; font-weight: 300; letter-spacing: -.02em; opacity: .85; }
+  .lock .media { position: absolute; left: 10px; right: 10px; top: 112px; border-radius: 14px; background: #241a17; padding: 9px; text-align: left; }
+  .lock .ctl { display: flex; justify-content: center; align-items: center; gap: 14px; margin-top: 9px; }
+  .lock .pl { width: 24px; height: 24px; border-radius: 50%; background: #ffb020; color: #17110f; display: grid; place-items: center; }
+
+  /* Animated demo: the same scenes, driven by data-p. */
+  .demo .sheet { transform: translateY(105%); }
+  .demo .dim { opacity: 0; }
+  .demo .finger { position: absolute; width: 24px; height: 24px; margin: -12px 0 0 -12px; border-radius: 50%; background: rgba(255,255,255,.35); border: 2px solid #fff; left: 110px; top: 225px; opacity: 0; transition: left .5s cubic-bezier(.2,.8,.2,1), top .5s cubic-bezier(.2,.8,.2,1), opacity .25s; z-index: 5; }
+  .demo .toast { position: absolute; left: 14px; right: 14px; bottom: 16px; height: 30px; border-radius: 15px; background: #f6ece4; color: #17110f; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 5px; opacity: 0; transform: translateY(10px); transition: all .35s; }
+  .demo[data-p="1"] .finger { opacity: 1; left: 137px; top: 171px; }
+  .demo[data-p="2"] .finger { left: 137px; top: 171px; }
+  .demo[data-p="2"] .sys, .demo[data-p="3"] .sys, .demo[data-p="4"] .mix, .demo[data-p="5"] .mix { transform: none; }
+  .demo[data-p="2"] .dim, .demo[data-p="3"] .dim, .demo[data-p="4"] .dim, .demo[data-p="5"] .dim { opacity: 1; }
+  .demo[data-p="3"] .finger { opacity: 1; left: 100px; top: 202px; }
+  .demo[data-p="4"] .finger { left: 100px; top: 202px; }
+  .demo[data-p="5"] .finger { opacity: 1; left: 52px; top: 160px; }
+  .demo[data-p="5"] .zik { background: rgba(255,176,32,.16); box-shadow: inset 0 0 0 1.5px #ffb020; }
+  .demo[data-p="6"] .toast { opacity: 1; transform: none; }
+
+  /* Stories: progress segments. */
+  .segs { display: flex; gap: 4px; }
+  .segs i { flex: 1; height: 3px; border-radius: 2px; background: rgba(246,236,228,.25); overflow: hidden; }
+  .segs i b { display: block; height: 100%; width: 0; background: #ffb020; }
+  .segs i.done b { width: 100%; }
+  .segs i.run b { animation: seg 3.4s linear both; }
+  @keyframes seg { to { width: 100%; } }
+  .ghost { border: 1.5px dashed #5a4a41; border-radius: 16px; }
+</style>
+</head>
+<body>
+<header class="page">
+  <h1>Mixtape — 6 tutorials for the empty home screen</h1>
+  <p>What you see the first time you open the app, as long as no video has been added. All six say the same thing (share from another app, choose Mixtape, put it in a playlist, listen) but each in its own way. Numbers 1, 2, 2 bis, 2 ter and 6 respond: tap the phone to move forward.</p>
+  <p>In every case, a "Watch the how-to again" row in Settings reopens the same content on a separate screen (last phone). The source app is drawn in a neutral way: it is neither Instagram nor TikTok, so as not to copy their interface.</p>
+</header>
+<main id="grid"></main>
+<script>
+const paths = {
+  share: 'M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81 1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3c0 .24.04.47.09.7L8.04 9.81C7.5 9.31 6.79 9 6 9c-1.66 0-3 1.34-3 3s1.34 3 3 3c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65 0 1.61 1.31 2.92 2.92 2.92s2.92-1.31 2.92-2.92-1.31-2.92-2.92-2.92z',
+  heart: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z',
+  chat: 'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z',
+  play: 'M8 5v14l11-7z',
+  prev: 'M6 6h2v12H6zm3.5 6l8.5 6V6z',
+  next: 'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',
+  plus: 'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z',
+  check: 'M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z',
+  folder: 'M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z',
+  moon: 'M12 3a9 9 0 1 0 9 9c0-.46-.04-.92-.1-1.36a5.4 5.4 0 0 1-4.4 2.26 5.4 5.4 0 0 1-3.14-9.8c-.44-.06-.9-.1-1.36-.1z',
+  back: 'M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z',
+  chevron: 'M10 6L8.6 7.4 13.2 12l-4.6 4.6L10 18l6-6z',
+};
+const ic = (name, size = 18) => `<svg class="ic" viewBox="0 0 24 24" width="${size}" height="${size}"><path d="${paths[name]}"/></svg>`;
+const tile = (size) => `<span class="tile" style="width:${size}px;height:${size}px;gap:${size * .05}px">${[.43, .34, .26, .17, .09].map((k) => `<b style="width:${size * .0625}px;height:${size * k}px"></b>`).join('')}</span>`;
+const wave = (h = 15) => `<span class="wave">${[1, .8, .6, .4, .2].map((k) => `<i style="height:${Math.max(3, Math.round(h * k))}px"></i>`).join('')}</span>`;
+
+// The four scenes.
+const video = (hot) => `<div class="vid g3"></div><div class="side">${ic('heart')}${ic('chat')}${hot ? `<span class="hot">${ic('share', 16)}</span>` : ic('share')}</div><div class="cap"><b>@someaccount</b><br>A video worth keeping</div>`;
+const sysSheet = `<div class="sheet sys"><div class="st">Share</div><div class="apps"><div><i></i>Messages</div><div><i></i>Copy</div><div class="mx"><i>${[12, 10, 7, 5, 3].map((h) => `<b style="height:${h}px"></b>`).join('')}</i>Mixtape</div><div><i></i>More</div></div></div>`;
+const mixSheet = (on) => `<div class="sheet mix"><div class="st">Add to…</div>
+  <div class="mrow"><span class="grow">Audio only</span><span class="sw"></span></div>
+  <div class="mrow zik ${on ? 'on' : ''}"><i class="sq g1"></i><span class="grow b">Music</span></div>
+  <div class="mrow"><i class="sq g4"></i><span class="grow">Motivation</span></div>
+  <div class="mrow" style="color:#ffb020">${ic('plus', 14)}<span class="grow b">New playlist</span></div></div>`;
+const scenes = {
+  share: `<div class="mini">${video(true)}</div>`,
+  pick: `<div class="mini">${video(false)}<div class="dim"></div>${sysSheet}</div>`,
+  sort: `<div class="mini">${video(false)}<div class="dim"></div>${mixSheet(true)}</div>`,
+  listen: `<div class="mini"><div class="lock"><div class="clock">21:04</div><div style="font-size:8px;opacity:.5">screen off</div>
+    <div class="media"><div class="row" style="gap:7px"><i class="g1" style="width:28px;height:28px;border-radius:7px;flex:none"></i><div class="grow"><div class="b">Music · 3 of 9</div><div style="opacity:.6;font-size:8px">Mixtape</div></div>${wave(13)}</div>
+    <div class="ctl">${ic('prev', 14)}<span class="pl">${ic('play', 14)}</span>${ic('next', 14)}</div></div></div></div>`,
+};
+const scaled = (html, s) => `<div style="width:${160 * s}px;height:${250 * s}px;flex:none">${html.replace('class="mini', `style="transform:scale(${s})" class="mini`)}</div>`;
+
+const steps = [
+  { key: 'share', icon: 'share', title: 'Share a video', text: 'In Instagram, TikTok or another app, tap <b>Share</b> on the video you like.' },
+  { key: 'pick', icon: null, title: 'Choose Mixtape', text: 'In the list of apps that opens, tap <b>Mixtape</b>. If it is not there, look under "More".' },
+  { key: 'sort', icon: 'folder', title: 'File it', text: 'Choose a playlist or create one. Turn on <b>Audio only</b> to keep just the sound.' },
+  { key: 'listen', icon: 'moon', title: 'Listen', text: 'The video downloads to the phone. Your playlists play one after the other, <b>even with the screen off</b>.' },
+];
+
+const ideas = [
+  { name: 'Step by step', tap: true,
+    why: 'Four pages you swipe through, one per gesture: a small scene that shows where to tap, a title, a sentence. The format everyone knows. "Skip" is always visible.',
+    cost: 'Small to medium: the four scenes are drawn by code, no image to supply.',
+    init(screen) {
+      let i = 0;
+      const draw = () => {
+        const s = steps[i];
+        screen.innerHTML = `<div class="row" style="padding:36px 18px 0"><div class="grow"></div><span class="sub b">Skip</span></div>
+          <div class="fade" style="display:flex;justify-content:center;margin-top:16px">${scaled(scenes[s.key], 1.3)}</div>
+          <div class="fade" style="padding:22px 24px 0;text-align:center"><div class="kicker">STEP ${i + 1} OF 4</div>
+            <div style="font-size:24px;font-weight:700;letter-spacing:-.03em;margin:4px 0 6px">${s.title}</div><div class="sub" style="font-size:14px">${s.text}</div></div>
+          <div style="position:absolute;left:18px;right:18px;bottom:20px"><div class="dots" style="margin-bottom:14px">${steps.map((_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</div>
+            <div class="pill amber">${i === 3 ? 'Let\'s go' : 'Next'}</div></div>`;
+      };
+      draw();
+      return () => { i = (i + 1) % 4; draw(); };
+    } },
+
+  { name: 'Demo', tap: true,
+    why: 'A single screen, and a short film that plays on its own: a finger taps Share, then Mixtape, then a playlist, and the video is added. You watch the gesture instead of reading it. The caption follows below the film.',
+    cost: 'Medium: it is an animation that needs fine tuning. The most telling for someone who does not read instructions.',
+    init(screen) {
+      const captions = ['Tap <b>Share</b> on a video', 'Tap <b>Share</b> on a video', 'Choose <b>Mixtape</b>', 'Choose <b>Mixtape</b>', 'Put it in a <b>playlist</b>', 'Put it in a <b>playlist</b>', 'It\'s added. It downloads on its own.'];
+      screen.innerHTML = `<div style="padding:40px 22px 0;text-align:center"><div style="font-size:22px;font-weight:700;letter-spacing:-.03em">How to add a video</div></div>
+        <div style="display:flex;justify-content:center;margin-top:16px">${scaled(`<div class="mini demo" data-p="0">${video(true)}<div class="dim"></div>${sysSheet}${mixSheet(false)}<div class="toast">${ic('check', 13)} Added to Music</div><div class="finger"></div></div>`, 1.42)}</div>
+        <div class="cap2" style="padding:18px 22px 0;text-align:center;font-size:15px;min-height:62px"></div>
+        <div style="position:absolute;left:18px;right:18px;bottom:20px"><div class="dots" style="margin-bottom:14px"><i></i><i></i><i></i></div><div class="pill amber">Got it</div></div>`;
+      const demo = screen.querySelector('.demo'), cap = screen.querySelector('.cap2'), dots = [...screen.querySelectorAll('.dots i')];
+      let p = 0, timer;
+      const set = (value) => {
+        p = value; demo.dataset.p = p; cap.innerHTML = captions[p];
+        dots.forEach((d, k) => d.classList.toggle('on', k === Math.min(2, p >> 1)));
+        clearTimeout(timer); timer = setTimeout(() => set((p + 1) % 7), p === 6 ? 2200 : p === 0 ? 900 : 1150);
+      };
+      set(0);
+      return () => set(0);
+    } },
+
+  { name: 'Demo, large caption', tap: true, label: '2 bis',
+    why: 'Number 2, reworked: the caption leaves the space below the film and is written very large at the top of the screen, in the manner of 6, with the key word in amber. It replaces the title. The film, still upright and centred, takes the freed space and extends down to the button.',
+    cost: 'The same as 2.',
+    init(screen) {
+      const big = [
+        ['STEP 1 OF 3', 'Tap<br><em>Share</em>'],
+        ['STEP 2 OF 3', 'Choose<br><em>Mixtape</em>'],
+        ['STEP 3 OF 3', 'Put it in<br>a <em>playlist</em>'],
+        ['DONE', 'It\'s <em>added</em>!'],
+      ];
+      screen.innerHTML = `<div class="cap3" style="position:absolute;left:20px;right:16px;top:40px;height:86px"></div>
+        <div style="position:absolute;left:0;right:0;top:134px;display:flex;justify-content:center">${scaled(`<div class="mini demo" data-p="0">${video(true)}<div class="dim"></div>${sysSheet}${mixSheet(false)}<div class="toast">${ic('check', 13)} Added to Music</div><div class="finger"></div></div>`, 1.54)}</div>
+        <div style="position:absolute;left:18px;right:18px;bottom:18px"><div class="dots" style="margin-bottom:10px"><i></i><i></i><i></i></div><div class="pill amber">Got it</div></div>`;
+      const demo = screen.querySelector('.demo'), cap = screen.querySelector('.cap3'), dots = [...screen.querySelectorAll('.dots i')];
+      let p = 0, shown = -1, timer;
+      const set = (value) => {
+        p = value; demo.dataset.p = p;
+        const step = p === 6 ? 3 : p >> 1;
+        if (step !== shown) {
+          shown = step;
+          cap.innerHTML = `<div class="fade"><div class="kicker">${big[step][0]}</div><div style="font-size:30px;line-height:1.06;font-weight:800;letter-spacing:-.04em;margin-top:4px">${big[step][1]}</div></div>`;
+          cap.querySelectorAll('em').forEach((e) => { e.style.cssText = 'font-style:normal;color:#ffb020'; });
+        }
+        dots.forEach((d, k) => d.classList.toggle('on', k === Math.min(2, step)));
+        clearTimeout(timer); timer = setTimeout(() => set((p + 1) % 7), p === 6 ? 2400 : p === 0 ? 900 : 1150);
+      };
+      set(0);
+      return () => set(0);
+    } },
+
+  ...[
+    { tag: 'A', title: 'dark veil', how: 'Cream text and the key word in amber, on a dark veil that comes down from the top of the video. The closest to the app\'s colours; the video stays visible underneath.',
+      box: 'background:linear-gradient(rgba(12,9,8,.92),rgba(12,9,8,.6) 62%,transparent);color:#f6ece4;padding:13px 12px 26px', kick: 'color:#ffb020', em: 'color:#ffb020' },
+    { tag: 'B', title: 'amber band', how: 'A solid amber band at the top of the film, dark brown text. It is the most readable, and from the furthest away, but the amber takes up a lot of room when it is meant for actions.',
+      box: 'background:#ffb020;color:rgba(23,17,15,.62);padding:13px 12px 12px;border-radius:0 0 16px 16px', kick: 'color:rgba(23,17,15,.62)', em: 'color:#17110f' },
+    { tag: 'C', title: 'cream label', how: 'A cream label laid on the video, like a cassette label, brown text and the key word highlighted in amber. Very readable, and the amber stays discreet.',
+      box: 'left:8px;right:8px;top:8px;background:#f6ece4;color:#17110f;padding:9px 10px 10px;border-radius:13px;box-shadow:0 6px 14px rgba(0,0,0,.35)', kick: 'color:rgba(23,17,15,.55)', em: 'background:#ffb020;border-radius:4px;padding:0 3px;margin:0 -1px' },
+  ].map((v) => ({ name: `Caption in the film, ${v.title}`, tap: true, label: `2 ter ${v.tag}`,
+    why: `The caption is written large in the film's own screen, at the top of the video. Nothing left between the film and the button: the film takes almost the whole height. ${v.how}`,
+    cost: 'The same as 2.',
+    init(screen) {
+      const big = [['1 / 3', 'Tap<br><em>Share</em>'], ['2 / 3', 'Choose<br><em>Mixtape</em>'], ['3 / 3', 'Put it in<br>a <em>playlist</em>'], ['DONE', 'It\'s <em>added</em>!']];
+      screen.innerHTML = `<div class="row" style="position:absolute;left:16px;right:16px;top:40px">${tile(26)}<span class="b grow" style="font-size:15px">How to add a video</span></div>
+        <div style="position:absolute;left:0;right:0;top:80px;display:flex;justify-content:center">${scaled(`<div class="mini demo" data-p="0">${video(true)}<div class="dim"></div>
+          <div class="incap" style="position:absolute;left:0;right:0;top:0;z-index:4;font-size:17px;line-height:1.1;font-weight:800;letter-spacing:-.03em;${v.box}"></div>
+          ${sysSheet}${mixSheet(false)}<div class="toast">${ic('check', 13)} Added to Music</div><div class="finger"></div></div>`, 1.62)}</div>
+        <div style="position:absolute;left:18px;right:18px;bottom:18px"><div class="dots" style="margin-bottom:10px"><i></i><i></i><i></i></div><div class="pill amber">Got it</div></div>`;
+      const demo = screen.querySelector('.demo'), cap = screen.querySelector('.incap'), dots = [...screen.querySelectorAll('.dots i')];
+      let p = 0, shown = -1, timer;
+      const set = (value) => {
+        p = value; demo.dataset.p = p;
+        const step = p === 6 ? 3 : p >> 1;
+        if (step !== shown) {
+          shown = step;
+          cap.innerHTML = `<div class="fade"><div style="font-size:7.5px;letter-spacing:.14em;font-weight:700;margin-bottom:3px;${v.kick}">${big[step][0]}</div>${big[step][1]}</div>`;
+          cap.querySelectorAll('em').forEach((e) => { e.style.cssText = 'font-style:normal;' + v.em; });
+        }
+        dots.forEach((d, k) => d.classList.toggle('on', k === Math.min(2, step)));
+        clearTimeout(timer); timer = setTimeout(() => set((p + 1) % 7), p === 6 ? 2400 : p === 0 ? 900 : 1150);
+      };
+      set(0);
+      return () => set(0);
+    } })),
+
+  { name: 'Three gestures',
+    why: 'Everything fits on one page, no scrolling: three numbered gestures linked by an amber thread, then what you get out of it. Reads in five seconds, and you can create your first playlist straight away.',
+    cost: 'Small: text and icons. The least demonstrative, the quickest to read.',
+    init(screen) {
+      const icons = [`<span style="color:#ffb020">${ic('share', 22)}</span>`, tile(30), `<span style="color:#ffb020">${ic('folder', 22)}</span>`];
+      screen.innerHTML = `<div style="padding:44px 22px 0"><div class="row">${tile(40)}<div><div style="font-size:22px;font-weight:700;letter-spacing:-.03em">Welcome</div><div class="sub">Three gestures for your first mixtape</div></div></div>
+        <div style="margin-top:22px;position:relative"><div style="position:absolute;left:15px;top:20px;bottom:44px;width:2px;background:linear-gradient(#ffb020,#3a2a22)"></div>
+        ${steps.slice(0, 3).map((s, i) => `<div class="row" style="align-items:flex-start;gap:12px;margin-bottom:16px;position:relative">
+          <span style="width:32px;height:32px;border-radius:50%;background:#17110f;border:2px solid #ffb020;color:#ffb020;display:grid;place-items:center;font-weight:700;flex:none">${i + 1}</span>
+          <div class="grow"><div class="b" style="font-size:15px">${s.title}</div><div class="sub">${s.text}</div></div>
+          <span style="width:48px;height:48px;border-radius:14px;background:var(--card);display:grid;place-items:center;flex:none">${icons[i]}</span></div>`).join('')}</div>
+        <div class="row" style="background:var(--card);border-radius:16px;padding:12px 14px;margin-top:4px">${wave(20)}<div class="grow"><div class="b">Then, listen</div><div class="sub">Your playlists back to back, even with the screen off.</div></div></div></div>
+        <div style="position:absolute;left:18px;right:18px;bottom:20px"><div class="pill amber">${ic('plus')} Create my first playlist</div></div>`;
+    } },
+
+  { name: 'The J-card',
+    why: 'The tutorial is a cassette\'s J-card: cream paper, handwritten title, and the four gestures as a track list. It is the most "Mixtape" one, the one that gives the app character from the very first second.',
+    cost: 'Medium: the J-card and the cassette are drawings to polish. Less explicit about exactly where to tap.',
+    init(screen) {
+      const tracks = ['Tap Share on a video', 'Choose Mixtape', 'Put it in a playlist', 'Listen, screen off'];
+      screen.innerHTML = `<div style="position:absolute;inset:0;background:radial-gradient(90% 50% at 50% 30%, #3a1f14, transparent 75%)"></div>
+        <div style="position:relative;margin:48px 20px 0;background:#f1e4cf;color:#17110f;border-radius:14px;overflow:hidden;box-shadow:0 16px 34px rgba(0,0,0,.5);transform:rotate(-1.5deg)">
+          <div style="height:10px;background:#ffb020"></div>
+          <div style="padding:12px 16px 16px">
+            <div class="row"><span style="font-size:10px;letter-spacing:.12em;font-weight:700;border:1.5px solid #17110f;border-radius:5px;padding:1px 6px">SIDE A</span><div class="grow"></div><span style="font-size:10px;letter-spacing:.12em;font-weight:700;opacity:.6">HOW-TO</span></div>
+            <div style="font-family:'Segoe Print','Bradley Hand','Comic Sans MS',cursive;font-size:23px;font-weight:700;margin:6px 0 8px;border-bottom:1.5px solid rgba(23,17,15,.25);padding-bottom:4px">My first mixtape</div>
+            ${tracks.map((t, i) => `<div class="row" style="height:36px;border-bottom:1px dashed rgba(23,17,15,.25);gap:10px"><span style="font-weight:700;font-variant-numeric:tabular-nums;opacity:.55">0${i + 1}</span><span class="grow b" style="font-size:13.5px">${t}</span></div>`).join('')}
+            <div style="font-size:11px;opacity:.65;margin-top:10px">From Instagram, TikTok or any app with a Share button.</div>
+          </div></div>
+        <div style="position:relative;margin:26px auto 0;width:190px;height:64px;border-radius:32px;background:#0c0908;box-shadow:0 0 0 2px #3a2a22;display:flex;align-items:center;justify-content:space-between;padding:0 12px">
+          <i style="width:40px;height:40px;border-radius:50%;border:7px solid #f1e4cf;display:block"></i>${wave(26)}<i style="width:40px;height:40px;border-radius:50%;border:7px solid #f1e4cf;display:block"></i></div>
+        <div style="position:absolute;left:18px;right:18px;bottom:20px"><div class="pill amber">Get started</div></div>`;
+    } },
+
+  { name: 'The waiting home screen',
+    why: 'No separate screen: it is the home screen itself, drawn in dashed lines, that shows where your playlists will appear. A card at the top sums up the three gestures. It goes away by itself with the first video added.',
+    cost: 'Small. You see the app as it will be, but the explanation is briefer than the others. The settings screen would reopen the card on its own.',
+    init(screen) {
+      const chip = (inner, label) => `<div style="text-align:center;flex:1"><span style="width:44px;height:44px;border-radius:14px;background:#17110f;display:grid;place-items:center;margin:0 auto 5px;color:#ffb020">${inner}</span><div style="font-size:11px" class="b">${label}</div></div>`;
+      const arrow = `<span class="sub" style="margin-top:-18px">${ic('chevron', 16)}</span>`;
+      screen.innerHTML = `<div style="padding:40px 14px 0"><div class="row" style="margin-bottom:14px">${tile(34)}<div class="grow" style="font-size:23px;font-weight:700;letter-spacing:-.03em">Your mixtapes</div></div>
+        <div style="background:var(--card);border-radius:20px;padding:14px 12px 12px"><div class="kicker">GETTING STARTED</div><div class="b" style="font-size:16px;margin:2px 0 12px">Add your first video</div>
+          <div class="row" style="gap:0">${chip(ic('share', 22), 'Share')}${arrow}${chip(tile(28), 'Mixtape')}${arrow}${chip(ic('folder', 22), 'Playlist')}</div>
+          <div class="sub" style="margin-top:10px">In Instagram, TikTok or another app, tap Share on a video, then Mixtape.</div>
+          <div class="row" style="margin-top:10px;color:#ffb020;font-weight:700">${ic('play', 16)} Watch the demo</div></div>
+        <div class="ghost" style="height:128px;margin-top:14px;display:grid;place-items:center;text-align:center;border-radius:22px"><div>${wave(22)}<div class="sub" style="margin-top:6px">Your current playlist<br>will show up here</div></div></div>
+        <div class="sub b" style="margin:14px 0 8px">Other playlists</div>
+        <div class="row">${[0, 1, 2].map(() => '<div class="ghost" style="width:80px;height:80px"></div>').join('')}</div></div>`;
+    } },
+
+  { name: 'Stories', tap: true,
+    why: 'The stories format, which Instagram regulars know by heart: full screen, one sentence in very large type, the scene spilling out of the frame, and it moves on by itself. Tapping skips to the next one. The boldest visually.',
+    cost: 'Medium. The automatic advance may be too fast for some: to be tuned, or paused on a long press.',
+    init(screen) {
+      const lines = ['A video<br>worth <em>keeping</em>?', 'Share,<br>then <em>Mixtape</em>.', 'Put it in a <em>playlist</em>.', 'Listen to it all,<br><em>screen off</em>.'];
+      let i = 0, timer;
+      const draw = () => {
+        const s = steps[i];
+        screen.innerHTML = `<div style="position:absolute;inset:0;background:radial-gradient(80% 50% at 80% 75%, rgba(255,176,32,.16), transparent 70%)"></div>
+          <div class="segs" style="position:absolute;left:12px;right:12px;top:34px">${steps.map((_, k) => `<i class="${k < i ? 'done' : k === i ? 'run' : ''}"><b></b></i>`).join('')}</div>
+          <div class="row" style="position:absolute;left:14px;right:14px;top:48px">${tile(26)}<span class="b grow">Mixtape</span><span class="sub b">Skip</span></div>
+          <div class="fade" style="position:absolute;left:20px;right:20px;top:104px"><div class="kicker">${i + 1} / 4</div>
+            <div style="font-size:37px;line-height:1.05;font-weight:800;letter-spacing:-.04em;margin-top:6px">${lines[i]}</div>
+            <div class="sub" style="font-size:14px;margin-top:12px;max-width:210px">${s.text}</div></div>
+          <div class="fade" style="position:absolute;right:-26px;bottom:-70px;transform:rotate(-7deg)">${scaled(scenes[s.key], 1.25)}</div>
+          ${i === 3 ? '<div style="position:absolute;left:18px;bottom:22px;width:140px"><div class="pill amber">Get started</div></div>' : ''}`;
+        screen.querySelectorAll('em').forEach((e) => { e.style.cssText = 'font-style:normal;color:#ffb020'; });
+        clearTimeout(timer); timer = setTimeout(next, 3400);
+      };
+      const next = () => { i = (i + 1) % 4; draw(); };
+      draw();
+      return next;
+    } },
+
+  { name: 'In Settings', extra: true,
+    why: 'Common to all six: a "Watch the how-to again" row in Settings. It reopens the chosen tutorial on a separate screen, with a button to close it, whether the library is empty or not.',
+    cost: 'Small, whichever tutorial is chosen.',
+    init(screen) {
+      const line = (title, sub, right, hot) => `<div class="row" style="padding:12px 14px;${hot ? 'outline:2px dashed #ffb020;outline-offset:-4px;border-radius:14px' : ''}"><div class="grow"><div style="font-size:14.5px">${title}</div>${sub ? `<div class="sub" style="font-size:12px">${sub}</div>` : ''}</div>${right}</div>`;
+      screen.innerHTML = `<div class="row" style="padding:40px 14px 10px;gap:14px">${ic('back', 22)}<div style="font-size:20px;font-weight:650">Settings</div></div>
+        ${line('Hide media from the gallery', 'Files go into a hidden folder', '<span style="width:38px;height:22px;border-radius:11px;background:#3a2a22;display:block;flex:none"></span>')}
+        ${line('Watch the how-to again', 'How to add a video from another app.', `<span class="sub">${ic('chevron', 20)}</span>`, true)}
+        ${line('Space used', '30 videos · 412 MB', '')}
+        ${line('About', 'Mixtape, under the GPL-3 licence', `<span class="sub">${ic('chevron', 20)}</span>`)}`;
+    } },
+];
+
+const grid = document.getElementById('grid');
+let number = 0;
+ideas.forEach((idea) => {
+  const figure = document.createElement('figure');
+  const label = idea.label || (idea.extra ? '＋' : String(++number).padStart(2, '0'));
+  figure.innerHTML = `<div class="phone ${idea.tap ? 'tap' : ''}" ${idea.tap ? 'title="Tap to move forward"' : ''}><div class="screen"></div></div>
+    <figcaption><div class="n">${label}${idea.tap ? ' · tap the phone' : ''}</div><h2>${idea.name}</h2><p>${idea.why}</p><div class="need">Cost: ${idea.cost}</div></figcaption>`;
+  grid.appendChild(figure);
+  const onTap = idea.init(figure.querySelector('.screen'));
+  if (onTap) figure.querySelector('.phone').addEventListener('click', onTap);
+});
+</script>
+</body>
+</html>
