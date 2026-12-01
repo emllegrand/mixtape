@@ -41,8 +41,8 @@ module.exports = {
       mineTitle: 'Your mixtapes',
       mineLead: 'What anyone sees when they pick up your phone.',
       title: 'The hidden side',
-      lead: 'Locked behind your fingerprint, and gone from the home screen, the share menu, the gallery and the notifications.',
-      more: 'To open it, long-press the logo.',
+      lead: "A private space for the playlists you'd rather keep to yourself.",
+      more: "Move a playlist there and it disappears from the home screen, the share menu, the phone's gallery and the notifications. To get in, long-press the logo, then use your fingerprint.",
       grip: 'Drag to reveal the hidden side',
     },
     car: {
@@ -119,8 +119,8 @@ module.exports = {
       mineTitle: 'Vos mixtapes',
       mineLead: 'Ce que voit quiconque prend votre téléphone.',
       title: 'La face B',
-      lead: "Verrouillée par votre empreinte, et absente de l'accueil, du menu de partage, de la galerie et des notifications.",
-      more: 'Pour l\x27ouvrir, appuyez longuement sur le logo.',
+      lead: 'Un espace privé pour les playlists que vous préférez garder pour vous.',
+      more: "Passez-y une playlist : elle disparaît de l'accueil, du menu de partage, de la galerie du téléphone et des notifications. Pour y entrer, appuyez longuement sur le logo, puis utilisez votre empreinte.",
       grip: 'Faites glisser pour révéler la face B',
     },
     car: {
