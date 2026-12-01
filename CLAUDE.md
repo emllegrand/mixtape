@@ -8,7 +8,7 @@ If a `CLAUDE.local.md` exists next to this file, it holds the maintainer's own s
 
 ## Where to find what
 
-- `README.md`: the public presentation (design: `docs/superpowers/specs/2026-11-30-readme-design.md`). Never name competing apps in it. Its screenshots are in `fastlane/metadata/android/en-US/images/phoneScreenshots/` and show free films from the Blender Foundation.
+- `README.md`: the public presentation (design: `docs/superpowers/specs/2026-11-30-readme-design.md`). Never name competing apps in it. Its screenshots are in `fastlane/metadata/android/en-US/images/phoneScreenshots/`, all 1080×2226 without status or gesture bar; the README credits the Blender films shown in them.
 - `app/`: the Flutter app, Android 14 and later. `app/README.md` describes the tools, how the code is organized and how Dart and Android talk to each other.
 - `docs/superpowers/specs/2026-11-28-on-device-mode-design.md`: the current design. It is the reference for the architecture, not for the screens, which have changed since.
 - `docs/superpowers/specs/2026-11-29-hidden-side-design.md`: the design of hidden playlists (the "hidden side", `face B` in French and in some identifiers).

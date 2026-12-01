@@ -114,7 +114,7 @@ Everything else is shared. If you want to fork Mixtape or contribute, work on `f
 - [youtubedl-android](https://github.com/yausername/youtubedl-android), which brings yt-dlp, Python and FFmpeg to Android
 - [Flutter](https://flutter.dev), [media_kit](https://github.com/media-kit/media-kit), [audio_service](https://github.com/ryanheise/audio_service), [Riverpod](https://riverpod.dev) and [go_router](https://pub.dev/packages/go_router)
 
-The screenshots show open movies by the [Blender Foundation](https://studio.blender.org/films/) (*Cosmos Laundromat*, *Spring*, *Sintel*, *Tears of Steel*, *Big Buck Bunny*, *Elephants Dream*, *Coffee Run*, *Wing It!*, *Agent 327*), released under Creative Commons Attribution licenses.
+The last screenshot shows open movies by the [Blender Foundation](https://studio.blender.org/films/) (*Cosmos Laundromat*, *Coffee Run*, *Agent 327*), released under Creative Commons Attribution licenses.
 
 ## 📃 License
 
