@@ -9,22 +9,20 @@
 Share a video from any app. Mixtape downloads it, files it in a playlist,<br>
 and plays it back with the screen off, one after the other, even in the car.
 
-[![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84?logo=android&logoColor=white)](#-download)
-[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](#-build-from-source)
+[![Android 14+](https://img.shields.io/badge/Android-14%2B-3DDC84?logo=android&logoColor=white)](#install)
+[![Flutter](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](#build-from-source)
 [![Powered by yt-dlp](https://img.shields.io/badge/powered%20by-yt--dlp-ffb020)](https://github.com/yt-dlp/yt-dlp)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue)](LICENSE)
 
 </div>
 
-## 🎧 Why Mixtape
+## Why Mixtape
 
-Most downloader apps stop at the file. You get an MP4 somewhere in your gallery, and the rest is up to you.
+Downloader apps usually stop at the file: you end up with an MP4 somewhere in your gallery. Mixtape downloads from the same 1000+ sites, with the same engine (yt-dlp), and then plays what it downloaded. Every video goes into a playlist with a cover. Press play, lock the phone, and it moves on from one video to the next. I use it for music clips, talks and live sessions, and for the reels I saved and never watched again.
 
-Mixtape goes all the way. It downloads from the same 1000+ sites, with the same engine, and then it does what you actually wanted: it **plays**. Every video lands in a playlist with a cover. Press play, lock your phone, and it keeps going from one video to the next. Music clips, talks, live sessions, the reels you saved and never watched again: they become something you listen to.
+There is no account to create and no server: everything happens on your phone, without ads or tracking. The app is in English and French: it follows your phone's language unless you pick one in Settings.
 
-No sign-up, no server, no ads, no tracking. Everything happens on your phone.
-
-## 📱 Screenshots
+## Screenshots
 
 <div align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" width="30%" alt="Home: your mixtapes">
@@ -35,47 +33,46 @@ No sign-up, no server, no ads, no tracking. Everything happens on your phone.
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" width="30%" alt="A mixtape received from a friend">
 </div>
 
-## ✨ Features
+## Features
 
-### ⬇️ Download
+### Download
 
-- **Share, and you're done.** Tap Share in Instagram, TikTok, YouTube or any other app, pick Mixtape, pick a playlist. No copy-paste, no need to open the app.
-- **1000+ sites**, through [yt-dlp](https://github.com/yt-dlp/yt-dlp), which keeps itself up to date.
-- **Audio only** when you only want the sound.
-- **Downloads keep running with the app closed**, retry on their own, and never fail silently: if a video can't be fetched, you get a notification and the reason.
-- **Connected accounts** for Instagram, TikTok and Vimeo, for videos only members can see. You sign in on the site's own page: Mixtape never sees your password, keeps only the session on your phone, and uses it only when a download is refused without it.
-- **Wi-Fi only** if you want to spare your data plan.
+- Tap Share in Instagram, TikTok, YouTube or any other app, then pick Mixtape and a playlist. You don't have to copy the link or open the app.
+- More than 1000 sites work, through [yt-dlp](https://github.com/yt-dlp/yt-dlp), which updates itself.
+- You can keep only the sound of a video.
+- Downloads keep running with the app closed and retry on their own. If a video can't be fetched, a notification tells you why.
+- For videos only members can see, you can connect an Instagram, TikTok or Vimeo account. You sign in on the site's own page, so Mixtape never sees your password. It keeps only the session, on your phone, and uses it only when a download is refused without it.
+- A Wi-Fi only setting spares your data plan.
 
-### ▶️ Listen
+### Listen
 
-- **Playlists with covers**: pick any video as the cover, or your own image.
-- **Screen off, back to back.** Lock your phone, the playlist keeps playing, one video after the other.
-- **Pick up where you left off**: the home screen puts your last playlist up front, at the video you stopped on.
-- **A player made for it**: tap to pause, double-tap to skip ten seconds, swipe to the next video. Shuffle and repeat one.
-- **A scene of its own for audio**: a round cover and a progress ring instead of a black screen.
-- **Android Auto**: your playlists are in the car.
+- Each playlist has a cover: one of its videos, or an image of your own.
+- Lock your phone and the playlist keeps playing, one video after the other.
+- The home screen puts your last playlist up front, at the video you stopped on.
+- In the player, tap to pause, double-tap to skip ten seconds and swipe to go to the next video. There is a shuffle mode and a repeat-one mode.
+- Audio tracks get their own screen, with a round cover and a progress ring instead of a black screen.
+- Your playlists show up in Android Auto.
 
-### 🔒 Keep it yours
+### Privacy and your files
 
-- **The hidden side.** Some playlists are nobody's business. Move them to the hidden side: they disappear from the home screen, the share menu, the gallery and the notifications. Long-press the logo and use your fingerprint to open it.
-- **Hide from the gallery**: keep your downloads out of the gallery and other apps altogether.
-- **Add what's already on your phone**: move videos and sounds into Mixtape, or leave them where they are and just link them. A linked file is never moved or deleted.
+- Playlists you would rather keep to yourself can go to the hidden side. They then disappear from the home screen, the share menu, the gallery and the notifications. To open the hidden side, long-press the logo and use your fingerprint.
+- A setting keeps your downloads out of the gallery and out of other apps.
+- You can add videos and sounds that are already on your phone, either by moving them into Mixtape or by leaving them where they are and linking them. Mixtape never moves or deletes a linked file.
 
-### 💌 Share the love
+### Sending a mixtape
 
-- **Send a mixtape to a friend.** Mixtape sends the list of links in a plain message, through any messaging app. If your friend has Mixtape, it rebuilds the playlist and downloads it, in the same order. If not, it's still a list of links.
-- **English and French**, following your phone or your choice.
+You can send a playlist to a friend through any messaging app. Mixtape writes a plain message with the links, in order. If your friend has Mixtape, it rebuilds the playlist and downloads the videos; if not, they still get the links.
 
-## ⬇ Download
+## Install
 
-Get the latest APK from the [**Releases**](../../releases/latest) page.
+Get the latest APK from the [Releases](../../releases/latest) page.
 
 Requirements: Android 14 or later, 64-bit phone (`arm64-v8a`).
 
 > [!NOTE]
 > Mixtape is young. It is used every day on a Pixel, but it hasn't met many other phones yet. If something breaks, please [open an issue](../../issues).
 
-## 🛠 Build from source
+## Build from source
 
 Mixtape is a Flutter app with a Kotlin side for downloads, which run as Android background jobs so they survive the app being closed.
 
@@ -108,7 +105,7 @@ Everything else is shared. If you want to fork Mixtape or contribute, work on `f
 
 [`app/README.md`](app/README.md) explains how the code is organized and how Dart and Android talk to each other.
 
-## 🧱 Built with
+## Built with
 
 - [yt-dlp](https://github.com/yt-dlp/yt-dlp), the engine behind every download
 - [youtubedl-android](https://github.com/yausername/youtubedl-android), which brings yt-dlp, Python and FFmpeg to Android
@@ -116,7 +113,7 @@ Everything else is shared. If you want to fork Mixtape or contribute, work on `f
 
 The last screenshot shows open movies by the [Blender Foundation](https://studio.blender.org/films/) (*Cosmos Laundromat*, *Coffee Run*, *Agent 327*), released under Creative Commons Attribution licenses.
 
-## 📃 License
+## License
 
 Mixtape is free software, released under the [GNU General Public License v3.0](LICENSE).
 
