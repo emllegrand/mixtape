@@ -18,6 +18,8 @@ and plays it back with the screen off, one after the other, even in the car.
 
 ## Why Mixtape
 
+I had saved videos everywhere: a few playlists on Instagram, others on TikTok, more on YouTube. Each time I wanted to hear one, I had to open the right app, find the menu where it kept my saves and scroll down to the video. And most of them I listen to more than I watch, but the sound stopped as soon as the screen went off. I wanted all of it in one app, in playlists of my own that I could start in two taps and leave playing with the phone in my pocket. So I wrote Mixtape.
+
 Downloader apps usually stop at the file: you end up with an MP4 somewhere in your gallery. Mixtape downloads from the same 1000+ sites, with the same engine (yt-dlp), and then plays what it downloaded. Every video goes into a playlist with a cover. Press play, lock the phone, and it moves on from one video to the next. I use it for music clips, talks and live sessions, and for the reels I saved and never watched again.
 
 There is no account to create and no server: everything happens on your phone, without ads or tracking. The app is in English and French: it follows your phone's language unless you pick one in Settings.
@@ -46,22 +48,22 @@ There is no account to create and no server: everything happens on your phone, w
 
 ### Listen
 
-- Each playlist has a cover: one of its videos, or an image of your own.
+- Each playlist has a cover: one of its videos, or an image of your own. You can give an audio track its own picture too.
 - Lock your phone and the playlist keeps playing, one video after the other.
 - The home screen puts your last playlist up front, at the video you stopped on.
 - In the player, tap to pause, double-tap to skip ten seconds and swipe to go to the next video. There is a shuffle mode and a repeat-one mode.
 - Audio tracks get their own screen, with a round cover and a progress ring instead of a black screen.
 - Your playlists show up in Android Auto.
 
-### Privacy and your files
+### The hidden side - Privacy and your files
 
-- Playlists you would rather keep to yourself can go to the hidden side. They then disappear from the home screen, the share menu, the gallery and the notifications. To open the hidden side, long-press the logo and use your fingerprint.
+- The hidden side is a second set of playlists, locked behind your fingerprint. What you put there disappears from the home screen, the share menu, the gallery and the notifications. To open it, long-press the logo.
 - A setting keeps your downloads out of the gallery and out of other apps.
 - You can add videos and sounds that are already on your phone, either by moving them into Mixtape or by leaving them where they are and linking them. Mixtape never moves or deletes a linked file.
 
 ### Sending a mixtape
 
-You can send a playlist to a friend through any messaging app. Mixtape writes a plain message with the links, in order. If your friend has Mixtape, it rebuilds the playlist and downloads the videos; if not, they still get the links.
+You can send a playlist to a friend through any messaging app. Mixtape writes a plain message with the links, in order. If your friend has Mixtape, they share that message to it and get the same playlist, downloaded in order. If not, they still get the links.
 
 ## Install
 
