@@ -100,7 +100,7 @@ module.exports = {
     footAbout:
       "Mixtape is free software, under the GPL-3.0 license. I built it with Claude Code, Anthropic's AI coding tool: I decided what the app does and how it looks, and tested every version on my phone; Claude Code wrote most of the code.",
     footLegal:
-      'Please download only what you have the right to keep, and respect the terms of the sites you use. Mixtape is not affiliated with Instagram, TikTok, YouTube, Vimeo or any other site.',
+      'Please download only what you have the right to keep, and respect the terms of the sites you use. Mixtape is not affiliated with Instagram, TikTok, YouTube, Vimeo or any other site. This site counts its visits with GoatCounter, without cookies or personal data.',
     links: { source: 'Source code', releases: 'All versions', issues: 'Report a problem', license: 'License' },
     notFound: { title: 'Page not found', text: "There's nothing at this address.", home: 'Back to Mixtape' },
   },
@@ -199,7 +199,7 @@ module.exports = {
     footAbout:
       "Mixtape est un logiciel libre, sous licence GPL-3.0. Je l'ai construite avec Claude Code, l'outil de programmation par IA d'Anthropic : j'ai décidé de ce que fait l'app et de son apparence, et testé chaque version sur mon téléphone ; Claude Code a écrit l'essentiel du code.",
     footLegal:
-      "Ne téléchargez que ce que vous avez le droit de conserver, et respectez les conditions des sites que vous utilisez. Mixtape n'est affiliée ni à Instagram, ni à TikTok, ni à YouTube, ni à Vimeo, ni à aucun autre site.",
+      "Ne téléchargez que ce que vous avez le droit de conserver, et respectez les conditions des sites que vous utilisez. Mixtape n'est affiliée ni à Instagram, ni à TikTok, ni à YouTube, ni à Vimeo, ni à aucun autre site. Ce site compte ses visites avec GoatCounter, sans cookie ni donnée personnelle.",
     links: { source: 'Code source', releases: 'Toutes les versions', issues: 'Signaler un problème', license: 'Licence' },
     notFound: { title: 'Page introuvable', text: "Il n'y a rien à cette adresse.", home: 'Retour à Mixtape' },
   },

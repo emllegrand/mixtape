@@ -21,6 +21,8 @@ const release = {
 };
 const repo = 'https://github.com/emllegrand/mixtape';
 const siteUrl = 'https://mymixtape.app/';
+// Visit counts: GoatCounter, no cookies and no personal data, so no consent banner. The footer says so.
+const stats = `<script data-goatcounter="https://mymixtape.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`;
 // What Obtainium is and where to get it. (The README badge uses the deep link that opens the app;
 // here most visitors won't have it installed, and that link would lead them nowhere.)
 const obtainium = 'https://obtainium.imranr.dev';
@@ -46,7 +48,8 @@ const arrow = `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke
 /** The page's content for one language. `assets` is the path to the assets folder, `otherHref` the other language. */
 function body(t, { assets, otherHref }) {
   const size = release.size[t.code];
-  const button = `<a class="btn" href="${release.apk}">${arrow}<span>${esc(t.download)}<small>${esc(t.downloadNote(size))}</small></span></a>`;
+  // Clicks are counted as "download-top" and "download-bottom" (GoatCounter events).
+  const button = (where) => `<a class="btn" href="${release.apk}" data-goatcounter-click="download-${where}" data-goatcounter-title="Download APK (${where})">${arrow}<span>${esc(t.download)}<small>${esc(t.downloadNote(size))}</small></span></a>`;
   const ticker = t.sites.map((site) => `<span>${esc(site)}</span>`).join('');
   return `
 <header class="hero">
@@ -62,7 +65,7 @@ function body(t, { assets, otherHref }) {
     <div class="hero-grid">
       <div>
         <p class="lede">${esc(t.lede)}</p>
-        <div class="cta">${button}<a class="link" href="${repo}">${esc(t.seeCode)}</a></div>
+        <div class="cta">${button('top')}<a class="link" href="${repo}">${esc(t.seeCode)}</a></div>
         <p class="fine">${esc(t.fine)}</p>
       </div>
       <div class="art">
@@ -142,7 +145,7 @@ function body(t, { assets, otherHref }) {
     <ol>
       ${t.install.map(([title, text]) => `<li><h3 class="d">${esc(title)}</h3><p>${esc(call(text, size))}</p></li>`).join('\n      ')}
     </ol>
-    <div class="cta">${button}</div>
+    <div class="cta">${button('bottom')}</div>
     <p class="notes">${esc(t.installNotes)} <a class="link" href="${obtainium}">${esc(t.obtainium)}</a>.</p>
   </div>
 </section>
@@ -247,6 +250,7 @@ ${css}</style>
 ${body(t, { assets, otherHref })}
 <script>
 ${js}</script>
+${stats}
 </body>
 </html>
 `;
@@ -281,6 +285,7 @@ ${css}
   <div class="top wrap"><a class="brand" href="/">${logo}Mixtape</a></div>
   <div class="wrap lost-grid">${part(strings.en)}${part(strings.fr)}</div>
 </header>
+${stats}
 </body>
 </html>
 `;
