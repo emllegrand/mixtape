@@ -15,7 +15,7 @@ const release = {
   size: { en: '68 MB', fr: '68 Mo' },
 };
 const repo = 'https://github.com/emllegrand/mixtape';
-const siteUrl = 'https://emllegrand.github.io/mixtape/';
+const siteUrl = 'https://mymixtape.app/';
 // What Obtainium is and where to get it. (The README badge uses the deep link that opens the app;
 // here most visitors won't have it installed, and that link would lead them nowhere.)
 const obtainium = 'https://obtainium.imranr.dev';
