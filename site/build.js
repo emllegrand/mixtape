@@ -13,10 +13,10 @@ const { hiddenScreen, carScreen } = require('./screens.js');
 // To update at each release. `sha256` is the APK's digest, as GitHub shows it on the release
 // (gh release view <tag> --json assets); `date` is the release's publication date.
 const release = {
-  version: '1.0.0',
-  date: '2026-12-01',
-  apk: 'https://github.com/emllegrand/mixtape/releases/download/v1.0.0/mixtape-1.0.0.apk',
-  sha256: '03c4aa2a95c468b35c9e1d669a2598e1f9dccdf560ae9157afa957a3c1edad40',
+  version: '1.0.1',
+  date: '2026-12-04',
+  apk: 'https://github.com/emllegrand/mixtape/releases/download/v1.0.1/mixtape-1.0.1.apk',
+  sha256: '722570af8318e0bfb1786e31cb18855912767f5e95d2bafaaf32357d0c8302ec',
   size: { en: '68 MB', fr: '68 Mo' },
 };
 const repo = 'https://github.com/emllegrand/mixtape';
