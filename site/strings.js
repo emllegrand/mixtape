@@ -6,9 +6,30 @@ const sites = ['Instagram', 'TikTok', 'YouTube', 'Vimeo', 'SoundCloud', 'Dailymo
 module.exports = {
   en: {
     code: 'en',
-    title: 'Mixtape: your favorite videos, as a mixtape',
+    locale: 'en_US',
+    // What search engines show: says what the app is. Social cards keep the slogan (ogTitle).
+    title: 'Mixtape for Android: save videos, play them with the screen off',
+    ogTitle: 'Mixtape: your favorite videos, as a mixtape',
     description:
-      'A free Android app that downloads videos from Instagram, TikTok, YouTube and 1000+ sites, files them in playlists and plays them with the screen off.',
+      'Free, open-source Android app that saves videos from Instagram, TikTok, YouTube and 1000+ sites into playlists, to play offline with the screen off. No ads.',
+    // A self-contained answer to "what is Mixtape?", for the page, the structured data and llms.txt.
+    definition: [
+      'Mixtape is a free, open-source Android app that saves videos from Instagram, TikTok, YouTube and 1000+ other sites into playlists on your phone.',
+      'It plays them back to back, offline and with the screen off, as videos or as sound only.',
+      'Everything is downloaded on the phone itself: no server, no account, no ads.',
+    ],
+    featureList: [
+      "Save videos from Instagram, TikTok, YouTube and 1000+ sites through Android's share menu",
+      'Personal playlists mixing videos from any site',
+      'Playback with the screen off, with lock screen controls',
+      'Offline playback of downloaded videos',
+      'Audio only downloads',
+      'Android Auto',
+      "The hidden side: a private space for the playlists you'd rather keep to yourself. Move a playlist there and it disappears from the home screen, the share menu, the phone's gallery and the notifications. To get in, long-press the logo, then use your fingerprint.",
+      'Add videos and sounds already on the phone',
+      'Send a playlist to a friend as a list of links',
+    ],
+    ogImageAlt: 'Mixtape: your favorite videos, as a mixtape',
     otherLang: 'Français',
     github: 'GitHub',
     h1: ['Your favorite videos,', 'as a mixtape.'],
@@ -20,6 +41,7 @@ module.exports = {
     fine: 'Free and open source. Android 14 or later. No account, no ads.',
     heroAlt: 'Three phones showing Mixtape: a playlist, the home screen and the audio player',
 
+    whatIsTitle: ['What is', 'Mixtape?'],
     whyTitle: ['Why', 'I made it'],
     why: [
       'I had saved videos everywhere: a few playlists on Instagram, others on TikTok, more on YouTube.',
@@ -62,7 +84,7 @@ module.exports = {
       ['What you already have', 'Add videos and sounds that are already on your phone. Move them into Mixtape, or leave them where they are: Mixtape never moves or deletes a linked file.'],
       ['Send a mixtape', 'Send a playlist to a friend as a plain message with the links. If they have Mixtape, it rebuilds the same playlist on their phone.'],
       ['Members-only videos', "Connect an Instagram, TikTok or Vimeo account for videos only members can see. You sign in on the site's own page: Mixtape never sees your password."],
-      ['Nothing leaves your phone', "There is no account to create and no server, no ads and no trackers. Your downloads are ordinary files in your phone's folders."],
+      ['No server, no account', "Mixtape downloads on your phone and keeps everything there: no server of ours, no account to create, no ads, no trackers. It only talks to the sites you download from, and to GitHub to keep yt-dlp up to date. Your downloads are ordinary files in your phone's folders."],
     ],
 
     installTitle: 'On your phone in a minute',
@@ -80,13 +102,33 @@ module.exports = {
     footLegal:
       'Please download only what you have the right to keep, and respect the terms of the sites you use. Mixtape is not affiliated with Instagram, TikTok, YouTube, Vimeo or any other site.',
     links: { source: 'Source code', releases: 'All versions', issues: 'Report a problem', license: 'License' },
+    notFound: { title: 'Page not found', text: "There's nothing at this address.", home: 'Back to Mixtape' },
   },
 
   fr: {
     code: 'fr',
-    title: 'Mixtape : vos vidéos préférées, en mixtape',
+    locale: 'fr_FR',
+    title: 'Mixtape pour Android : gardez vos vidéos, écoutez-les écran éteint',
+    ogTitle: 'Mixtape : vos vidéos préférées, en mixtape',
     description:
-      "Une app Android gratuite qui télécharge les vidéos d'Instagram, TikTok, YouTube et plus de 1000 sites, les range en playlists et les lit écran éteint.",
+      "App Android gratuite et libre : gardez les vidéos d'Instagram, TikTok, YouTube et 1000 autres sites en playlists, à écouter hors ligne, écran éteint. Sans pub.",
+    definition: [
+      "Mixtape est une application Android gratuite et libre qui enregistre les vidéos d'Instagram, de TikTok, de YouTube et de plus de 1000 autres sites dans des playlists, sur votre téléphone.",
+      'Elle les enchaîne hors ligne et écran éteint, en vidéo ou en son seul.',
+      'Tout se télécharge sur le téléphone lui-même : ni serveur, ni compte, ni pub.',
+    ],
+    featureList: [
+      "Enregistrer les vidéos d'Instagram, TikTok, YouTube et plus de 1000 sites depuis le menu de partage d'Android",
+      "Des playlists à soi, qui mélangent les vidéos de n'importe quel site",
+      "Lecture écran éteint, avec les commandes sur l'écran de verrouillage",
+      'Lecture hors ligne des vidéos téléchargées',
+      'Téléchargement du son seul',
+      'Android Auto',
+      "La face B : un espace privé pour les playlists que vous préférez garder pour vous. Passez-y une playlist : elle disparaît de l'accueil, du menu de partage, de la galerie du téléphone et des notifications. Pour y entrer, appuyez longuement sur le logo, puis utilisez votre empreinte.",
+      'Ajouter des vidéos et des sons déjà sur le téléphone',
+      "Envoyer une playlist à quelqu'un sous forme de liste de liens",
+    ],
+    ogImageAlt: 'Mixtape : vos vidéos préférées, en mixtape',
     otherLang: 'English',
     github: 'GitHub',
     h1: ['Vos vidéos préférées,', 'en mixtape.'],
@@ -98,6 +140,7 @@ module.exports = {
     fine: 'Gratuit et libre. Android 14 ou plus récent. Sans compte, sans pub.',
     heroAlt: "Trois téléphones avec Mixtape : une playlist, l'accueil et le lecteur audio",
 
+    whatIsTitle: ["Qu'est-ce que", 'Mixtape ?'],
     whyTitle: ['Pourquoi', 'Mixtape ?'],
     why: [
       "J'avais des vidéos enregistrées partout : quelques playlists sur Instagram, d'autres sur TikTok, d'autres encore sur YouTube.",
@@ -140,7 +183,7 @@ module.exports = {
       ['Ce que vous avez déjà', "Ajoutez des vidéos et des sons déjà présents sur votre téléphone. Déplacez-les dans Mixtape ou laissez-les à leur place : Mixtape ne déplace et ne supprime jamais un fichier lié."],
       ['Envoyez une mixtape', "Envoyez une playlist à quelqu'un sous la forme d'un simple message avec les liens. S'il a Mixtape, la même playlist se reconstruit sur son téléphone."],
       ['Vidéos réservées aux membres', "Connectez un compte Instagram, TikTok ou Vimeo pour les vidéos réservées aux membres. Vous vous identifiez sur la page du site : Mixtape ne voit jamais votre mot de passe."],
-      ['Rien ne quitte votre téléphone', "Il n'y a ni compte à créer ni serveur, ni pub ni traceur. Vos téléchargements sont des fichiers ordinaires, dans les dossiers de votre téléphone."],
+      ['Ni serveur, ni compte', "Mixtape télécharge sur votre téléphone et garde tout dessus : pas de serveur à nous, pas de compte à créer, ni pub ni traceur. Elle ne parle qu'aux sites d'où vous téléchargez, et à GitHub pour tenir yt-dlp à jour. Vos téléchargements sont des fichiers ordinaires, dans les dossiers de votre téléphone."],
     ],
 
     installTitle: 'Sur votre téléphone en une minute',
@@ -158,5 +201,6 @@ module.exports = {
     footLegal:
       "Ne téléchargez que ce que vous avez le droit de conserver, et respectez les conditions des sites que vous utilisez. Mixtape n'est affiliée ni à Instagram, ni à TikTok, ni à YouTube, ni à Vimeo, ni à aucun autre site.",
     links: { source: 'Code source', releases: 'Toutes les versions', issues: 'Signaler un problème', license: 'Licence' },
+    notFound: { title: 'Page introuvable', text: "Il n'y a rien à cette adresse.", home: 'Retour à Mixtape' },
   },
 };

@@ -24,6 +24,15 @@
       });
       if (!video.paused) requestAnimationFrame(paint);
     };
+    // The demo (3.7 MB) loads and plays only while it is on screen. Without this script it
+    // keeps its controls; with reduced motion asked for, it keeps them and waits for a tap.
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      video.controls = false;
+      new IntersectionObserver((entries) => {
+        if (entries[0].isIntersecting) video.play().catch(() => {});
+        else video.pause();
+      }, { threshold: 0.3 }).observe(video);
+    }
     video.addEventListener('play', paint);
     video.addEventListener('pause', paint);
     video.addEventListener('seeked', paint);

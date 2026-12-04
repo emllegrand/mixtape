@@ -21,6 +21,8 @@
   <img src="docs/readme/hero.png" width="92%" alt="A playlist, the home screen and the audio player">
 </p>
 
+Mixtape is a free, open-source Android app that saves videos from Instagram, TikTok, YouTube and 1000+ other sites into playlists on your phone. It plays them back to back, offline and with the screen off, as videos or as sound only. Everything is downloaded on the phone itself: no server, no account, no ads. Website: [mymixtape.app](https://mymixtape.app/) ([en français](https://mymixtape.app/fr/)).
+
 ## Why Mixtape
 
 I had saved videos everywhere: a few playlists on Instagram, others on TikTok, more on YouTube. Each time I wanted to hear one, I had to open the right app, find the menu where it kept my saves and scroll down to the video. And most of them I listen to more than I watch, but the sound stopped as soon as the screen went off. I wanted all of it in one app, in playlists of my own that I could start in two taps and leave playing with the phone in my pocket. So I wrote Mixtape.

@@ -98,6 +98,7 @@ h1 span { display: block; }
 
 .why { padding-top: calc(var(--overlap) + clamp(44px, 6vw, 100px)); padding-bottom: clamp(56px, 8vw, 120px); }
 .why .wrap { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: clamp(20px, 4vw, 64px); }
+.why .wrap + .wrap { margin-top: clamp(44px, 6vw, 90px); padding-top: clamp(44px, 6vw, 90px); border-top: 1px solid var(--rule); }
 .why h2 { color: var(--amber); }
 .why h2 span { display: block; }
 .why p { font-size: 19px; color: var(--soft); max-width: 56ch; }

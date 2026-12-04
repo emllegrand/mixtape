@@ -17,7 +17,7 @@ const types = {
   '.css': 'text/css; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
 };
-const pages = ['mockups/site-features', 'mockups/home-no-player', 'mockups/home-sections', 'mockups/home-gap', 'mockups/add', 'mockups/whats-new', 'mockups/queue', 'mockups/tutorial', 'mockups/launch', 'mockups/collection', 'mockups/hidden', 'mockups/home', 'mockups/featured', 'mockups', 'logos'];
+const pages = ['mockups/social-banner', 'mockups/site-definition', 'mockups/site-features', 'mockups/home-no-player', 'mockups/home-sections', 'mockups/home-gap', 'mockups/add', 'mockups/whats-new', 'mockups/queue', 'mockups/tutorial', 'mockups/launch', 'mockups/collection', 'mockups/hidden', 'mockups/home', 'mockups/featured', 'mockups', 'logos'];
 
 http.createServer((request, response) => {
   let wanted = decodeURIComponent(request.url.split('?')[0]);
