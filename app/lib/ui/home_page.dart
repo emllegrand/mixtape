@@ -12,6 +12,7 @@ import '../app/theme.dart';
 import '../core/download_batch.dart';
 import '../core/models.dart';
 import 'add_flow.dart';
+import 'collection_screen.dart';
 import 'collections_screen.dart';
 import 'dialogs.dart';
 import 'mini_player.dart';
@@ -844,6 +845,8 @@ class _RecentTile extends ConsumerWidget {
                   data.itemsOf[collection.id] ?? const [],
                   startId: item.id,
                 ),
+        // The same menu as in the playlist: rename, move, share, delete…
+        onLongPress: () => showItemMenu(context, ref, item),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
