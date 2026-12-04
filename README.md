@@ -9,8 +9,6 @@
 
 <p align="center">
   <a href="../../releases/latest"><img src="docs/readme/download-button.svg" height="56" alt="Download the APK"></a>
-  &nbsp;
-  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.intee.mixtape%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Femllegrand%2Fmixtape%22%2C%22author%22%3A%22emllegrand%22%2C%22name%22%3A%22Mixtape%22%7D"><img src="docs/readme/badge-obtainium.png" height="56" alt="Get it on Obtainium"></a>
 </p>
 
 <p align="center">
@@ -78,7 +76,13 @@ You can send a playlist to a friend through any messaging app. Mixtape writes a 
 
 Get the latest APK from the [Releases](../../releases/latest) page. You need Android 14 or later on a 64-bit phone (`arm64-v8a`). The app is in English and French.
 
-Mixtape doesn't update itself. To be told about new versions, add this repository to [Obtainium](https://obtainium.imranr.dev), which installs and updates apps straight from their GitHub releases: the badge at the top of this page does it in one tap.
+Mixtape doesn't update itself. To be told about new versions, add this repository to [Obtainium](https://obtainium.imranr.dev), which installs and updates apps straight from their GitHub releases. You can also paste `https://github.com/emllegrand/mixtape` into Obtainium's "Add app" screen.
+
+<p>
+  <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.intee.mixtape%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2Femllegrand%2Fmixtape%22%2C%22author%22%3A%22emllegrand%22%2C%22name%22%3A%22Mixtape%22%7D"><img src="docs/readme/badge-obtainium.png" height="56" alt="Get it on Obtainium"></a>
+  <br>
+  <sub>The Obtainium badge only works on an Android phone with <a href="https://obtainium.imranr.dev">Obtainium</a> installed: tap it there.</sub>
+</p>
 
 > [!NOTE]
 > Mixtape is young. It is used every day on a Pixel, but it hasn't met many other phones yet. If something breaks, please [open an issue](../../issues).
