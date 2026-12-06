@@ -142,7 +142,8 @@ function homeBody(t, { assets, otherHref }) {
 <header class="hero">
   ${topBar(t, otherHref)}
   <div class="wrap">
-    <h1 class="d">${t.h1.map((line) => `<span>${esc(line)}</span>`).join(' ')}</h1>
+    <h1 class="headline">${esc(t.headline)}</h1>
+    <p class="d slogan">${t.slogan.map((line) => `<span>${esc(line)}</span>`).join(' ')}</p>
     <div class="hero-grid">
       <div>
         <p class="lede">${esc(t.lede)}</p>

@@ -21,7 +21,7 @@ const definition = t.definition.join(' ');
 
 /** The hero, with what each proposal changes. */
 function hero({ lede = t.lede, title } = {}) {
-  const slogan = t.h1.map((line) => `<span>${esc(line)}</span>`).join(' ');
+  const slogan = t.slogan.map((line) => `<span>${esc(line)}</span>`).join(' ');
   return `<header class="hero">
   <div class="top wrap"><a class="brand" href="#">${logo}Mixtape</a><nav class="top-links"><a class="gh" href="#">GitHub</a><a class="lang" href="#">English</a></nav></div>
   <div class="wrap">

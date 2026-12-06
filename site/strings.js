@@ -32,7 +32,9 @@ module.exports = {
     ogImageAlt: 'Mixtape: your favorite videos, as a mixtape',
     otherLang: 'Français',
     github: 'GitHub',
-    h1: ['Your favorite videos,', 'as a mixtape.'],
+    // The page's H1: says what the app is. The slogan under it is the big display text.
+    headline: 'Mixtape, the open-source Android app that keeps your videos in playlists and plays them with the screen off',
+    slogan: ['Your favorite videos,', 'as a mixtape.'],
     lede:
       'Share a reel, a TikTok or a YouTube video from any app. Mixtape downloads it to your phone, files it in a playlist, and keeps playing when you lock the screen.',
     download: 'Download for Android',
@@ -132,7 +134,8 @@ module.exports = {
     ogImageAlt: 'Mixtape : vos vidéos préférées, en mixtape',
     otherLang: 'English',
     github: 'GitHub',
-    h1: ['Vos vidéos préférées,', 'en mixtape.'],
+    headline: "Mixtape, l'app Android libre qui garde vos vidéos en playlists et les joue écran éteint",
+    slogan: ['Vos vidéos préférées,', 'en mixtape.'],
     lede:
       "Partagez un reel, un TikTok ou une vidéo YouTube depuis n'importe quelle app. Mixtape la télécharge sur votre téléphone, la range dans une playlist et continue de jouer quand vous verrouillez l'écran.",
     download: 'Télécharger pour Android',

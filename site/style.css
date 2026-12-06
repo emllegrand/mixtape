@@ -79,6 +79,10 @@ h2 { font-size: clamp(42px, 6.4vw, 96px); }
 
 h1 { font-size: clamp(48px, 9vw, 126px); padding-top: clamp(14px, 3vw, 44px); }
 h1 span { display: block; }
+/* Home: a plain line says what the app is (the H1); the slogan under it is the display text. */
+h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", sans-serif; padding-top: clamp(14px, 2vw, 30px); max-width: 44ch; }
+.slogan { font-size: clamp(48px, 9vw, 126px); padding-top: 10px; }
+.slogan span { display: block; }
 
 .hero-grid {
   display: grid;
@@ -378,7 +382,7 @@ code {
   .art { margin-top: 0; margin-inline: -3vw; }
   .how .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "phone" "steps"; grid-template-rows: none; }
   .phone { width: min(60%, 250px); border-width: 8px; border-radius: 36px; }
-  h1 { font-size: clamp(44px, 14.6vw, 120px); }
+  h1, .slogan { font-size: clamp(44px, 14.6vw, 120px); }
   .rows div { grid-template-columns: minmax(0, 1fr); }
   .install ol { grid-template-columns: minmax(0, 1fr); }
   .install li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 18px; align-items: start; }
