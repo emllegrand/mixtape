@@ -113,7 +113,7 @@ module.exports = {
       description: 'Is Mixtape free? Does it work on iPhone, offline, with the screen off, in the car? Which sites work, where are the files, and is the APK safe?',
       h1: 'Questions',
       lede: 'Short answers about Mixtape, limits included.',
-      homeTitle: 'Questions',
+      homeTitle: 'Questions about Mixtape',
       homeMore: 'All the questions',
       // `home: true`: also on the home page.
       questions: [
@@ -235,7 +235,7 @@ module.exports = {
       description: "Mixtape est-elle gratuite ? Marche-t-elle sur iPhone, hors ligne, écran éteint, en voiture ? Quels sites, où sont les fichiers, l'APK est-il sûr ?",
       h1: 'Questions',
       lede: 'Des réponses courtes sur Mixtape, limites comprises.',
-      homeTitle: 'Questions',
+      homeTitle: 'Questions sur Mixtape',
       homeMore: 'Toutes les questions',
       questions: [
         { q: "Qu'est-ce que Mixtape ?", a: "Mixtape est une application Android gratuite et libre qui enregistre les vidéos d'Instagram, de TikTok, de YouTube et de plus de 1000 autres sites dans des playlists, sur votre téléphone. Elle les enchaîne hors ligne et écran éteint, en vidéo ou en son seul. Tout se télécharge sur le téléphone lui-même : ni serveur, ni compte, ni pub." },

@@ -44,7 +44,7 @@ module.exports = {
     heroAlt: 'Three phones showing Mixtape: a playlist, the home screen and the audio player',
 
     whatIsTitle: ['What is', 'Mixtape?'],
-    whyTitle: ['Why', 'I made it'],
+    whyTitle: ['Why', 'I made Mixtape'],
     why: [
       'I had saved videos everywhere: a few playlists on Instagram, others on TikTok, more on YouTube.',
       'Each time I wanted to hear one, I had to open the right app, find the menu where it kept my saves and scroll down to the video. And most of them I listen to more than I watch, but the sound stopped as soon as the screen went off.',
@@ -53,7 +53,7 @@ module.exports = {
 
     sites: [...sites, 'and 1000 more'],
 
-    howTitle: 'How it works',
+    howTitle: 'How Mixtape works',
     demoAlt: 'A reel shared from Instagram to a playlist, downloaded, then still playing with the phone locked',
     steps: [
       ['Share', "In Instagram, TikTok, YouTube or any app with a Share button, tap Share and pick a playlist. Mixtape puts your playlists right in Android's share menu."],
@@ -70,13 +70,13 @@ module.exports = {
       grip: 'Drag to reveal the hidden side',
     },
     car: {
-      title: 'And in the car',
+      title: 'And in the car, with Android Auto',
       lead: "Plug the phone in: your playlists are on the car's screen, through Android Auto.",
       more: 'Play one from the start, shuffle it, or resume the last one you were listening to.',
       alt: "Mixtape's playlists on a car's screen",
     },
 
-    whatTitle: 'What it does',
+    whatTitle: 'What Mixtape does',
     shots: ['Home: your mixtapes', 'A playlist', 'The video player', 'Audio only'],
     features: [
       ['1000+ sites', 'Mixtape runs yt-dlp on your phone, the engine behind most video downloaders, and keeps it up to date by itself.'],
@@ -89,7 +89,7 @@ module.exports = {
       ['No server, no account', "Mixtape downloads on your phone and keeps everything there: no server of ours, no account to create, no ads, no trackers. It only talks to the sites you download from, and to GitHub to keep yt-dlp up to date. Your downloads are ordinary files in your phone's folders."],
     ],
 
-    installTitle: 'On your phone in a minute',
+    installTitle: 'Install Mixtape in a minute',
     install: [
       ['Download the APK', (size) => `Tap the button below on your Android phone. The file is ${size}.`],
       ['Open it', 'Android asks whether your browser may install apps. Allow it: that question comes up for every app from outside Google Play.'],
@@ -154,7 +154,7 @@ module.exports = {
 
     sites: [...sites, 'et 1000 autres'],
 
-    howTitle: 'Comment ça marche',
+    howTitle: 'Comment marche Mixtape',
     demoAlt: "Un reel partagé depuis Instagram vers une playlist, téléchargé, puis qui continue de jouer téléphone verrouillé",
     steps: [
       ['Partagez', "Dans Instagram, TikTok, YouTube ou toute app qui a un bouton Partager, touchez Partager et choisissez une playlist. Mixtape place vos playlists directement dans le menu de partage d'Android."],
@@ -171,13 +171,13 @@ module.exports = {
       grip: 'Faites glisser pour révéler la face B',
     },
     car: {
-      title: 'Et en voiture',
+      title: 'Et en voiture, avec Android Auto',
       lead: "Branchez le téléphone : vos playlists sont sur l'écran de la voiture, grâce à Android Auto.",
       more: 'Lancez-en une du début ou en aléatoire, ou reprenez la dernière écoutée.',
       alt: "Les playlists de Mixtape sur l'écran d'une voiture",
     },
 
-    whatTitle: "Ce qu'elle fait",
+    whatTitle: 'Ce que fait Mixtape',
     shots: ['Accueil : vos mixtapes', 'Une playlist', 'Le lecteur vidéo', 'Son seul'],
     features: [
       ['Plus de 1000 sites', "Mixtape fait tourner yt-dlp sur votre téléphone, le moteur de la plupart des téléchargeurs de vidéos, et le met à jour toute seule."],
@@ -190,7 +190,7 @@ module.exports = {
       ['Ni serveur, ni compte', "Mixtape télécharge sur votre téléphone et garde tout dessus : pas de serveur à nous, pas de compte à créer, ni pub ni traceur. Elle ne parle qu'aux sites d'où vous téléchargez, et à GitHub pour tenir yt-dlp à jour. Vos téléchargements sont des fichiers ordinaires, dans les dossiers de votre téléphone."],
     ],
 
-    installTitle: 'Sur votre téléphone en une minute',
+    installTitle: 'Installer Mixtape en une minute',
     install: [
       ["Téléchargez l'APK", (size) => `Touchez le bouton ci-dessous depuis votre téléphone Android. Le fichier pèse ${size}.`],
       ['Ouvrez-le', "Android demande si votre navigateur peut installer des apps. Autorisez-le : cette question apparaît pour toute app qui ne vient pas de Google Play."],

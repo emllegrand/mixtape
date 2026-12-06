@@ -60,7 +60,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-r
   text-transform: uppercase;
   line-height: 0.9;
 }
-h2 { font-size: clamp(42px, 6.4vw, 96px); }
+h2 { font-size: clamp(38px, 5.4vw, 80px); text-wrap: balance; }
 /* French capitals carry accents: give the lines room so they don't touch the line above. */
 :lang(fr) .d { line-height: 1.04; }
 :lang(fr) .sign { line-height: 0.74; }
