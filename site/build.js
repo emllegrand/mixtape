@@ -1,8 +1,10 @@
 // Builds the website, in English (/) and French (/fr/), into site/dist: the home page, the
-// Install, Privacy and Questions pages, 404.html, robots.txt, sitemap.xml and llms.txt.
+// Install, Privacy and Questions pages, 404.html, robots.txt, sitemap.xml, llms.txt and the IndexNow key.
 //   node site/build.js              the site, as GitHub Pages serves it
 //   node site/build.js --preview    the home page holding both languages (#fr switches),
 //                                   without <html>/<head>, to look at before publishing
+//   node site/build.js --indexnow   prints the body of an IndexNow request for every page,
+//                                   without building (the Pages workflow sends it after deploying)
 // No dependencies. The home page's text is in strings.js, the other pages' in pages.js,
 // the look in style.css.
 const fs = require('fs');
@@ -26,6 +28,10 @@ const release = {
 const signing = { dn: 'CN=Mixtape', sha256: 'fdb8dcc1a398af5db155996fcc56c20865294efa1e863c128c04ba5bc1145b36' };
 const repo = 'https://github.com/emllegrand/mixtape';
 const siteUrl = 'https://mymixtape.app/';
+// IndexNow tells Bing (and through it ChatGPT and Copilot), Yandex, Seznam and Naver that pages
+// changed. The key is public by design: served at /<key>.txt, it only shows the requests come
+// from whoever controls the site. Changing it is harmless.
+const indexNowKey = '68af98617ca7d6451556792ab7da31cd';
 // Visit counts: GoatCounter, no cookies and no personal data, so no consent banner. The footer
 // and the Privacy page say so.
 const stats = `<script data-goatcounter="https://mymixtape.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`;
@@ -514,6 +520,13 @@ function write(address, html) {
   fs.writeFileSync(path.join(dir, 'index.html'), html);
 }
 
+if (process.argv.includes('--indexnow')) {
+  const urlList = ['en', 'fr'].flatMap((code) => ['home', ...subpages].map((key) => absolute(key, code)));
+  const body = { host: new URL(siteUrl).host, key: indexNowKey, keyLocation: `${siteUrl}${indexNowKey}.txt`, urlList };
+  console.log(JSON.stringify(body));
+  process.exit(0);
+}
+
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 copyAssets();
@@ -562,5 +575,6 @@ ${switcher}</script>
   fs.writeFileSync(path.join(out, 'robots.txt'), robots);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap());
   fs.writeFileSync(path.join(out, 'llms.txt'), llms());
-  console.log(`site: site/dist (${written.join(' ')}, 404.html, robots.txt, sitemap.xml, llms.txt)`);
+  fs.writeFileSync(path.join(out, `${indexNowKey}.txt`), indexNowKey);
+  console.log(`site: site/dist (${written.join(' ')}, 404.html, robots.txt, sitemap.xml, llms.txt, ${indexNowKey}.txt)`);
 }
