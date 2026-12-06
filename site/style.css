@@ -15,6 +15,19 @@
   src: url(/assets/archivo-latin-ext.woff2) format("woff2");
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
+/* Line lengths are in em, not ch: a ch is the width of the font's "0", which differs in the
+   stand-in font below, and would change where lines break. (1ch of Archivo is 0.574em; 0.625em
+   at weight 800.)
+   Until Archivo arrives, the phone's own Arial (or Roboto on Android) stands in, scaled to take
+   the same width, so lines break in the same places and the page doesn't jump when the font
+   swaps. Weight 900 is the extra-condensed display face, hence the much smaller scale.
+   Ratios measured on the site's texts, Archivo against each font. */
+@font-face { font-family: "Archivo fallback"; font-weight: 400 600; src: local("Arial"), local("ArialMT"); size-adjust: 98%; }
+@font-face { font-family: "Archivo fallback"; font-weight: 700 800; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 102.6%; }
+@font-face { font-family: "Archivo fallback"; font-weight: 900; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 70.8%; }
+@font-face { font-family: "Archivo fallback R"; font-weight: 400 600; src: local("Roboto"), local("Roboto-Regular"); size-adjust: 98.6%; }
+@font-face { font-family: "Archivo fallback R"; font-weight: 700 800; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 108.9%; }
+@font-face { font-family: "Archivo fallback R"; font-weight: 900; src: local("Roboto Bold"), local("Roboto-Bold"); size-adjust: 76.4%; }
 
 :root {
   --amber: #ffb020;
@@ -36,7 +49,7 @@ body {
   margin: 0;
   background: var(--ink);
   color: var(--cream);
-  font: 400 17px/1.55 Archivo, "Helvetica Neue", Arial, sans-serif;
+  font: 400 17px/1.55 Archivo, "Archivo fallback", "Archivo fallback R", "Helvetica Neue", Arial, sans-serif;
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
 }
@@ -54,7 +67,7 @@ a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-r
 
 /* The display voice. */
 .d {
-  font-family: Archivo, "Arial Narrow", Impact, sans-serif;
+  font-family: Archivo, "Archivo fallback", "Archivo fallback R", "Arial Narrow", Impact, sans-serif;
   font-stretch: 62%;
   font-weight: 900;
   text-transform: uppercase;
@@ -80,7 +93,7 @@ h2 { font-size: clamp(38px, 5.4vw, 80px); text-wrap: balance; }
 h1 { font-size: clamp(48px, 9vw, 126px); padding-top: clamp(14px, 3vw, 44px); }
 h1 span { display: block; }
 /* Home: a plain line says what the app is (the H1); the slogan under it is the display text. */
-h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", sans-serif; padding-top: clamp(14px, 2vw, 30px); max-width: 44ch; }
+h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Archivo fallback", "Archivo fallback R", sans-serif; padding-top: clamp(14px, 2vw, 30px); max-width: 27.5em; }
 .slogan { font-size: clamp(48px, 9vw, 126px); padding-top: 10px; }
 .slogan span { display: block; }
 
@@ -91,7 +104,7 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
   align-items: start;
   padding-top: clamp(22px, 3.4vw, 48px);
 }
-.lede { font-size: clamp(18px, 1.75vw, 24px); line-height: 1.42; font-weight: 500; max-width: 33ch; }
+.lede { font-size: clamp(18px, 1.75vw, 24px); line-height: 1.42; font-weight: 500; max-width: 18.9em; }
 .cta { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 28px; }
 .btn {
   display: inline-flex; align-items: center; gap: 14px;
@@ -105,7 +118,7 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: none; }
 .link { font-weight: 700; text-underline-offset: 4px; text-decoration-thickness: 2px; }
-.fine { margin-top: 20px; font-size: 15px; font-weight: 500; max-width: 34ch; }
+.fine { margin-top: 20px; font-size: 15px; font-weight: 500; max-width: 19.5em; }
 
 /* The phones stand on the edge of the poster and step into the next section. */
 .art { position: relative; margin-top: clamp(-84px, -5vw, 0px); margin-bottom: calc(-1 * var(--overlap)); }
@@ -118,9 +131,9 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
 .why .wrap + .wrap { margin-top: clamp(44px, 6vw, 90px); padding-top: clamp(44px, 6vw, 90px); border-top: 1px solid var(--rule); }
 .why h2 { color: var(--amber); }
 .why h2 span { display: block; }
-.why p { font-size: 19px; color: var(--soft); max-width: 56ch; }
+.why p { font-size: 19px; color: var(--soft); max-width: 32.1em; }
 .why p + p { margin-top: 1.1em; }
-.why p.big { font-size: clamp(24px, 2.8vw, 38px); line-height: 1.22; font-weight: 600; color: var(--cream); max-width: 25ch; }
+.why p.big { font-size: clamp(24px, 2.8vw, 38px); line-height: 1.22; font-weight: 600; color: var(--cream); max-width: 14.3em; }
 
 /* ── Sites ticker ─────────────────────────────────────────────────────── */
 
@@ -151,15 +164,15 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
 .steps { grid-area: steps; list-style: none; display: grid; gap: clamp(18px, 2.4vw, 32px); }
 .steps li { transition: opacity 0.3s ease; }
 .steps h3 { font-size: clamp(30px, 3.6vw, 52px); }
-.steps p { margin-top: 8px; font-size: 18px; max-width: 46ch; }
+.steps p { margin-top: 8px; font-size: 18px; max-width: 26.4em; }
 .steps .bar { height: 4px; margin-top: 14px; border-radius: 4px; background: rgba(21, 23, 28, 0.14); overflow: hidden; }
 .steps .bar b { display: block; width: 0; height: 100%; background: var(--ink); }
 .steps.synced li:not(.on) { opacity: 0.36; }
 
 /* ── The hidden side and the car ──────────────────────────────────────── */
 
-.lead { margin-top: 18px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.3; font-weight: 600; max-width: 26ch; }
-.lead + p { margin-top: 14px; font-size: 18px; max-width: 46ch; }
+.lead { margin-top: 18px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.3; font-weight: 600; max-width: 14.9em; }
+.lead + p { margin-top: 14px; font-size: 18px; max-width: 26.4em; }
 .two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(24px, 5vw, 80px); align-items: center; }
 
 /* A phone, sized by --w */
@@ -286,7 +299,7 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
   padding-block: clamp(18px, 2.2vw, 30px); border-top: 1px solid var(--rule);
 }
 .rows dt { font-size: clamp(28px, 3.4vw, 48px); transition: color 0.15s ease; }
-.rows dd { font-size: 18px; color: var(--soft); max-width: 56ch; }
+.rows dd { font-size: 18px; color: var(--soft); max-width: 32.1em; }
 .rows div:hover dt { color: var(--amber); }
 
 /* ── Install ──────────────────────────────────────────────────────────── */
@@ -300,12 +313,12 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
 .install li { counter-increment: n; border-top: 4px solid var(--ink); padding-top: 14px; }
 .install li::before {
   content: counter(n); display: block;
-  font: 900 clamp(76px, 9vw, 132px) / 0.85 Archivo, "Arial Narrow", Impact, sans-serif; font-stretch: 62%;
+  font: 900 clamp(76px, 9vw, 132px) / 0.85 Archivo, "Archivo fallback", "Archivo fallback R", "Arial Narrow", Impact, sans-serif; font-stretch: 62%;
 }
 .install h3 { margin-top: 12px; font-size: clamp(26px, 2.7vw, 38px); }
-.install li p { margin-top: 8px; font-size: 17.5px; font-weight: 500; max-width: 38ch; }
+.install li p { margin-top: 8px; font-size: 17.5px; font-weight: 500; max-width: 21.8em; }
 .install .cta { margin-top: clamp(30px, 4vw, 52px); }
-.install .notes { margin-top: 20px; font-size: 15.5px; font-weight: 500; max-width: 72ch; }
+.install .notes { margin-top: 20px; font-size: 15.5px; font-weight: 500; max-width: 41.3em; }
 
 /* ── Questions, on the home page ──────────────────────────────────────── */
 
@@ -323,20 +336,20 @@ h1.headline { font: 800 clamp(17px, 1.6vw, 21px) / 1.3 Archivo, "Arial Narrow", 
 .qs details[open] summary::after { transform: rotate(45deg); }
 .qs summary:hover { color: var(--amber); }
 .qs summary:focus-visible { outline: 3px solid var(--amber); outline-offset: 3px; border-radius: 6px; }
-.qs details p { padding-bottom: 22px; font-size: 18px; color: var(--soft); max-width: 62ch; }
+.qs details p { padding-bottom: 22px; font-size: 18px; color: var(--soft); max-width: 35.6em; }
 .qs .more { border-top: 1px solid var(--rule); padding-top: 22px; font-size: 18px; }
 
 /* ── Other pages: Install, Privacy, Questions ─────────────────────────── */
 
 .hero.sub { padding-bottom: clamp(44px, 6vw, 92px); }
 .sub h1 { font-size: clamp(52px, 8.4vw, 118px); }
-.sub .lede { margin-top: clamp(16px, 2vw, 26px); max-width: 46ch; }
+.sub .lede { margin-top: clamp(16px, 2vw, 26px); max-width: 26.4em; }
 
 .doc { padding-block: clamp(48px, 7vw, 104px) clamp(24px, 4vw, 60px); }
 .doc h2 { margin-top: clamp(52px, 6.5vw, 92px); font-size: clamp(36px, 4.6vw, 64px); color: var(--amber); scroll-margin-top: 24px; }
 .doc .wrap > h2:first-child { margin-top: 0; }
 .doc p, .doc li { font-size: 18px; color: var(--soft); }
-.doc p, .doc ul, .doc ol { margin-top: 16px; max-width: 66ch; }
+.doc p, .doc ul, .doc ol { margin-top: 16px; max-width: 37.9em; }
 .doc h2 + * { margin-top: 22px; }
 .doc ul, .doc ol { padding-left: 1.3em; display: grid; gap: 10px; }
 .doc li::marker { color: var(--amber); font-weight: 800; }
@@ -367,8 +380,8 @@ code {
 
 .foot { padding-top: clamp(40px, 6vw, 84px); overflow: hidden; font-size: 16px; color: var(--soft); }
 .foot .wrap { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 4fr); gap: clamp(24px, 5vw, 80px); }
-.foot p { max-width: 62ch; }
-.foot small { display: block; margin-top: 16px; font-size: 14px; color: var(--dim); max-width: 70ch; }
+.foot p { max-width: 35.6em; }
+.foot small { display: block; margin-top: 16px; font-size: 14px; color: var(--dim); max-width: 40.2em; }
 .foot nav { display: grid; gap: 9px; justify-items: start; align-content: start; font-weight: 700; color: var(--cream); }
 .foot nav a { text-underline-offset: 4px; }
 /* The poster signs off with its name, as wide as the page. */
@@ -378,7 +391,7 @@ code {
 
 @media (max-width: 860px) {
   .hero-grid, .why .wrap, .foot .wrap { grid-template-columns: minmax(0, 1fr); }
-  .lede, .fine { max-width: 40ch; }
+  .lede, .fine { max-width: 23em; }
   .art { margin-top: 0; margin-inline: -3vw; }
   .how .wrap { grid-template-columns: minmax(0, 1fr); grid-template-areas: "title" "phone" "steps"; grid-template-rows: none; }
   .phone { width: min(60%, 250px); border-width: 8px; border-radius: 36px; }
