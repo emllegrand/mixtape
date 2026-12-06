@@ -1,13 +1,15 @@
-// Builds the landing page, in English (/) and French (/fr/), into site/dist, with 404.html,
-// robots.txt, sitemap.xml and llms.txt next to it.
+// Builds the website, in English (/) and French (/fr/), into site/dist: the home page, the
+// Install, Privacy and Questions pages, 404.html, robots.txt, sitemap.xml and llms.txt.
 //   node site/build.js              the site, as GitHub Pages serves it
-//   node site/build.js --preview    one page holding both languages (#fr switches),
+//   node site/build.js --preview    the home page holding both languages (#fr switches),
 //                                   without <html>/<head>, to look at before publishing
-// No dependencies. The text is in strings.js, the look in style.css.
+// No dependencies. The home page's text is in strings.js, the other pages' in pages.js,
+// the look in style.css.
 const fs = require('fs');
 const path = require('path');
 
 const strings = require('./strings.js');
+const pageTexts = require('./pages.js');
 const { hiddenScreen, carScreen } = require('./screens.js');
 
 // To update at each release. `sha256` is the APK's digest, as GitHub shows it on the release
@@ -19,9 +21,13 @@ const release = {
   sha256: '722570af8318e0bfb1786e31cb18855912767f5e95d2bafaaf32357d0c8302ec',
   size: { en: '68 MB', fr: '68 Mo' },
 };
+// The certificate every release is signed with (apksigner verify --print-certs). It never changes:
+// Android refuses an update signed with another one.
+const signing = { dn: 'CN=Mixtape', sha256: 'fdb8dcc1a398af5db155996fcc56c20865294efa1e863c128c04ba5bc1145b36' };
 const repo = 'https://github.com/emllegrand/mixtape';
 const siteUrl = 'https://mymixtape.app/';
-// Visit counts: GoatCounter, no cookies and no personal data, so no consent banner. The footer says so.
+// Visit counts: GoatCounter, no cookies and no personal data, so no consent banner. The footer
+// and the Privacy page say so.
 const stats = `<script data-goatcounter="https://mymixtape.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`;
 // What Obtainium is and where to get it. (The README badge uses the deep link that opens the app;
 // here most visitors won't have it installed, and that link would lead them nowhere.)
@@ -31,13 +37,57 @@ const here = __dirname;
 const out = path.join(here, 'dist');
 const css = fs.readFileSync(path.join(here, 'style.css'), 'utf8');
 const js = fs.readFileSync(path.join(here, 'script.js'), 'utf8');
-const fonts =
-  '<link rel="preconnect" href="https://fonts.googleapis.com">' +
-  '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' +
-  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">';
+// Archivo is served by the site itself (assets/archivo-*.woff2, SIL Open Font License, see
+// assets/archivo-OFL.txt): no request to Google. style.css declares it.
+const fonts = '<link rel="preload" href="/assets/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>';
+const assets = '/assets/';
 
 const esc = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const call = (value, arg) => (typeof value === 'function' ? value(arg) : value);
+const other = (code) => (code === 'en' ? 'fr' : 'en');
+
+// ── The pages ─────────────────────────────────────────────────────────────
+
+const dateText = (locale) =>
+  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(release.date));
+const facts = {
+  release,
+  signing,
+  repo,
+  obtainium,
+  file: release.apk.split('/').pop(),
+  date: { en: dateText('en-GB'), fr: dateText('fr-FR') },
+};
+const subpages = ['install', 'privacy', 'faq'];
+const texts = Object.fromEntries(
+  ['en', 'fr'].map((code) => [code, Object.fromEntries(subpages.map((key) => [key, pageTexts[code][key](facts)]))]),
+);
+
+/** A page's address on the site, from the root: "/", "/fr/", "/install/", "/fr/installer/"… */
+function href(key, code) {
+  if (key === 'home') return code === 'en' ? '/' : '/fr/';
+  const page = texts[code][key];
+  if (!page) throw new Error(`no page "${key}"`);
+  return `/${page.slug}`;
+}
+const absolute = (key, code) => siteUrl + href(key, code).slice(1);
+
+/** Text with [words](address) links and `code`. An address starting with @ is a page of the site. */
+function inline(text, code) {
+  return esc(text)
+    .replace(/`([^`]+)`/g, '<code>$1</code>')
+    .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, words, address) => {
+      if (address.startsWith('@')) {
+        const [key, anchor] = address.slice(1).split('#');
+        address = href(key, code) + (anchor ? `#${anchor}` : '');
+      }
+      return `<a class="link" href="${address}">${words}</a>`;
+    });
+}
+/** The same text without its markup, for the structured data. */
+const plain = (text) => text.replace(/`([^`]+)`/g, '$1').replace(/\[([^\]]+)\]\([^)\s]+\)/g, '$1');
+
+// ── Pieces shared by every page ───────────────────────────────────────────
 
 const logo = `<svg viewBox="112 134 288 244" aria-hidden="true"><g fill="currentColor">
 <rect x="124" y="146" width="32" height="220" rx="16"/><rect x="182" y="168" width="32" height="176" rx="16"/>
@@ -45,27 +95,58 @@ const logo = `<svg viewBox="112 134 288 244" aria-hidden="true"><g fill="current
 <rect x="356" y="234" width="32" height="44" rx="16"/></g></svg>`;
 const arrow = `<svg viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4v15M7.5 13l6.5 6.5 6.5-6.5M6 24h16"/></svg>`;
 
-/** The page's content for one language. `assets` is the path to the assets folder, `otherHref` the other language. */
-function body(t, { assets, otherHref }) {
+/** The download button. Clicks are counted as the GoatCounter event "download-<where>". */
+function downloadButton(t, where) {
+  return `<a class="btn" href="${release.apk}" data-goatcounter-click="download-${where}" data-goatcounter-title="Download APK (${where})">${arrow}<span>${esc(t.download)}<small>${esc(t.downloadNote(release.size[t.code]))}</small></span></a>`;
+}
+
+function topBar(t, otherHref) {
+  return `<div class="top wrap">
+    <a class="brand" href="${href('home', t.code)}">${logo}Mixtape</a>
+    <nav class="top-links">
+      <a class="gh" href="${repo}">${esc(t.github)}</a>
+      <a class="lang" href="${otherHref}" hreflang="${other(t.code)}">${esc(t.otherLang)}</a>
+    </nav>
+  </div>`;
+}
+
+function footer(t, otherHref) {
+  const p = texts[t.code];
+  return `<footer class="foot">
+  <div class="wrap">
+    <div>
+      <p>${esc(t.footAbout)}</p>
+      <small>${esc(t.footLegal)}</small>
+    </div>
+    <nav>
+      ${subpages.map((key) => `<a href="${href(key, t.code)}">${esc(p[key].nav)}</a>`).join('\n      ')}
+      <a href="${repo}">${esc(t.links.source)}</a>
+      <a href="${repo}/releases">${esc(t.links.releases)}</a>
+      <a href="${repo}/issues">${esc(t.links.issues)}</a>
+      <a href="${repo}/blob/main/LICENSE">${esc(t.links.license)} GPL-3.0</a>
+      <a href="${otherHref}" hreflang="${other(t.code)}">${esc(t.otherLang)}</a>
+    </nav>
+  </div>
+  <div class="sign d" aria-hidden="true">Mixtape</div>
+</footer>`;
+}
+
+// ── The home page ─────────────────────────────────────────────────────────
+
+/** The home page's content for one language. `assets` is the path to the assets folder, `otherHref` the other language. */
+function homeBody(t, { assets, otherHref }) {
   const size = release.size[t.code];
-  // Clicks are counted as "download-top" and "download-bottom" (GoatCounter events).
-  const button = (where) => `<a class="btn" href="${release.apk}" data-goatcounter-click="download-${where}" data-goatcounter-title="Download APK (${where})">${arrow}<span>${esc(t.download)}<small>${esc(t.downloadNote(size))}</small></span></a>`;
+  const faq = texts[t.code].faq;
   const ticker = t.sites.map((site) => `<span>${esc(site)}</span>`).join('');
   return `
 <header class="hero">
-  <div class="top wrap">
-    <a class="brand" href="${repo}">${logo}Mixtape</a>
-    <nav class="top-links">
-      <a class="gh" href="${repo}">${esc(t.github)}</a>
-      <a class="lang" href="${otherHref}" hreflang="${t.code === 'en' ? 'fr' : 'en'}">${esc(t.otherLang)}</a>
-    </nav>
-  </div>
+  ${topBar(t, otherHref)}
   <div class="wrap">
     <h1 class="d">${t.h1.map((line) => `<span>${esc(line)}</span>`).join(' ')}</h1>
     <div class="hero-grid">
       <div>
         <p class="lede">${esc(t.lede)}</p>
-        <div class="cta">${button('top')}<a class="link" href="${repo}">${esc(t.seeCode)}</a></div>
+        <div class="cta">${downloadButton(t, 'top')}<a class="link" href="${repo}">${esc(t.seeCode)}</a></div>
         <p class="fine">${esc(t.fine)}</p>
       </div>
       <div class="art">
@@ -145,92 +226,142 @@ function body(t, { assets, otherHref }) {
     <ol>
       ${t.install.map(([title, text]) => `<li><h3 class="d">${esc(title)}</h3><p>${esc(call(text, size))}</p></li>`).join('\n      ')}
     </ol>
-    <div class="cta">${button('bottom')}</div>
-    <p class="notes">${esc(t.installNotes)} <a class="link" href="${obtainium}">${esc(t.obtainium)}</a>.</p>
+    <div class="cta">${downloadButton(t, 'bottom')}</div>
+    <p class="notes">${esc(t.installNotes)} <a class="link" href="${obtainium}">${esc(t.obtainium)}</a>. <a class="link" href="${href('install', t.code)}">${esc(t.installMore)}</a></p>
+  </div>
+</section>
+
+<section class="faq">
+  <div class="wrap">
+    <h2 class="d">${esc(faq.homeTitle)}</h2>
+    <div class="qs">
+      ${faq.questions.filter((item) => item.home).map((item) => `<details><summary>${esc(item.q)}</summary><p>${inline(item.a, t.code)}</p></details>`).join('\n      ')}
+      <p class="more"><a class="link" href="${href('faq', t.code)}">${esc(faq.homeMore)}</a></p>
+    </div>
   </div>
 </section>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <div>
-      <p>${esc(t.footAbout)}</p>
-      <small>${esc(t.footLegal)}</small>
-    </div>
-    <nav>
-      <a href="${repo}">${esc(t.links.source)}</a>
-      <a href="${repo}/releases">${esc(t.links.releases)}</a>
-      <a href="${repo}/issues">${esc(t.links.issues)}</a>
-      <a href="${repo}/blob/main/LICENSE">${esc(t.links.license)} GPL-3.0</a>
-      <a href="${otherHref}">${esc(t.otherLang)}</a>
-    </nav>
-  </div>
-  <div class="sign d" aria-hidden="true">Mixtape</div>
-</footer>`;
+${footer(t, otherHref)}`;
 }
 
-const urls = { en: siteUrl, fr: `${siteUrl}fr/` };
+// ── The other pages ───────────────────────────────────────────────────────
+
+const anchorOf = (text) =>
+  text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
+function block(item, t) {
+  if (item.h2) return `<h2 class="d"${item.id ? ` id="${item.id}"` : ''}>${esc(item.h2)}</h2>`;
+  if (item.p) return `<p>${inline(item.p, t.code)}</p>`;
+  if (item.ul) return `<ul>${item.ul.map((line) => `<li>${inline(line, t.code)}</li>`).join('')}</ul>`;
+  if (item.ol) return `<ol>${item.ol.map((line) => `<li>${inline(line, t.code)}</li>`).join('')}</ol>`;
+  if (item.dl) return `<dl class="facts">${item.dl.map(([term, text]) => `<div><dt>${esc(term)}</dt><dd>${inline(text, t.code)}</dd></div>`).join('')}</dl>`;
+  if (item.button) return `<div class="cta">${downloadButton(t, 'install')}</div>`;
+  throw new Error(`unknown block ${JSON.stringify(item)}`);
+}
+
+function subBody(t, key) {
+  const page = texts[t.code][key];
+  const content =
+    key === 'faq'
+      ? page.questions.map((item) => `<div class="qa" id="${anchorOf(item.q)}"><h2>${esc(item.q)}</h2><p>${inline(item.a, t.code)}</p></div>`).join('\n    ')
+      : page.blocks.map((item) => block(item, t)).join('\n    ');
+  return `
+<header class="hero sub">
+  ${topBar(t, href(key, other(t.code)))}
+  <div class="wrap">
+    <h1 class="d">${esc(page.h1)}</h1>
+    <p class="lede">${esc(page.lede)}</p>
+  </div>
+</header>
+
+<main class="doc${key === 'faq' ? ' qa-list' : ''}">
+  <div class="wrap">
+    ${content}
+  </div>
+</main>
+
+${footer(t, href(key, other(t.code)))}`;
+}
+
+// ── Head, structured data ─────────────────────────────────────────────────
 
 /** Schema.org data describing the app and the site, for search engines. Only facts the page also states. */
-function structuredData(t) {
-  const data = {
-    '@context': 'https://schema.org',
-    '@graph': [
-      {
-        '@type': 'WebSite',
-        '@id': `${siteUrl}#website`,
-        url: urls[t.code],
-        name: 'Mixtape',
-        inLanguage: t.code,
-      },
-      {
-        '@type': 'SoftwareApplication',
-        '@id': `${siteUrl}#app`,
-        name: 'Mixtape',
-        url: urls[t.code],
-        description: t.definition.join(' '),
-        applicationCategory: 'MultimediaApplication',
-        operatingSystem: 'Android 14 or later',
-        softwareRequirements: t.code === 'fr' ? 'Android 14 ou plus récent, téléphone 64 bits' : 'Android 14 or later, 64-bit phone',
-        softwareVersion: release.version,
-        datePublished: release.date,
-        downloadUrl: release.apk,
-        fileSize: release.size.en.replace(' ', ''),
-        inLanguage: ['en', 'fr'],
-        isAccessibleForFree: true,
-        offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
-        license: 'https://www.gnu.org/licenses/gpl-3.0.html',
-        image: `${siteUrl}assets/og.png`,
-        screenshot: [1, 2, 3, 4].map((i) => `${siteUrl}assets/shot-${i}.webp`),
-        featureList: t.featureList,
-        sameAs: [repo],
-      },
-    ],
-  };
+function structuredData(t, key) {
+  const website = { '@type': 'WebSite', '@id': `${siteUrl}#website`, url: absolute('home', t.code), name: 'Mixtape', inLanguage: t.code };
+  const graph = [website];
+  if (key === 'home') {
+    graph.push({
+      '@type': 'SoftwareApplication',
+      '@id': `${siteUrl}#app`,
+      name: 'Mixtape',
+      url: absolute('home', t.code),
+      description: t.definition.join(' '),
+      applicationCategory: 'MultimediaApplication',
+      operatingSystem: 'Android 14 or later',
+      softwareRequirements: t.code === 'fr' ? 'Android 14 ou plus récent, téléphone 64 bits' : 'Android 14 or later, 64-bit phone',
+      softwareVersion: release.version,
+      datePublished: release.date,
+      downloadUrl: release.apk,
+      fileSize: release.size.en.replace(' ', ''),
+      inLanguage: ['en', 'fr'],
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' },
+      license: 'https://www.gnu.org/licenses/gpl-3.0.html',
+      image: `${siteUrl}assets/og.png`,
+      screenshot: [1, 2, 3, 4].map((i) => `${siteUrl}assets/shot-${i}.webp`),
+      featureList: t.featureList,
+      sameAs: [repo],
+    });
+  } else {
+    const page = texts[t.code][key];
+    const webPage = {
+      '@type': key === 'faq' ? 'FAQPage' : 'WebPage',
+      '@id': `${absolute(key, t.code)}#page`,
+      url: absolute(key, t.code),
+      name: page.title,
+      description: page.description,
+      inLanguage: t.code,
+      isPartOf: { '@id': `${siteUrl}#website` },
+      about: { '@id': `${siteUrl}#app` },
+    };
+    if (key === 'faq') {
+      webPage.mainEntity = page.questions.map((item) => ({
+        '@type': 'Question',
+        name: item.q,
+        acceptedAnswer: { '@type': 'Answer', text: plain(item.a) },
+      }));
+    }
+    graph.push(webPage);
+  }
   // Inside <script>, only "</" could end the element early.
-  return JSON.stringify(data, null, 1).replace(/<\//g, '<\\/');
+  return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }, null, 1).replace(/<\//g, '<\\/');
 }
 
 /** A complete page, as served. */
-function page(t, { assets, otherHref, url }) {
-  const other = t.code === 'en' ? 'fr' : 'en';
+function page(t, key) {
+  const home = key === 'home';
+  const sub = home ? null : texts[t.code][key];
+  const title = home ? t.title : sub.title;
+  const description = home ? t.description : sub.description;
+  const url = absolute(key, t.code);
   return `<!doctype html>
 <html lang="${t.code}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${esc(t.title)}</title>
-<meta name="description" content="${esc(t.description)}">
+<title>${esc(title)}</title>
+<meta name="description" content="${esc(description)}">
 <link rel="canonical" href="${url}">
-<link rel="alternate" hreflang="en" href="${urls.en}">
-<link rel="alternate" hreflang="fr" href="${urls.fr}">
-<link rel="alternate" hreflang="x-default" href="${urls.en}">
+<link rel="alternate" hreflang="en" href="${absolute(key, 'en')}">
+<link rel="alternate" hreflang="fr" href="${absolute(key, 'fr')}">
+<link rel="alternate" hreflang="x-default" href="${absolute(key, 'en')}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Mixtape">
 <meta property="og:locale" content="${t.locale}">
-<meta property="og:locale:alternate" content="${strings[other].locale}">
-<meta property="og:title" content="${esc(t.ogTitle)}">
-<meta property="og:description" content="${esc(t.description)}">
+<meta property="og:locale:alternate" content="${strings[other(t.code)].locale}">
+<meta property="og:title" content="${esc(home ? t.ogTitle : title)}">
+<meta property="og:description" content="${esc(description)}">
 <meta property="og:url" content="${url}">
 <meta property="og:image" content="${siteUrl}assets/og.png">
 <meta property="og:image:width" content="1280">
@@ -241,16 +372,14 @@ function page(t, { assets, otherHref, url }) {
 <link rel="icon" href="${assets}mixtape.svg" type="image/svg+xml">
 ${fonts}
 <script type="application/ld+json">
-${structuredData(t)}
+${structuredData(t, key)}
 </script>
 <style>
 ${css}</style>
 </head>
 <body>
-${body(t, { assets, otherHref })}
-<script>
-${js}</script>
-${stats}
+${home ? homeBody(t, { assets, otherHref: href('home', other(t.code)) }) : subBody(t, key)}
+${home ? `<script>\n${js}</script>\n` : ''}${stats}
 </body>
 </html>
 `;
@@ -259,7 +388,7 @@ ${stats}
 /** The page GitHub Pages serves for any missing address, in both languages. Its links are absolute: it can be served at any depth. */
 function notFoundPage() {
   const part = (t) => `<div lang="${t.code}"><h1 class="d">${esc(t.notFound.title)}</h1><p class="lede">${esc(t.notFound.text)}</p>
-    <div class="cta"><a class="btn" href="${urls[t.code]}"><span>${esc(t.notFound.home)}</span></a></div></div>`;
+    <div class="cta"><a class="btn" href="${href('home', t.code)}"><span>${esc(t.notFound.home)}</span></a></div></div>`;
   return `<!doctype html>
 <html lang="en">
 <head>
@@ -268,7 +397,7 @@ function notFoundPage() {
 <title>${esc(strings.en.notFound.title)} · Mixtape</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffb020">
-<link rel="icon" href="/assets/mixtape.svg" type="image/svg+xml">
+<link rel="icon" href="${assets}mixtape.svg" type="image/svg+xml">
 ${fonts}
 <style>
 ${css}
@@ -291,6 +420,8 @@ ${stats}
 `;
 }
 
+// ── Files for robots and AI tools ─────────────────────────────────────────
+
 const robots = `User-agent: *
 Allow: /
 
@@ -299,21 +430,24 @@ Sitemap: ${siteUrl}sitemap.xml
 
 /** Every indexable page, each with its translations. No <lastmod>: a build date would not be a real change date. */
 function sitemap() {
-  const alternates = Object.entries(urls)
-    .map(([code, href]) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${href}"/>`)
-    .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${urls.en}"/>`)
-    .join('\n');
-  const entries = Object.values(urls).map((loc) => `  <url>\n    <loc>${loc}</loc>\n${alternates}\n  </url>`).join('\n');
+  const entries = ['home', ...subpages].flatMap((key) => {
+    const alternates = ['en', 'fr']
+      .map((code) => `    <xhtml:link rel="alternate" hreflang="${code}" href="${absolute(key, code)}"/>`)
+      .concat(`    <xhtml:link rel="alternate" hreflang="x-default" href="${absolute(key, 'en')}"/>`)
+      .join('\n');
+    return ['en', 'fr'].map((code) => `  <url>\n    <loc>${absolute(key, code)}</loc>\n${alternates}\n  </url>`);
+  });
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
-${entries}
+${entries.join('\n')}
 </urlset>
 `;
 }
 
-/** A plain summary for AI tools (llmstxt.org), from the same facts as the page. */
+/** A plain summary for AI tools (llmstxt.org), from the same facts as the pages. */
 function llms() {
   const t = strings.en;
+  const p = texts.en;
   return `# Mixtape
 
 > ${t.definition.join(' ')}
@@ -328,6 +462,7 @@ Mixtape is an Android app. You share a video from any app (Instagram, TikTok, Yo
 - Media are stored locally, as ordinary files in the phone's folders.
 - Current version: ${release.version} (${release.date}), an APK of ${release.size.en} distributed on GitHub. Not on Google Play for now. Updates can be followed with Obtainium.
 - APK SHA-256: ${release.sha256}
+- Signing certificate: ${signing.dn}, SHA-256 ${signing.sha256}
 
 ## Features
 
@@ -339,10 +474,17 @@ ${t.featureList.map((feature) => `- ${feature}`).join('\n')}
 - Android only, version 14 or later.
 - A site can refuse a download or change in a way that breaks it until yt-dlp is updated.
 - Not supported: whole playlists from a site, live streams, DRM-protected sites.
+- Android Auto shows apps installed outside Google Play only after "Unknown sources" is ticked in its developer settings.
+
+## Pages
+
+- [Home](${absolute('home', 'en')}) ([French](${absolute('home', 'fr')}))
+- [${p.install.h1}](${absolute('install', 'en')}): ${p.install.description}
+- [${p.privacy.h1}](${absolute('privacy', 'en')}): ${p.privacy.description}
+- [${p.faq.h1}](${absolute('faq', 'en')}): ${p.faq.description}
 
 ## Links
 
-- [Website](${urls.en}) ([French](${urls.fr}))
 - [Download the APK](${release.apk})
 - [Source code](${repo})
 - [All versions](${repo}/releases)
@@ -354,6 +496,8 @@ Download only what you have the right to keep, and respect the terms of the site
 `;
 }
 
+// ── Writing it out ────────────────────────────────────────────────────────
+
 function copyAssets() {
   const to = path.join(out, 'assets');
   fs.mkdirSync(to, { recursive: true });
@@ -362,13 +506,21 @@ function copyAssets() {
   }
 }
 
+/** Writes a page at its address: "/fr/installer/" goes to dist/fr/installer/index.html. */
+function write(address, html) {
+  const dir = path.join(out, ...address.split('/').filter(Boolean));
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(path.join(dir, 'index.html'), html);
+}
+
 fs.rmSync(out, { recursive: true, force: true });
-fs.mkdirSync(path.join(out, 'fr'), { recursive: true });
+fs.mkdirSync(out, { recursive: true });
 copyAssets();
 
 if (process.argv.includes('--preview')) {
+  // Shown outside the site: relative asset paths, and the font from Google, since /assets/ isn't there.
   const part = (t, hidden) =>
-    `<div data-lang="${t.code}" lang="${t.code}"${hidden ? ' hidden' : ''}>${body(t, { assets: 'assets/', otherHref: t.code === 'en' ? '#fr' : '#en' })}</div>`;
+    `<div data-lang="${t.code}" lang="${t.code}"${hidden ? ' hidden' : ''}>${homeBody(t, { assets: 'assets/', otherHref: t.code === 'en' ? '#fr' : '#en' })}</div>`;
   const switcher = `{
   const show = () => {
     const lang = location.hash === '#fr' ? 'fr' : 'en';
@@ -386,7 +538,7 @@ if (process.argv.includes('--preview')) {
     path.join(out, 'index.html'),
     `<title>Mixtape landing page</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-${fonts}
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
 <style>
 ${css}</style>
 ${part(strings.en, false)}
@@ -398,11 +550,16 @@ ${switcher}</script>
   );
   console.log('preview: site/dist/index.html (both languages)');
 } else {
-  fs.writeFileSync(path.join(out, 'index.html'), page(strings.en, { assets: 'assets/', otherHref: 'fr/', url: siteUrl }));
-  fs.writeFileSync(path.join(out, 'fr', 'index.html'), page(strings.fr, { assets: '../assets/', otherHref: '../', url: `${siteUrl}fr/` }));
+  const written = [];
+  for (const code of ['en', 'fr']) {
+    for (const key of ['home', ...subpages]) {
+      write(href(key, code), page(strings[code], key));
+      written.push(href(key, code));
+    }
+  }
   fs.writeFileSync(path.join(out, '404.html'), notFoundPage());
   fs.writeFileSync(path.join(out, 'robots.txt'), robots);
   fs.writeFileSync(path.join(out, 'sitemap.xml'), sitemap());
   fs.writeFileSync(path.join(out, 'llms.txt'), llms());
-  console.log('site: site/dist (index.html, fr/index.html, 404.html, robots.txt, sitemap.xml, llms.txt)');
+  console.log(`site: site/dist (${written.join(' ')}, 404.html, robots.txt, sitemap.xml, llms.txt)`);
 }

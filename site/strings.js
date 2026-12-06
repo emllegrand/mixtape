@@ -96,6 +96,7 @@ module.exports = {
     installNotes:
       "You need Android 14 or later on a 64-bit phone. Mixtape isn't on Google Play for now, and it doesn't update itself: to be told about new versions, add it to",
     obtainium: 'Obtainium',
+    installMore: 'Fingerprints, permissions and updates: the Install page.',
 
     footAbout:
       "Mixtape is free software, under the GPL-3.0 license. I built it with Claude Code, Anthropic's AI coding tool: I decided what the app does and how it looks, and tested every version on my phone; Claude Code wrote most of the code.",
@@ -195,6 +196,7 @@ module.exports = {
     installNotes:
       "Il faut Android 14 ou plus récent, sur un téléphone 64 bits. Mixtape n'est pas sur Google Play pour l'instant, et ne se met pas à jour toute seule : pour être prévenu des nouvelles versions, ajoutez-la à",
     obtainium: 'Obtainium',
+    installMore: 'Empreintes, autorisations et mises à jour : la page Installer.',
 
     footAbout:
       "Mixtape est un logiciel libre, sous licence GPL-3.0. Je l'ai construite avec Claude Code, l'outil de programmation par IA d'Anthropic : j'ai décidé de ce que fait l'app et de son apparence, et testé chaque version sur mon téléphone ; Claude Code a écrit l'essentiel du code.",

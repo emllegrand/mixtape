@@ -96,6 +96,7 @@ Written on 2026-11-30. Nothing has been seen in a car: only the analysis, the ca
 - "Play" from the car or the headset when nothing is loaded: the last collection played resumes at its last video.
 - By voice: "play Feel good on Mixtape" starts the collection with that name.
 - Seen by the author on 2026-11-30: the tabs, resume, the collections and playback work; the thumbnail showed full screen, but neither in the lists nor on the player card in split screen (next to the GPS).
+- 2026-12-05: the author confirms Android Auto works very well in a real car.
 - Fixed afterwards, never seen: images now go through a `content://com.intee.mixtape.art/…` address (`ArtProvider.kt`), readable by Android Auto. To check: thumbnails in "Mixtapes" (each collection's cover, the media item's image for "Resume"), in a collection ("Play all", "Shuffle", each item) and in "Recent"; the player card in split screen; the lock screen and the phone notification still with their image. A hidden-side collection played from the phone stays without an image.
 
 ### 11. Sending a mixtape to someone
