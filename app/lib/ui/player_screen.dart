@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:audio_service/audio_service.dart';
-import 'package:flutter/services.dart' show SystemUiOverlayStyle;
+import 'package:flutter/services.dart' show SystemChrome, SystemUiMode, SystemUiOverlayStyle;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:media_kit_video/media_kit_video.dart';
@@ -18,7 +18,12 @@ import '../l10n/strings.dart';
 /// Full-screen player, in the spirit of reels: the video fills the whole screen,
 /// the controls are laid over it. Sound keeps going when the phone is locked.
 ///
-/// Tap: pause or play. Double tap on the right or left: ten
+/// While a video plays, the controls (seek bar, buttons, back, share) fade
+/// away after the delay chosen in Settings, along with Android's status and
+/// navigation bars; a tap brings them back. They stay while paused and for
+/// audio only, and stay hidden from one video to the next.
+///
+/// Tap: pause or play (or, when the controls are hidden, show them). Double tap on the right or left: ten
 /// seconds forward or back. Swipe up or down: the next or
 /// previous media item enters the screen, following the finger.
 class PlayerScreen extends ConsumerStatefulWidget {
@@ -44,13 +49,148 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
 
   static const _seekStep = Duration(seconds: 10);
 
+  /// False once the hiding delay has run out. What is on screen is
+  /// [_controlsVisible], which also looks at what is playing.
+  bool _controlsShown = true;
+  Timer? _hideTimer;
+
+  /// Playback is stopped for good. Between two media items the player says
+  /// "not playing" for an instant: that is not a pause, and must not bring
+  /// the controls back. So a stop only counts once it has lasted.
+  late bool _paused = !_handler.player.state.playing;
+  Timer? _pauseTimer;
+  static const _pauseAfter = Duration(milliseconds: 600);
+
+  /// Android's bars are hidden along with the controls.
+  bool _barsHidden = false;
+
+  /// Room taken by Android's bars when they are shown. Kept while they are
+  /// hidden, so that the controls do not jump as they fade.
+  double _topInset = 0;
+  double _bottomInset = 0;
+  late final StreamSubscription<bool> _playingChanges;
+  late final StreamSubscription<MediaItem?> _itemChanges;
+
+  @override
+  void initState() {
+    super.initState();
+    // Pausing brings the controls back; playing again restarts the delay.
+    _playingChanges = _handler.player.stream.playing.listen((playing) {
+      if (mounted) _onPlaying(playing);
+    });
+    // Going from a video to audio only (or back) changes what is shown.
+    _itemChanges = _handler.mediaItem.listen((_) {
+      if (mounted) setState(() {});
+    });
+    _armHideTimer();
+  }
+
   @override
   void dispose() {
+    _hideTimer?.cancel();
+    _pauseTimer?.cancel();
+    if (_barsHidden) SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+    _playingChanges.cancel();
+    _itemChanges.cancel();
     _slide.dispose();
     super.dispose();
   }
 
-  void _togglePlay() => _handler.player.state.playing ? _handler.pause() : _handler.play();
+  /// The controls only go away over a video that is playing.
+  bool get _controlsVisible =>
+      _controlsShown || _paused || (_handler.currentItem?.audioOnly ?? false);
+
+  void _onPlaying(bool playing) {
+    _pauseTimer?.cancel();
+    _pauseTimer = null;
+    if (!playing) {
+      _pauseTimer = Timer(_pauseAfter, () {
+        if (mounted && !_handler.player.state.playing) _setPaused();
+      });
+    } else if (_paused) {
+      // Playing again after a pause: the delay starts over.
+      _paused = false;
+      _wakeControls();
+    } else if (_controlsShown && _hideTimer == null) {
+      _armHideTimer();
+    }
+  }
+
+  void _setPaused() {
+    _hideTimer?.cancel();
+    _hideTimer = null;
+    setState(() {
+      _paused = true;
+      _controlsShown = true;
+    });
+  }
+
+  /// Hides or shows Android's bars with the controls.
+  void _syncBars() {
+    final hide = !_controlsVisible;
+    if (hide == _barsHidden) return;
+    _barsHidden = hide;
+    SystemChrome.setEnabledSystemUIMode(
+      hide ? SystemUiMode.immersiveSticky : SystemUiMode.edgeToEdge,
+    );
+  }
+
+  /// Starts the hiding delay again, if there is one and something is playing.
+  void _armHideTimer() {
+    _hideTimer?.cancel();
+    _hideTimer = null;
+    final seconds = ref.read(libraryProvider).controlsHideSeconds;
+    // With a screen reader, controls that vanish are a trap: keep them.
+    final assisted = WidgetsBinding.instance.accessibilityFeatures.accessibleNavigation;
+    if (seconds <= 0 || assisted || !_handler.player.state.playing) return;
+    _hideTimer = Timer(Duration(seconds: seconds), () {
+      _hideTimer = null;
+      if (mounted) setState(() => _controlsShown = false);
+    });
+  }
+
+  /// Shows the controls and starts the delay again.
+  void _wakeControls() {
+    setState(() => _controlsShown = true);
+    _armHideTimer();
+  }
+
+  /// A finger on the controls: they stay as long as it is down.
+  void _holdControls() {
+    _hideTimer?.cancel();
+    _hideTimer = null;
+  }
+
+  /// Wraps controls laid over the video: they fade out with the delay, and
+  /// take no touch while hidden.
+  Widget _fading(Widget child) {
+    final visible = _controlsVisible;
+    return Listener(
+      onPointerDown: (_) => _holdControls(),
+      onPointerUp: (_) => _armHideTimer(),
+      onPointerCancel: (_) => _armHideTimer(),
+      child: IgnorePointer(
+        ignoring: !visible,
+        child: AnimatedOpacity(
+          opacity: visible ? 1 : 0,
+          duration: const Duration(milliseconds: 200),
+          child: child,
+        ),
+      ),
+    );
+  }
+
+  /// A tap on the picture: with the controls hidden it only brings them
+  /// back; otherwise it pauses or plays.
+  void _onTap() {
+    if (!_controlsVisible) return _wakeControls();
+    if (_handler.player.state.playing) {
+      _setPaused(); // a pause asked for here shows at once
+      _handler.pause();
+    } else {
+      _handler.play();
+    }
+  }
 
   void _onDoubleTap(double width) {
     final direction = _doubleTapAt.dx > width / 2 ? 1 : -1;
@@ -106,6 +246,14 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
 
   @override
   Widget build(BuildContext context) {
+    // A new delay chosen in Settings applies from the next time it starts.
+    ref.listen(libraryProvider.select((s) => s.controlsHideSeconds), (_, _) => _wakeControls());
+    _syncBars();
+    final insets = MediaQuery.paddingOf(context);
+    if (!_barsHidden) {
+      _topInset = insets.top;
+      _bottomInset = insets.bottom;
+    }
     return AnnotatedRegion<SystemUiOverlayStyle>(
       // Light icons in the status bar, which sits over the video.
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent),
@@ -120,7 +268,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
               children: [
                 GestureDetector(
                   behavior: HitTestBehavior.opaque,
-                  onTap: _togglePlay,
+                  onTap: _onTap,
                   onDoubleTapDown: (details) => _doubleTapAt = details.localPosition,
                   onDoubleTap: () => _onDoubleTap(width),
                   onVerticalDragUpdate: (details) => _onDragUpdate(details, height),
@@ -202,7 +350,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                   left: 0,
                   right: 0,
                   bottom: 0,
-                  child: DecoratedBox(
+                  child: _fading(DecoratedBox(
                     // Dark gradient so that the controls stay readable on a bright video.
                     decoration: const BoxDecoration(
                       gradient: LinearGradient(
@@ -211,8 +359,8 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                         colors: [Colors.transparent, Colors.black87],
                       ),
                     ),
-                    child: SafeArea(
-                      top: false,
+                    child: Padding(
+                      padding: EdgeInsets.only(bottom: _bottomInset),
                       child: Padding(
                         padding: const EdgeInsets.only(top: 32, bottom: 8),
                         child: Column(
@@ -224,18 +372,19 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                         ),
                       ),
                     ),
-                  ),
+                  )),
                 ),
                 Positioned(
                   left: 4,
                   top: 0,
-                  child: SafeArea(
-                    child: IconButton(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: _topInset),
+                    child: _fading(IconButton(
                       onPressed: () => Navigator.of(context).maybePop(),
                       icon: const Icon(Icons.arrow_back, color: Colors.white),
                       style: IconButton.styleFrom(backgroundColor: Colors.black26),
                       tooltip: tr.back,
-                    ),
+                    )),
                   ),
                 ),
                 // Share the original link of the current media item. A media item from the
@@ -243,8 +392,9 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                 Positioned(
                   right: 4,
                   top: 0,
-                  child: SafeArea(
-                    child: StreamBuilder<MediaItem?>(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: _topInset),
+                    child: _fading(StreamBuilder<MediaItem?>(
                       stream: _handler.mediaItem,
                       builder: (context, _) {
                         final current = _handler.currentItem;
@@ -265,7 +415,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                           tooltip: tr.shareLink,
                         );
                       },
-                    ),
+                    )),
                   ),
                 ),
               ],

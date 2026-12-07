@@ -579,6 +579,17 @@ class Strings {
       'Les vidéos et les sons n\'apparaîtront plus dans la galerie ni dans '
           'les autres apps du téléphone.',
       'Videos and audio will no longer appear in the gallery or in the phone\'s other apps.');
+  String get hideControls =>
+      _t('Masquer les commandes du lecteur', 'Hide the player controls');
+  String hideControlsAfter(int seconds) => seconds == 0
+      ? _t('Jamais', 'Never')
+      : _t('Après $seconds secondes', 'After $seconds seconds');
+  String hideControlsHint(int seconds) => seconds == 0
+      ? _t('Les commandes restent affichées sur la vidéo.', 'The controls stay over the video.')
+      : _t(
+          'Après $seconds secondes de lecture d\'une vidéo. '
+              'Touchez l\'écran pour les revoir.',
+          'After $seconds seconds of video playback. Tap the screen to bring them back.');
   String get spaceUsed => _t('Place occupée', 'Space used');
   String spaceUsedDetail(String size, int count, {required bool hidden}) => english
       ? '$size for ${videos(count)}, in the phone\'s '

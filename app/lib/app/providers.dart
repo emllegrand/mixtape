@@ -34,6 +34,7 @@ class LibraryState {
     this.faceB = false,
     this.faceBScreenshots = false,
     this.tutorialSeen = false,
+    this.controlsHideSeconds = 3,
   });
 
   /// The whole library, both sides. Screens display [shown].
@@ -48,6 +49,9 @@ class LibraryState {
 
   /// The tutorial on the empty home screen has already been closed.
   final bool tutorialSeen;
+
+  /// Seconds of video playback before the player hides its controls; 0: never.
+  final int controlsHideSeconds;
 
   /// The library of the side shown.
   Library get shown => library.face(private: faceB);
@@ -86,6 +90,7 @@ class LibraryState {
         faceB: faceB,
         faceBScreenshots: faceBScreenshots,
         tutorialSeen: tutorialSeen,
+        controlsHideSeconds: controlsHideSeconds,
       );
 }
 
@@ -158,6 +163,7 @@ class LibraryController extends Notifier<LibraryState> {
       faceB: _faceB,
       faceBScreenshots: _service.store.faceBScreenshots,
       tutorialSeen: _service.store.tutorialSeen,
+      controlsHideSeconds: _service.store.controlsHideSeconds,
     );
   }
 
@@ -477,6 +483,11 @@ class LibraryController extends Notifier<LibraryState> {
 
   void setTutorialSeen() {
     _service.store.tutorialSeen = true;
+    state = _read();
+  }
+
+  void setControlsHideSeconds(int value) {
+    _service.store.controlsHideSeconds = value;
     state = _read();
   }
 

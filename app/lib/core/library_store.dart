@@ -207,6 +207,19 @@ class LibraryStore {
   set hideMedia(bool value) =>
       locked(() => _writeJson(_prefs, {...?_readJson(_prefs), 'hide_media': value}));
 
+  /// Delays offered for [controlsHideSeconds]; 0 means never.
+  static const controlsHideChoices = [3, 5, 10, 0];
+
+  /// Seconds of video playback after which the full-screen player hides its
+  /// controls. 0: they stay.
+  int get controlsHideSeconds {
+    final value = _readJson(_prefs)?['controls_hide_seconds'];
+    return value is int && controlsHideChoices.contains(value) ? value : 3;
+  }
+
+  set controlsHideSeconds(int value) =>
+      locked(() => _writeJson(_prefs, {...?_readJson(_prefs), 'controls_hide_seconds': value}));
+
   static String _lastKey(bool private) => private ? 'last_private_collection' : 'last_collection';
 
   /// Last collection played on a side, featured on its home screen.

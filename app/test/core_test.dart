@@ -355,6 +355,17 @@ void main() {
     expect(store.lastItems, {'c1': 'c', 'c2': 'b'});
   });
 
+  test('player controls: hidden after three seconds unless another delay is chosen', () {
+    expect(store.controlsHideSeconds, 3);
+    store.controlsHideSeconds = 10;
+    expect(store.controlsHideSeconds, 10);
+    store.controlsHideSeconds = 0; // never
+    expect(store.controlsHideSeconds, 0);
+    // A value that is not offered falls back to the default.
+    store.controlsHideSeconds = 7;
+    expect(store.controlsHideSeconds, 3);
+  });
+
   group('adding', () {
     test('an added link is queued and its download scheduled', () async {
       final c = service.createCollection('Musique');

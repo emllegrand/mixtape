@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../app/env.dart';
 import '../app/providers.dart';
 import '../app/theme.dart';
+import '../core/library_store.dart';
 import '../core/mixtape_share.dart';
 import '../core/models.dart';
 import 'dialogs.dart';
@@ -101,6 +102,31 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     await chooseLanguage(ref.read(serviceProvider).store, picked.isEmpty ? null : picked);
   }
 
+  /// Asks after how long the video player hides its controls.
+  Future<void> _pickHideControls() async {
+    final current = ref.read(libraryProvider).controlsHideSeconds;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => SafeArea(
+        child: ListView(
+          shrinkWrap: true,
+          children: [
+            for (final seconds in LibraryStore.controlsHideChoices)
+              ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 24),
+                title: Text(tr.hideControlsAfter(seconds)),
+                trailing: current == seconds ? const Icon(Icons.check, color: amber) : null,
+                onTap: () => Navigator.pop(context, seconds),
+              ),
+          ],
+        ),
+      ),
+    );
+    if (picked == null || picked == current) return;
+    ref.read(libraryProvider.notifier).setControlsHideSeconds(picked);
+  }
+
   /// Reads a received mixtape from the clipboard, asks for its name, creates it.
   Future<void> _importMixtape() async {
     final clipboard = await Clipboard.getData(Clipboard.kTextPlain);
@@ -159,6 +185,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               _ => tr.phoneLanguage,
             }),
             onTap: _pickLanguage,
+          ),
+          ListTile(
+            leading: const Icon(Icons.timer_outlined),
+            title: Text(tr.hideControls),
+            subtitle: Text(tr.hideControlsHint(state.controlsHideSeconds)),
+            onTap: _pickHideControls,
           ),
           SwitchListTile(
             secondary: const Icon(Icons.wifi),
