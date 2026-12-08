@@ -214,6 +214,47 @@ void main() {
     expect(media.files, isNot(contains(a)));
   });
 
+  group('videos from the photo picker (play flavor)', () {
+    const cached = '/data/cache/picked/1-0/clip.mp4';
+
+    LocalFile pickedFile() {
+      media.files.add(cached);
+      return const LocalFile(path: cached, audio: false, name: 'clip.mp4', durationS: 8, picked: true);
+    }
+
+    test('copied in, never linked, nothing to delete, no original reported as kept', () async {
+      final col = service.createCollection('Musique');
+      final report = await service.addLocal([pickedFile()], col.id, move: false);
+      expect(report.added, 1);
+      expect(report.originalsKept, 0);
+      final item = service.read().itemsOf(col.id).single;
+      expect(item.linked, isFalse);
+      expect(item.mediaPath, startsWith('/media/Mixtape/${col.folder}/'));
+      expect(item.sourceId, isNull);
+      expect(local.copies, [cached]);
+      expect(local.deleteRequests, isEmpty);
+    });
+
+    test('with moved sounds: only their originals are requested', () async {
+      final col = service.createCollection('Musique');
+      final report = await service.addLocal([pickedFile(), phoneFile(c3, audio: true)], col.id, move: true);
+      expect(report.added, 2);
+      expect(report.originalsKept, 0);
+      expect(local.deleteRequests, [
+        [c3],
+      ]);
+    });
+
+    test('with linked sounds: the sound stays a link, the video is copied', () async {
+      final col = service.createCollection('Musique');
+      await service.addLocal([pickedFile(), phoneFile(c3, audio: true)], col.id, move: false);
+      final items = service.read().itemsOf(col.id).toList();
+      expect(items.singleWhere((i) => i.audioOnly).linked, isTrue);
+      expect(items.singleWhere((i) => !i.audioOnly).linked, isFalse);
+      expect(local.deleteRequests, isEmpty);
+    });
+  });
+
   test('moving into a hidden collection copies into the hidden folder', () async {
     final col = service.createCollection('Secret', private: true);
     await service.addLocal([phoneFile(a)], col.id, move: true);

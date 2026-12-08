@@ -69,14 +69,26 @@ Future<void> addFromPhone(BuildContext context, WidgetRef ref, {String? collecti
     return;
   }
 
-  final move = await _askMove(context, files, target);
-  if (move == null || !context.mounted) return;
+  // Videos from Android's photo picker (`play` flavor) are always copied:
+  // the sheet only concerns the others.
+  final others = [for (final f in files) if (!f.picked) f];
+  final picked = files.length - others.length;
+  final move = others.isEmpty ? false : await _askMove(context, others, target);
+  if (move == null || !context.mounted) {
+    if (picked > 0) unawaited(bridge.clearPickedVideos());
+    return;
+  }
 
   final controller = ref.read(libraryProvider.notifier);
-  final report = move
-      ? await _moveWithProgress(context, controller, files, target.id)
-      // A link is immediate: no progress.
-      : await controller.addLocal(files, target.id, move: false);
+  final AddLocalReport report;
+  try {
+    report = move || picked > 0
+        ? await _moveWithProgress(context, controller, files, target.id, move: move)
+        // A link is immediate: no progress.
+        : await controller.addLocal(files, target.id, move: false);
+  } finally {
+    if (picked > 0) unawaited(bridge.clearPickedVideos());
+  }
 
   tellOutcome(
     context.mounted ? context : null,
@@ -243,20 +255,23 @@ class _MoveOption extends StatelessWidget {
   }
 }
 
-/// Moves the files under the progress dialog.
+/// Moves (or, without [move], only copies the picked videos, linking the
+/// rest) under the progress dialog.
 Future<AddLocalReport> _moveWithProgress(
   BuildContext context,
   LibraryController controller,
   List<LocalFile> files,
-  String collectionId,
-) =>
+  String collectionId, {
+  required bool move,
+}) =>
     _withProgress(
       context,
       files.length,
+      copying: !move,
       (onProgress) => controller.addLocal(
         files,
         collectionId,
-        move: true,
+        move: move,
         onProgress: (count, _) => onProgress(count),
       ),
     );
@@ -266,8 +281,9 @@ Future<AddLocalReport> _moveWithProgress(
 Future<T> _withProgress<T>(
   BuildContext context,
   int total,
-  Future<T> Function(void Function(int done) onProgress) work,
-) async {
+  Future<T> Function(void Function(int done) onProgress) work, {
+  bool copying = false,
+}) async {
   final done = ValueNotifier<int>(0);
   final navigator = Navigator.of(context);
   final dialog = DialogRoute<void>(
@@ -276,7 +292,7 @@ Future<T> _withProgress<T>(
     barrierDismissible: false,
     builder: (context) => PopScope(
       canPop: false,
-      child: _MovingDialog(done: done, total: total),
+      child: _MovingDialog(done: done, total: total, copying: copying),
     ),
   );
   unawaited(navigator.push(dialog));
@@ -294,11 +310,14 @@ Future<T> _withProgress<T>(
 
 /// "Moving 2 of 3", and the progress bar.
 class _MovingDialog extends StatelessWidget {
-  const _MovingDialog({required this.done, required this.total});
+  const _MovingDialog({required this.done, required this.total, this.copying = false});
 
   /// Files already copied.
   final ValueListenable<int> done;
   final int total;
+
+  /// Copies only, nothing moved: "Copying 2 of 3".
+  final bool copying;
 
   @override
   Widget build(BuildContext context) {
@@ -312,7 +331,7 @@ class _MovingDialog extends StatelessWidget {
           children: [
             // The one being copied; once all are copied, Android asks for approval.
             Text(
-              tr.movingProgress(min(count + 1, total), total),
+              (copying ? tr.copyingProgress : tr.movingProgress)(min(count + 1, total), total),
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 16),

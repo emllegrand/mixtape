@@ -2,7 +2,7 @@
 
 Android app for listening, screen off and back to back, to videos shared from Instagram, TikTok, Vimeo, YouTube or any site yt-dlp can read. The app downloads on the phone itself: there is no server. It is in French and English.
 
-Two flavors of the same code: `full` (every site, connected accounts, yt-dlp updates itself; released as an APK on GitHub) and `play` (the Google Play edition: YouTube refused, no account sign-in, yt-dlp pinned to the version shipped in the APK). The README explains them ("Why two flavors"). There is no separate repo for Google Play: GPL-3 requires publishing the code of the `play` flavor anyway.
+Two flavors of the same code: `full` (every site, connected accounts, yt-dlp updates itself; released as an APK on GitHub) and `play` (the Google Play edition: YouTube refused, no account sign-in, yt-dlp pinned to the version shipped in the APK, and no access to all the phone's videos: they are added through Android's photo picker and always copied in, see `PickedVideos.kt` and `hasVideoLibrary`). The README explains them ("Why two flavors"). There is no separate repo for Google Play: GPL-3 requires publishing the code of the `play` flavor anyway.
 
 If a `CLAUDE.local.md` exists next to this file, it holds the maintainer's own setup and working notes: read it too.
 

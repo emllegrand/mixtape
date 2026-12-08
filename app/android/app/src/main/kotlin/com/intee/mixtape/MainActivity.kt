@@ -34,6 +34,7 @@ class MainActivity : AudioServiceActivity() {
         if (isFinishing) {
             LocalMedia.cancelPending(applicationContext)
             Images.cancelPending()
+            PickedVideos.cancelPending()
         }
         super.onDestroy()
     }
@@ -46,11 +47,13 @@ class MainActivity : AudioServiceActivity() {
 
     /**
      * Dialog for deleting the originals (see LocalMedia.deleteOriginals),
-     * photo picker (see Images.pick).
+     * photo picker (see Images.pick and PickedVideos.pick).
      */
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         super.onActivityResult(requestCode, resultCode, data)
-        if (!LocalMedia.onActivityResult(requestCode, resultCode)) {
+        if (!LocalMedia.onActivityResult(requestCode, resultCode) &&
+            !PickedVideos.onActivityResult(applicationContext, requestCode, resultCode, data)
+        ) {
             Images.onActivityResult(applicationContext, requestCode, resultCode, data)
         }
     }

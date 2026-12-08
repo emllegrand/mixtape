@@ -36,7 +36,9 @@ object PlatformChannel {
             /** Work off the main thread; the answer comes back to it. */
             fun background(work: () -> Any?) = thread {
                 try {
-                    val value = work()
+                    // Work with no answer (Unit) answers null: the channel can't
+                    // carry Unit, and the app would crash.
+                    val value = work().takeUnless { it === Unit }
                     main.post { result.success(value) }
                 } catch (e: Throwable) {
                     main.post { result.error("failed", e.message, null) }
@@ -193,6 +195,12 @@ object PlatformChannel {
                     if (activity !is MainActivity) result.error("unavailable", "main screen only", null)
                     else Images.pick(activity, call.argument<String>("target") ?: "") { result.success(it) }
                 }
+                "pickVideos" -> {
+                    // The answer arrives in MainActivity: not from the share screen.
+                    if (activity !is MainActivity) result.error("unavailable", "main screen only", null)
+                    else PickedVideos.pick(activity) { result.success(it) }
+                }
+                "clearPickedVideos" -> background { PickedVideos.clear(context) }
                 "canManageMedia" -> result.success(LocalMedia.canManageMedia(context))
                 "openManageMedia" -> {
                     LocalMedia.openManageMedia(activity)

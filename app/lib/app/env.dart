@@ -27,6 +27,12 @@ const hasAccounts = appFlavor != 'play';
 /// permission is only declared in the `full` flavor.
 const hasManageMedia = appFlavor != 'play';
 
+/// Mixtape's own screen for the phone's videos (folders, grid by date):
+/// `full` flavor only. Google Play keeps access to all the phone's videos for
+/// galleries and file managers, so the `play` flavor goes through Android's
+/// photo picker, and its videos are always copied in (never moved or linked).
+const hasVideoLibrary = appFlavor != 'play';
+
 /// The language chosen in Settings: "fr", "en", or null to follow the
 /// phone's. The app rebuilds when it changes.
 final appLanguage = ValueNotifier<String?>(null);

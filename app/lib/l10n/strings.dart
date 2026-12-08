@@ -223,7 +223,9 @@ class Strings {
   String playNamed(String name) => _t('Lire · $name', 'Play · $name');
   String get otherCollections => _t('Les autres playlists', 'Other playlists');
   String get recentlyAdded => _t('Ajoutées récemment', 'Recently added');
-  String get faceBEmpty => _t('La face B est vide.', 'The hidden side is empty.');
+  String get faceBEmpty => _t(
+      'La face B est vide. Créez-y une playlist avec +, ou déplacez-en une depuis son menu.',
+      'The hidden side is empty. Create a playlist here with +, or move one from its menu.');
   String get noCollection => _t(
       'Aucune playlist.\nDans Instagram, TikTok ou une autre app, touchez Partager '
           'sur une vidéo puis choisissez Mixtape.',
@@ -430,6 +432,12 @@ class Strings {
   }
 
   String get noLocalVideos => _t('Aucune vidéo sur ce téléphone.', 'No videos on this phone.');
+  // `play` flavor: the phone's videos go through Android's photo picker.
+  String get pickVideosHint => _t(
+      'Choisissez vos vidéos dans le sélecteur d\'Android. Mixtape en fait une copie : l\'original reste où il est.',
+      'Choose your videos in Android\'s picker. Mixtape makes a copy: the original stays where it is.');
+  String get pickVideos => _t('Choisir des vidéos', 'Choose videos');
+  String get preparingVideos => _t('Préparation des vidéos…', 'Preparing the videos…');
   String get noLocalSounds => _t('Aucun son sur ce téléphone.', 'No sounds on this phone.');
   String get mediaAccessNeeded => _t(
       'Mixtape a besoin d\'accéder aux vidéos et aux sons du téléphone pour vous les proposer.',
@@ -520,6 +528,8 @@ class Strings {
           il: 'Il reste visible dans la galerie du téléphone.');
 
   /// During a move: "Moving 2 of 3".
+  String copyingProgress(int index, int total) =>
+      _t('Copie $index sur $total', 'Copying $index of $total');
   String movingProgress(int index, int total) =>
       _t('Déplacement $index sur $total', 'Moving $index of $total');
 

@@ -103,6 +103,10 @@ class _AddLocalScreenState extends ConsumerState<AddLocalScreen> with WidgetsBin
   /// return from the settings.
   bool _requesting = false;
 
+  /// Android's photo picker is open, or the chosen videos are being copied
+  /// into the cache (`play` flavor).
+  bool _picking = false;
+
   /// The [pickLocalFiles] request this screen answers.
   final Completer<List<LocalFile>?>? _answer = _pending;
 
@@ -139,6 +143,8 @@ class _AddLocalScreenState extends ConsumerState<AddLocalScreen> with WidgetsBin
   }
 
   void _openTab(bool audio) {
+    // `play` flavor: no access to the phone's videos, the photo picker instead.
+    if (!audio && !hasVideoLibrary) return;
     final tab = _tabs[audio]!;
     if (tab.access == null && !tab.loading) _load(audio);
   }
@@ -201,6 +207,27 @@ class _AddLocalScreenState extends ConsumerState<AddLocalScreen> with WidgetsBin
     if (mounted) await _load(audio, ask: false);
   }
 
+  /// `play` flavor: Android's photo picker on videos. The chosen videos come
+  /// back already copied into the cache, and leave the screen at once, with
+  /// the sounds selected so far. It doesn't count as leaving the app: the
+  /// hidden side stays open while the picker is on screen.
+  Future<void> _pickVideos() async {
+    if (_picking) return;
+    setState(() => _picking = true);
+    var picked = const <LocalFile>[];
+    try {
+      picked = await ref
+          .read(libraryProvider.notifier)
+          .duringSystemWindow(SystemWindowKind.fullScreen, bridge.pickVideos);
+    } catch (_) {
+      // Picker missing on this phone: nothing chosen.
+    } finally {
+      if (mounted) setState(() => _picking = false);
+    }
+    if (!mounted || picked.isEmpty) return;
+    context.pop([..._selection.files, ...picked]);
+  }
+
   void _switchTab(bool audio) {
     if (audio == _audio) return;
     setState(() => _audio = audio);
@@ -247,7 +274,11 @@ class _AddLocalScreenState extends ConsumerState<AddLocalScreen> with WidgetsBin
     final listBottom = bottom + (showButton ? 96.0 : 16.0);
 
     final Widget content;
-    if (tab.access == null || tab.loading) {
+    if (!_audio && !hasVideoLibrary) {
+      content = _picking
+          ? const _Preparing()
+          : _SystemPicker(single: widget.single, onPick: _pickVideos);
+    } else if (tab.access == null || tab.loading) {
       content = const Center(child: CircularProgressIndicator(color: amber));
     } else if (tab.access == MediaAccess.none) {
       content = _NoAccess(onOpenSettings: bridge.openAppSettings);
@@ -1030,6 +1061,64 @@ class _NoAccess extends StatelessWidget {
       ),
     );
   }
+}
+
+/// `play` flavor, Videos tab: Android's photo picker instead of the
+/// phone's folders. In [single] mode ("Find the file…"), a linked video
+/// can't exist in this flavor: the button is not offered.
+class _SystemPicker extends StatelessWidget {
+  const _SystemPicker({required this.single, required this.onPick});
+
+  final bool single;
+  final VoidCallback onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(Icons.video_library_outlined, size: 40, color: theme.colorScheme.onSurfaceVariant),
+            const SizedBox(height: 16),
+            Text(tr.pickVideosHint, textAlign: TextAlign.center, style: theme.textTheme.bodyLarge),
+            if (!single) ...[
+              const SizedBox(height: 20),
+              FilledButton.icon(
+                onPressed: onPick,
+                icon: const Icon(Icons.add),
+                label: Text(tr.pickVideos),
+                style: FilledButton.styleFrom(
+                  backgroundColor: amber,
+                  foregroundColor: onAmber,
+                  minimumSize: const Size(0, 48),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The chosen videos are being copied into the cache.
+class _Preparing extends StatelessWidget {
+  const _Preparing();
+
+  @override
+  Widget build(BuildContext context) => Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const CircularProgressIndicator(color: amber),
+            const SizedBox(height: 16),
+            Text(tr.preparingVideos, style: Theme.of(context).textTheme.bodyMedium),
+          ],
+        ),
+      );
 }
 
 class _Empty extends StatelessWidget {

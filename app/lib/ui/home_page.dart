@@ -180,7 +180,9 @@ Future<void> _resume(BuildContext context, WidgetRef ref, HomeData data, Collect
 /// and shows nothing, if there is no hidden playlist.
 Future<void> openFaceB(BuildContext context, WidgetRef ref) async {
   final state = ref.read(libraryProvider);
-  if (state.faceB || !state.hasFaceB) return;
+  // Even empty: a hidden playlist can be created from there, and the unlock
+  // sheet then says nothing about whether hidden playlists exist.
+  if (state.faceB) return;
   if (!await bridge.canUnlock()) {
     if (context.mounted) showNotice(context, LibraryController.noScreenLock);
     return;

@@ -42,6 +42,16 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
   late final AnimationController _slide = AnimationController.unbounded(vsync: this);
   bool _switching = false;
 
+  /// Thumbnail laid over the player while it changes media: until the new
+  /// video's first image is on screen, the player still shows the old one.
+  Item? _cover;
+  int _coverSerial = 0;
+  late final AnimationController _coverFade = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 180),
+    value: 1,
+  );
+
   /// Direction of the last ten-second jump (-1, 0, 1), to show it briefly.
   int _seekHint = 0;
   int _seekHintSerial = 0;
@@ -93,6 +103,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
     _playingChanges.cancel();
     _itemChanges.cancel();
     _slide.dispose();
+    _coverFade.dispose();
     super.dispose();
   }
 
@@ -228,20 +239,74 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOut,
     );
+    if (!mounted) return;
+    final incoming = _handler.neighbor(delta);
+    if (incoming == null) {
+      // The queue changed during the swipe: nothing to switch to.
+      _slide.value = 0;
+      _switching = false;
+      return;
+    }
     final before = _handler.currentItem?.id;
+    // The same image stays, now as the cover over the player.
+    _showCover(incoming);
+    _slide.value = 0;
     if (delta > 0) {
       await _handler.player.next();
     } else {
       await _handler.player.previous();
     }
-    // Keep the thumbnail on screen until the new media item is in place.
-    for (var i = 0; i < 20 && _handler.currentItem?.id == before; i++) {
+    _switching = false;
+    await _coverUntilShown(incoming, before);
+  }
+
+  /// "Previous" or "next" from the buttons: the thumbnail of the media item
+  /// to come covers the switch, as with a swipe. Going back to the start of
+  /// the same video changes nothing on screen.
+  Future<void> _skip(int delta) async {
+    final before = _handler.currentItem?.id;
+    final restart = delta < 0 && _handler.player.state.position > const Duration(seconds: 3);
+    final incoming = restart ? null : _handler.neighbor(delta);
+    if (incoming != null) _showCover(incoming);
+    await (delta > 0 ? _handler.skipToNext() : _handler.skipToPrevious());
+    if (incoming != null) await _coverUntilShown(incoming, before);
+  }
+
+  void _showCover(Item item) {
+    _coverSerial++;
+    _coverFade.value = 1;
+    setState(() => _cover = item);
+  }
+
+  /// Waits for [item] to replace [before], then for its first image (a video
+  /// is on screen once its position moves), and fades the cover away. Never
+  /// more than a second and a half: a video that won't start shows anyway.
+  Future<void> _coverUntilShown(Item item, String? before) async {
+    final serial = _coverSerial;
+    final watch = Stopwatch()..start();
+    const limit = Duration(milliseconds: 1500);
+    while (_handler.currentItem?.id == before && watch.elapsed < limit) {
       await Future<void>.delayed(const Duration(milliseconds: 25));
     }
-    await Future<void>.delayed(const Duration(milliseconds: 120));
-    if (!mounted) return;
-    _slide.value = 0;
-    _switching = false;
+    if (!item.audioOnly && _handler.currentItem?.id == item.id && watch.elapsed < limit) {
+      if (!_handler.player.state.playing) {
+        // Paused: the position won't move; the first image comes shortly after loading.
+        await Future<void>.delayed(const Duration(milliseconds: 250));
+      } else {
+        try {
+          await _handler.player.stream.position
+              .firstWhere((p) => p > Duration.zero)
+              .timeout(limit - watch.elapsed);
+          // The image decoded by the player reaches the screen a frame or two later.
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+        } catch (_) {
+          // Not started in time: show what there is.
+        }
+      }
+    }
+    if (!mounted || serial != _coverSerial) return;
+    await _coverFade.reverse();
+    if (mounted && serial == _coverSerial) setState(() => _cover = null);
   }
 
   @override
@@ -297,6 +362,13 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                     child: _Picture(handler: _handler, video: _video),
                   ),
                 ),
+                if (_cover != null)
+                  IgnorePointer(
+                    child: FadeTransition(
+                      opacity: _coverFade,
+                      child: _Poster(handler: _handler, item: _cover),
+                    ),
+                  ),
                 // Play icon in the centre while paused.
                 IgnorePointer(
                   child: StreamBuilder<MediaItem?>(
@@ -367,7 +439,7 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             _SeekBar(handler: _handler),
-                            _Controls(handler: _handler),
+                            _Controls(handler: _handler, onSkip: _skip),
                           ],
                         ),
                       ),
@@ -427,25 +499,86 @@ class _PlayerScreenState extends ConsumerState<PlayerScreen> with TickerProvider
   }
 }
 
-/// Full-screen thumbnail of the neighbouring media item, during the swipe.
-class _Poster extends StatelessWidget {
+/// Full-screen thumbnail of the neighbouring media item, during the swipe
+/// and until the player shows it. Framed like the player frames the video
+/// (see [_Picture]): a vertical image fills the screen, a horizontal one
+/// stays whole on black, so that nothing jumps when the video takes over.
+class _Poster extends StatefulWidget {
   const _Poster({required this.handler, required this.item});
 
   final MixtapeAudioHandler handler;
   final Item? item;
 
   @override
+  State<_Poster> createState() => _PosterState();
+}
+
+class _PosterState extends State<_Poster> {
+  String? _path;
+  ImageStream? _stream;
+  late final ImageStreamListener _listener = ImageStreamListener((info, _) {
+    final vertical = info.image.height > info.image.width;
+    if (vertical == _vertical) return;
+    // Already decoded (it was just on screen during the swipe): the answer
+    // comes at once, before the first build, with no need to rebuild.
+    if (_resolving || !mounted) {
+      _vertical = vertical;
+    } else {
+      setState(() => _vertical = vertical);
+    }
+  });
+  bool _resolving = false;
+
+  /// Orientation of the image, known once it is decoded.
+  bool? _vertical;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _resolve();
+  }
+
+  @override
+  void didUpdateWidget(_Poster old) {
+    super.didUpdateWidget(old);
+    _resolve();
+  }
+
+  @override
+  void dispose() {
+    _stream?.removeListener(_listener);
+    super.dispose();
+  }
+
+  String? get _thumb {
+    final item = widget.item;
+    return item == null ? null : widget.handler.pictureOf(item);
+  }
+
+  void _resolve() {
+    final path = _thumb;
+    if (path == _path) return;
+    _path = path;
+    _vertical = null;
+    _stream?.removeListener(_listener);
+    _stream = path == null ? null : FileImage(File(path)).resolve(createLocalImageConfiguration(context));
+    _resolving = true;
+    _stream?.addListener(_listener);
+    _resolving = false;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final item = this.item;
-    final thumb = item == null ? null : handler.pictureOf(item);
+    final path = _thumb;
+    final audio = widget.item?.audioOnly ?? false;
     const fallback = Center(child: Icon(Icons.movie_outlined, size: 72, color: Colors.white38));
     return ColoredBox(
       color: Colors.black,
-      child: thumb == null
+      child: path == null
           ? fallback
           : Image.file(
-              File(thumb),
-              fit: (item?.audioOnly ?? false) ? BoxFit.contain : BoxFit.cover,
+              File(path),
+              fit: !audio && (_vertical ?? true) ? BoxFit.cover : BoxFit.contain,
               gaplessPlayback: true,
               errorBuilder: (_, _, _) => fallback,
             ),
@@ -566,9 +699,12 @@ class _SeekBarState extends State<_SeekBar> {
 }
 
 class _Controls extends StatelessWidget {
-  const _Controls({required this.handler});
+  const _Controls({required this.handler, required this.onSkip});
 
   final MixtapeAudioHandler handler;
+
+  /// "Previous" (-1) or "next" (1), with the thumbnail over the switch.
+  final void Function(int delta) onSkip;
 
   @override
   Widget build(BuildContext context) {
@@ -589,7 +725,7 @@ class _Controls extends StatelessWidget {
               ),
             ),
             IconButton(
-              onPressed: handler.skipToPrevious,
+              onPressed: () => onSkip(-1),
               icon: const Icon(Icons.skip_previous_rounded),
               color: Colors.white,
               iconSize: 40,
@@ -625,7 +761,7 @@ class _Controls extends StatelessWidget {
               },
             ),
             IconButton(
-              onPressed: handler.skipToNext,
+              onPressed: () => onSkip(1),
               icon: const Icon(Icons.skip_next_rounded),
               color: Colors.white,
               iconSize: 40,

@@ -386,7 +386,9 @@ class LibraryService {
   /// Adds phone files to the collection, in the given order: linked (they
   /// stay where they are) or, if [move], copied into the collection's folder
   /// and then their originals deleted in a single request, once all the
-  /// copies are done. An original linked elsewhere is never deleted.
+  /// copies are done. An original linked elsewhere is never deleted. A file
+  /// [LocalFile.picked] in Android's photo picker is always copied, and its
+  /// original (which Mixtape can't see) is neither deleted nor counted as kept.
   Future<AddLocalReport> addLocal(
     List<LocalFile> files,
     String collectionId, {
@@ -408,12 +410,12 @@ class LibraryService {
 
     var duplicates = 0, failed = 0;
     // What was stored: the original, the item created and the location of its copy.
-    final stored = <({String original, String id, String path})>[];
+    final stored = <({String original, String id, String path, bool picked})>[];
     for (final (index, file) in files.indexed) {
-      final (outcome, item) = await _addOneLocal(source, file, collection, first + index, move);
+      final (outcome, item) = await _addOneLocal(source, file, collection, first + index, move || file.picked);
       switch (outcome) {
         case _Local.stored:
-          stored.add((original: file.path, id: item!.id, path: item.mediaPath!));
+          stored.add((original: file.path, id: item!.id, path: item.mediaPath!, picked: file.picked));
         case _Local.duplicate:
           duplicates++;
         case _Local.failed:
@@ -432,11 +434,12 @@ class LibraryService {
     failed += stored.length - kept.length;
 
     var originalsKept = 0;
-    if (move && kept.isNotEmpty) {
+    final moved = [for (final s in kept) if (!s.picked) s];
+    if (move && moved.isNotEmpty) {
       // A copy deleted since (gallery, cleanup): its original stays, as it is
       // then the only copy left.
       final deletable = [
-        for (final s in kept)
+        for (final s in moved)
           if (!library.isLinkedPath(s.original) && _exists(s.path)) s.original,
       ];
       if (deletable.isNotEmpty) {
@@ -448,9 +451,9 @@ class LibraryService {
         } catch (_) {
           granted = false;
         }
-        originalsKept = granted ? kept.length - deletable.length : kept.length;
+        originalsKept = granted ? moved.length - deletable.length : moved.length;
       } else {
-        originalsKept = kept.length;
+        originalsKept = moved.length;
       }
     }
     final added = kept.length;
@@ -505,7 +508,8 @@ class LibraryService {
         collectionId: collection.id,
         sourceUrl: '',
         source: 'local',
-        sourceId: file.path,
+        // A cache copy (photo picker) says nothing about where the original is.
+        sourceId: file.picked ? null : file.path,
         audioOnly: file.audio,
         status: ItemStatus.ready,
         title: title,

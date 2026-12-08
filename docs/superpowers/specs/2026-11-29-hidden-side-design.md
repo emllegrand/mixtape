@@ -101,7 +101,7 @@ Thumbnails are already in the app's private storage: nothing to do.
 
 ### Entering, leaving
 
-- **Entering**: long press on the home screen logo. If no hidden collection exists, the long press does nothing. Otherwise: system sheet, then the home screen flips around its vertical axis (≈ 600 ms) and shows the hidden side.
+- **Entering**: long press on the home screen logo, then the system sheet; the home screen flips around its vertical axis (≈ 600 ms) and shows the hidden side. Since 2026-12-08 this works even when no hidden collection exists: a hidden playlist can be created there and filled from the phone, and the sheet no longer tells whether hidden collections exist (it used to do nothing when there were none).
 - **Moving a collection to the hidden side**: a collection's menu → "Move to the hidden side". Lock closed, the system sheet is requested first; lock open, nothing is requested. The collection is moved, then the home screen flips to the hidden side to show where it went. The very first time, a sentence explains what the hidden side is and how to get back to it (long press on the logo).
 - The "Move to the hidden side" row stays visible in the menu of every collection on the main side: it says the feature exists, not that it is in use.
 - **Hidden side** (back of mockup 03): the same home screen, fed only with the hidden collections. Colder background (`#0D0E12`), mirrored logo, title "Hidden side" with the "PRIVATE" badge, buttons ＋, settings, padlock. Amber keeps its roles.

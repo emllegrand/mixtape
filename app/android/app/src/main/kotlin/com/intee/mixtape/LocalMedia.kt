@@ -7,6 +7,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.graphics.Bitmap
+import android.media.ThumbnailUtils
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
@@ -206,11 +207,20 @@ object LocalMedia {
 
     // ---- thumbnails --------------------------------------------------------
 
-    /** JPEG thumbnail, at most [size] pixels per side, or null (sound without cover). */
+    /**
+     * JPEG thumbnail, at most [size] pixels per side, or null (sound without
+     * cover). A file MediaStore doesn't know (a video chosen in the photo
+     * picker, copied into the cache, see PickedVideos) is read directly.
+     */
     fun thumb(context: Context, path: String, audio: Boolean, size: Int): ByteArray? {
         return try {
-            val uri = MediaFiles.find(context, path, audio) ?: return null
-            val bitmap = context.contentResolver.loadThumbnail(uri, Size(size, size), null)
+            val uri = MediaFiles.find(context, path, audio)
+            val bitmap = when {
+                uri != null -> context.contentResolver.loadThumbnail(uri, Size(size, size), null)
+                !File(path).isFile -> return null
+                audio -> ThumbnailUtils.createAudioThumbnail(File(path), Size(size, size), null)
+                else -> ThumbnailUtils.createVideoThumbnail(File(path), Size(size, size), null)
+            }
             try {
                 ByteArrayOutputStream().also { bitmap.compress(Bitmap.CompressFormat.JPEG, 85, it) }.toByteArray()
             } finally {

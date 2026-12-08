@@ -49,11 +49,18 @@ class CollectionsScreen extends ConsumerWidget {
       face = SafeArea(
         bottom: false,
         child: empty
-            // The last hidden playlist is gone: we stay on the hidden side.
+            // Opened empty, or the last hidden playlist is gone: we stay on the hidden side.
             ? Column(
                 children: [
                   HomeHeader(data: data),
-                  Expanded(child: Center(child: Text(tr.faceBEmpty))),
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 40),
+                        child: Text(tr.faceBEmpty, textAlign: TextAlign.center),
+                      ),
+                    ),
+                  ),
                 ],
               )
             : FeaturedPage(data: data),

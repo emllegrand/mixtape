@@ -167,6 +167,18 @@ class PlatformBridge implements Downloader, MediaFiles, LocalMedia {
     return path.isEmpty ? null : path;
   }
 
+  /// Android's photo picker on videos (`play` flavor, see PickedVideos.kt):
+  /// the chosen videos, already copied into the app's cache. Empty if
+  /// nothing was chosen; throws if the picker could not open.
+  Future<List<LocalFile>> pickVideos() async {
+    final files = await _invoke<List<Object?>>('pickVideos');
+    if (files == null) throw StateError('picker unavailable');
+    return [for (final entry in files) if (entry is Map) LocalFile.fromMap(entry)];
+  }
+
+  /// Deletes the cache copies of [pickVideos], once filed away.
+  Future<void> clearPickedVideos() => _invoke<void>('clearPickedVideos');
+
   @override
   Future<String?> saveThumb(String path, {required bool audio, required String id}) =>
       _invoke<String>('saveLocalThumb', {'path': path, 'audio': audio, 'id': id});

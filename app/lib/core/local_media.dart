@@ -19,6 +19,7 @@ class LocalFile {
     this.durationS,
     this.sizeBytes,
     this.addedAt = 0,
+    this.picked = false,
   });
 
   /// Actual location.
@@ -37,6 +38,11 @@ class LocalFile {
   /// Seconds, for sorting and grouping by date.
   final int addedAt;
 
+  /// Chosen in Android's photo picker (`play` flavor): [path] is a copy in
+  /// the app's cache, not the original, which Mixtape can't see. Always
+  /// copied into the collection; never linked, its original never deleted.
+  final bool picked;
+
   /// Reads what the Android code sends (integers or decimals).
   factory LocalFile.fromMap(Map<Object?, Object?> map) => LocalFile(
         path: map['path'] as String,
@@ -47,6 +53,7 @@ class LocalFile {
         durationS: (map['durationS'] as num?)?.toDouble(),
         sizeBytes: (map['sizeBytes'] as num?)?.toInt(),
         addedAt: (map['addedAt'] as num?)?.toInt() ?? 0,
+        picked: map['picked'] as bool? ?? false,
       );
 }
 
