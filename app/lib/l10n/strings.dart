@@ -650,6 +650,13 @@ class Strings {
       'Mixtape is free software: you can redistribute it and modify it under the '
           'terms of the GNU General Public License, version 3, as published by the '
           'Free Software Foundation. It comes with no warranty.');
+  String get privacyPolicy => _t('Confidentialité', 'Privacy policy');
+  String get privacyPolicyHint => _t(
+      'Aucune donnée collectée : ni compte, ni serveur, ni traceur.',
+      'No data collected: no account, no server, no trackers.');
+  /// The website's privacy page, in the app's language.
+  String get privacyPolicyUrl => _t(
+      'https://mymixtape.app/fr/confidentialite/', 'https://mymixtape.app/privacy/');
   String get sourceCode => _t('Code source', 'Source code');
   String get licenseText => _t('Texte de la licence (GPL-3)', 'License text (GPL-3)');
   String get componentLicenses => _t('Licences des composants', 'Component licenses');

@@ -12,7 +12,8 @@ import '../l10n/strings.dart';
 const sourceCodeUrl = 'https://github.com/emllegrand/mixtape';
 const _licenseUrl = 'https://www.gnu.org/licenses/gpl-3.0.html';
 
-/// Settings → About: version, GPL-3 notice, source code, component licenses.
+/// Settings → About: version, GPL-3 notice, privacy policy (Google Play asks
+/// for a link inside the app), source code, component licenses.
 class AboutScreen extends StatefulWidget {
   const AboutScreen({super.key});
 
@@ -64,6 +65,13 @@ class _AboutScreenState extends State<AboutScreen> {
                 Text(tr.gplNotice, style: text.bodyMedium),
               ],
             ),
+          ),
+          ListTile(
+            leading: const Icon(Icons.privacy_tip_outlined),
+            title: Text(tr.privacyPolicy),
+            subtitle: Text(tr.privacyPolicyHint),
+            trailing: const Icon(Icons.open_in_new),
+            onTap: () => _open(tr.privacyPolicyUrl),
           ),
           ListTile(
             leading: const Icon(Icons.code, color: amber),
